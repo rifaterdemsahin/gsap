@@ -64,6 +64,11 @@ slides:
           - title: "🔁 Idempotent & Observable"
             detail: "Safe to retry on timeout and logs every invocation for instant debugging 📊"
             tag: "RELIABILITY"
+      - id: s04-takeaway
+        type: callout
+        tone: insight
+        title: "💡 Tool Engineering Rule"
+        body: "Never pass raw strings to production backends. Always enforce Zod/JSON schema boundaries at the tool gate! 🛡️⚡"
     reveals:
       - id: s04-r2
         targetIds: ["s04-list"]
@@ -73,4 +78,11 @@ slides:
         stagger: 0.1
         ease: power3.out
         presenterCue: "🔧 Walk through single responsibility, strict schemas & idempotency."
+      - id: s04-r3
+        targetIds: ["s04-takeaway"]
+        preset: highlight-pulse
+        trigger: clicker-next
+        duration: 0.55
+        ease: power2.out
+        presenterCue: "💡 Press N to highlight the strict schema validation golden rule!"
     pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["idempotent", "single clear responsibility"] }

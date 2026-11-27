@@ -60,6 +60,11 @@ slides:
           - { id: a2, label: "🔎 Research Agent", role: "Pulls internal memory & external evidence", emphasis: true }
           - { id: a3, label: "✍️ Execution Agent", role: "Drafts deliverable or invokes action tools", emphasis: true }
           - { id: a4, label: "🛡️ Critic Agent", role: "Audits policy, facts & quality before release", emphasis: true }
+      - id: s05-takeaway
+        type: callout
+        tone: dynamic
+        title: "🤝 Squad Coordination Rule"
+        body: "Decouple roles with strict typed handoffs — the Critic Agent is the team's secret weapon for high-confidence outputs! 🛡️🚀"
     reveals:
       - id: s05-r2
         targetIds: ["s05-flow"]
@@ -69,4 +74,11 @@ slides:
         stagger: 0.12
         ease: power3.out
         presenterCue: "🛡️ Emphasize the Critic/Reviewer agent as a built-in quality multiplier."
+      - id: s05-r3
+        targetIds: ["s05-takeaway"]
+        preset: scale-pop
+        trigger: clicker-next
+        duration: 0.55
+        ease: back.out(1.4)
+        presenterCue: "🤝 Press N to emphasize why separate specialist agents beat one mega-prompt!"
     pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["handoff pipeline", "critic agent"] }

@@ -59,6 +59,11 @@ slides:
           - { id: l2, label: "🤖 2. Execute", role: "Agent pulls context & runs tools autonomously", emphasis: true }
           - { id: l3, label: "🧪 3. Self-Check", role: "Validates schema, facts & business rules", emphasis: false }
           - { id: l4, label: "📬 4. Report / Escalate", role: "Delivers result or pings a human on edge cases", emphasis: false }
+      - id: s06-takeaway
+        type: callout
+        tone: insight
+        title: "🔄 The Continuous Loop Rule"
+        body: "Automate the recurring 80% with self-verifying checks; escalate the ambiguous 20% to humans with full context! ⚙️✨"
     reveals:
       - id: s06-r2
         targetIds: ["s06-flow"]
@@ -68,4 +73,11 @@ slides:
         stagger: 0.11
         ease: power3.out
         presenterCue: "⚡ Emphasize exception-based escalation so humans stay focused."
+      - id: s06-r3
+        targetIds: ["s06-takeaway"]
+        preset: highlight-pulse
+        trigger: clicker-next
+        duration: 0.55
+        ease: power2.out
+        presenterCue: "🔄 Press N to reveal the 80/20 automation-to-escalation golden rule!"
     pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["trigger", "self-check"] }

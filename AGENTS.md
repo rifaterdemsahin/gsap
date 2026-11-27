@@ -31,6 +31,23 @@ This file defines mandatory conventions and operational rules for AI agents and 
 4. **Post-Delivery Transcript & Pacing Loop 📊**
    - Follow [docs/TRANSCRIPT_PACING_SPEC.md](docs/TRANSCRIPT_PACING_SPEC.md) for WebVTT/SRT/Whisper JSON parsing, detour time isolation, and bulk pacing patches.
 
+5. **Slide Cognitive Budgets & Progressive Disclosure Policy 🧠🎯**
+   - **Maximum Visual Blocks**: Max **2 to 3 blocks** per slide. Never stack 3 dense multi-item blocks with competing graphics on one slide.
+   - **Per-Block Item Limits**:
+     - `bullet-list`: Max **3 to 4 items** per block.
+     - `architecture-flow`: Max **3 to 4 nodes** per pipeline.
+     - `metric-grid`: Max **3 to 4 metrics** per grid.
+     - `hero.badges`: Max **3 badges**.
+   - **QR Code & Focal Point Budget**: Max **1 primary QR code** per visual beat (max 2 side-by-side co-host QRs). Never present competing QRs on the same slide.
+   - **One-by-One Progressive Disclosure (No Simultaneous Group Dumps)**:
+     - On slide enter (`auto-after-enter`), only reveal the primary orienting element (hero headline or introductory context).
+     - Secondary content cards, pipelines, bullet lists, or callouts MUST be gated behind sequential `clicker-next` steps with clear `presenterCue` strings.
+     - Multi-item blocks MUST use `preset: stagger-children` (stagger `0.08–0.12s`) so child items animate in reading order rather than popping as a monolithic wall of text.
+   - **Audience Confusion Warning Criteria**:
+     - 🚨 **High Severity**: > 2 QR codes simultaneously; > 3 blocks on 1 slide; > 5 items per list/pipeline; 0 clicker steps for a complex slide.
+     - ⚠️ **Medium Severity**: Competing dense image + dense text block; missing `presenterCue` on a clicker step; 4+ items in a list without visual hierarchy.
+     - ℹ️ **Low Severity**: Slide pacing budget drift (> 90s or < 15s); stagger timing > 0.15s.
+
 ---
 
 ## 🧠 Installed Skills — Superpowers & Animation

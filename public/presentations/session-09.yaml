@@ -64,6 +64,11 @@ slides:
           - title: "💬 Days 5–7 · Frontline Review & Tune"
             detail: "Sit with operators, tag every miss, tighten context/tools, and ship v1! 🚀"
             tag: "REVIEW"
+      - id: s09-takeaway
+        type: callout
+        tone: insight
+        title: "🧪 7-Day Pilot Principle"
+        body: "Real frontline users uncover corner cases in 10 minutes that architects debate for weeks. Test early, test live! 👥✨"
     reveals:
       - id: s09-r2
         targetIds: ["s09-list"]
@@ -73,4 +78,11 @@ slides:
         stagger: 0.1
         ease: power3.out
         presenterCue: "👻 Shadow mode is the secret weapon for safe enterprise testing."
+      - id: s09-r3
+        targetIds: ["s09-takeaway"]
+        preset: highlight-pulse
+        trigger: clicker-next
+        duration: 0.55
+        ease: power2.out
+        presenterCue: "🧪 Press N to reveal why frontline collaboration guarantees pilot success!"
     pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["shadow mode", "frontline review"] }

@@ -59,6 +59,11 @@ slides:
           - { id: g2, label: "🚦 Irreversible Gate", role: "Human sign-off for payments, deletes & external blasts", emphasis: true }
           - { id: g3, label: "⏱️ Budget & Rate Caps", role: "Hard limits on tokens, loops & API spend", emphasis: false }
           - { id: g4, label: "📜 Immutable Audit Trail", role: "Every prompt, tool call & approval logged", emphasis: false }
+      - id: s08-takeaway
+        type: callout
+        tone: dynamic
+        title: "🔒 Defense-in-Depth Principle"
+        body: "Prompt instructions can be bypassed by jailbreaks; hard code-level gates and budget limits never fail! 🛡️⚡"
     reveals:
       - id: s08-r2
         targetIds: ["s08-flow"]
@@ -68,4 +73,11 @@ slides:
         stagger: 0.1
         ease: power3.out
         presenterCue: "🔒 Point out how our own Fly.io + Azure Key Vault setup applies Scoped Tokens."
+      - id: s08-r3
+        targetIds: ["s08-takeaway"]
+        preset: scale-pop
+        trigger: clicker-next
+        duration: 0.55
+        ease: back.out(1.4)
+        presenterCue: "🔒 Press N to emphasize why code guardrails beat prompt politeness!"
     pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["scoped tokens", "audit trail"] }

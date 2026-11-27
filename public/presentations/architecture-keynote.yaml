@@ -230,10 +230,6 @@ slides:
             value: "24/7"
             delta: "Peer & mentor feedback"
             accent: violet
-          - label: "🚀 Direct Link"
-            value: "Skool"
-            delta: "delivery-pilot-8938"
-            accent: amber
           - label: "🤝 Sunday Networking"
             value: "13:30 BST"
             delta: "Free cohorts — network together"

@@ -59,6 +59,11 @@ slides:
           - { label: "✅ First-Pass Accept", value: ">85%", delta: "Human approval without edits", accent: emerald }
           - { label: "💰 Hours Saved", value: "10h+/wk", delta: "Per team member reclaimed", accent: amber }
           - { label: "🔄 Iteration Cadence", value: "Weekly", delta: "Prompt, tool & memory tuning", accent: rose }
+      - id: s10-takeaway
+        type: callout
+        tone: dynamic
+        title: "📈 The Compounding Advantage"
+        body: "Demos impress for 5 minutes; automated feedback loops, business KPIs, and weekly tuning build durable competitive moats! 🚀🏆"
     reveals:
       - id: s10-r2
         targetIds: ["s10-metrics"]
@@ -68,4 +73,11 @@ slides:
         stagger: 0.09
         ease: back.out(1.4)
         presenterCue: "🏆 Highlight First-Pass Accept Rate (>85%) as the clearest quality signal."
+      - id: s10-r3
+        targetIds: ["s10-takeaway"]
+        preset: highlight-pulse
+        trigger: clicker-next
+        duration: 0.55
+        ease: power2.out
+        presenterCue: "📈 Press N to reveal the closing compounding moat takeaway!"
     pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["growth scorecard", "first-pass accept"] }
