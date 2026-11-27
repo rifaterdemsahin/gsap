@@ -1106,6 +1106,100 @@ body,
   margin-top: 2px;
 }
 
+/* Big Question Mark Spotlight Overlay (Shortcut: X) */
+.question-spotlight-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: radial-gradient(
+      circle at 50% 35%,
+      rgba(251, 191, 36, 0.2),
+      rgba(4, 6, 12, 0.94) 68%
+    );
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.question-spotlight-card {
+  position: relative;
+  width: min(820px, 95vw);
+  padding: 40px 36px 32px;
+  border-radius: 24px;
+  background: rgba(12, 17, 30, 0.94);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 0 60px rgba(251, 191, 36, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.question-spotlight-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.question-giant-mark {
+  font-family: var(--font-display);
+  font-size: clamp(110px, 16vw, 176px);
+  font-weight: 800;
+  line-height: 0.95;
+  background: linear-gradient(135deg, #fef08a 10%, #fbbf24 55%, #f97316 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 36px rgba(251, 191, 36, 0.45));
+  user-select: none;
+}
+
+.question-spotlight-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--accent-amber);
+  text-transform: uppercase;
+}
+
+.question-spotlight-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.question-spotlight-input {
+  width: 100%;
+  background: rgba(7, 9, 15, 0.85);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 14px;
+  padding: 16px 20px;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.4vw, 28px);
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  resize: none;
+  outline: none;
+}
+
+.question-spotlight-input:focus {
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.18);
+}
+
+.question-spotlight-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 900px) {
   .slide-container.layout-split-columns .slide-blocks {
     grid-template-columns: 1fr;

@@ -51,6 +51,7 @@ import {
   SlideDecksDrawer,
   type DeckCatalogEntry,
 } from './components/SlideDecksDrawer';
+import { QuestionSpotlightOverlay } from './components/QuestionSpotlightOverlay';
 
 type DrawerType =
   | 'none'
@@ -61,7 +62,8 @@ type DrawerType =
   | 'email'
   | 'media'
   | 'slides'
-  | 'decks';
+  | 'decks'
+  | 'spotlight';
 
 const SETTINGS_STORAGE_KEY = 'kineticdeck_ui_settings_v1';
 
@@ -228,6 +230,9 @@ export function App() {
           case 'TOGGLE_DECKS':
             setActiveDrawer((d) => (d === 'decks' ? 'none' : 'decks'));
             break;
+          case 'TOGGLE_QUESTION_SPOTLIGHT':
+            setActiveDrawer((d) => (d === 'spotlight' ? 'none' : 'spotlight'));
+            break;
         }
       },
     });
@@ -280,6 +285,33 @@ export function App() {
     setActiveDrawer('none');
     dispatch({ type: 'ENTER_DYNAMIC_SHOW', showSlide: item.generatedSlide });
   }, []);
+
+  const handleSpotlightAskAndShow = useCallback(
+    async (questionText: string, askedBy: string) => {
+      if (!state) return;
+      const item = bufferRef.current.enqueue(questionText, askedBy, 'high');
+      bufferRef.current.updateStatus(item.question.id, { status: 'generating' });
+      setBufferItems(bufferRef.current.getItems());
+
+      const result = await generateDynamicShowSlide({
+        question: item.question,
+        currentSlide: getActiveSlide(state),
+        deck: state.deck,
+        config: llmConfig,
+      });
+
+      bufferRef.current.updateStatus(item.question.id, {
+        status: 'active',
+        generatedSlide: result.slide,
+        provider: result.provider,
+        latencyMs: result.latencyMs,
+      });
+      setBufferItems(bufferRef.current.getItems());
+      setActiveDrawer('none');
+      dispatch({ type: 'ENTER_DYNAMIC_SHOW', showSlide: result.slide });
+    },
+    [state, llmConfig],
+  );
 
   if (loadError) {
     return (
@@ -604,6 +636,13 @@ export function App() {
         decks={deckCatalog}
         activeDeckUrl={activeDeckUrl}
         onSelectDeck={(entry) => void loadDeckUrl(entry.url)}
+        onClose={() => setActiveDrawer('none')}
+      />
+
+      <QuestionSpotlightOverlay
+        open={activeDrawer === 'spotlight'}
+        currentSlideTitle={activeSlide.narrative.title}
+        onAskAndShow={handleSpotlightAskAndShow}
         onClose={() => setActiveDrawer('none')}
       />
     </div>
