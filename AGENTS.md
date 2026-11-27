@@ -33,10 +33,10 @@ This file defines mandatory conventions and operational rules for AI agents and 
 
 ## 🚀 Dev, Build & Verification Workflow
 
-- **Port Policy 🌐**: Always run dev/preview servers on port **30,000+** (default: `http://127.0.0.1:30080/`).
+- **Port Policy 🌐**: Always run dev/preview servers on port **30,000+** (unique project port: `http://127.0.0.1:30417/`).
 - **Browser Policy 🖥️**: Always open local preview URLs in **Google Chrome**:
   ```bash
-  open -a "Google Chrome" http://127.0.0.1:30080/
+  open -a "Google Chrome" http://127.0.0.1:30417/
   ```
 - **Required Checks Before Commit ✅**:
   ```bash

@@ -221,6 +221,47 @@ body,
   gap: 12px;
 }
 
+/* Per-element unique copy button wrapper */
+.block-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.block-copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(7, 9, 15, 0.82);
+  backdrop-filter: blur(8px);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+  opacity: 0.45;
+  transition: all 0.18s ease;
+}
+
+.block-wrapper:hover .block-copy-btn,
+.block-copy-btn:focus-visible,
+.block-copy-btn.copied {
+  opacity: 1;
+  color: var(--text-primary);
+  border-color: var(--accent-cyan);
+  background: rgba(14, 19, 32, 0.95);
+}
+
+.block-copy-btn.copied {
+  color: var(--accent-emerald);
+  border-color: var(--accent-emerald);
+}
+
 /* Visual Blocks */
 .block-hero {
   display: flex;

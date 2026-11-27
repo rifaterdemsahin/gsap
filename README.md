@@ -6,7 +6,7 @@ A production-ready template for an interactive, animation-driven presentation we
 
 - **🎬 Live GitHub Pages Demo:** [https://rifaterdemsahin.github.io/gsap/](https://rifaterdemsahin.github.io/gsap/)
 - **📦 GitHub Repository:** [https://github.com/rifaterdemsahin/gsap](https://github.com/rifaterdemsahin/gsap)
-- **🖥️ Local Preview Server:** `http://127.0.0.1:30080/`
+- **🖥️ Local Preview Server:** `http://127.0.0.1:30417/`
 
 ---
 
@@ -38,7 +38,7 @@ A production-ready template for an interactive, animation-driven presentation we
 npm install
 npm run test       # 🧪 Run Vitest unit suite (schema, FSM detours, buffer, transcript pacing)
 npm run build      # 🏗️ TypeScript strict check + production Vite bundle
-npm run dev        # 🚀 Starts dev server on http://127.0.0.1:30080
+npm run dev        # 🚀 Starts dev server on http://127.0.0.1:30417
 ```
 
 ## ⌨️ Hardware Clicker & Keyboard Shortcuts
@@ -46,8 +46,8 @@ npm run dev        # 🚀 Starts dev server on http://127.0.0.1:30080
 | Input | Action |
 | --- | --- |
 | `N` / `PageDown` / `ArrowRight` / `Space` / `Enter` | Advance progressive reveal or transition to next slide |
-| `PageUp` / `ArrowLeft` / `Backspace` | Reverse progressive reveal or step back |
-| `Period (.)` / `B` | Toggle stage blackout curtain |
+| `B` / `PageUp` / `ArrowLeft` / `Backspace` | Reverse progressive reveal or step back |
+| `Period (.)` | Toggle stage blackout curtain |
 | `Q` | Open/close Dynamic Q&A Show Buffer |
 | `T` | Open/close Post-Delivery Transcript & Pacing Lab |
 | `S` | Open/close Live YAML/JSON Schema Inspector |

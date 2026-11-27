@@ -32,9 +32,9 @@ const KEY_TO_COMMAND: Record<string, ClickerCommand> = {
   ArrowLeft: 'PREV',
   ArrowUp: 'PREV',
   Backspace: 'PREV',
-  // Blackout button on presentation remotes emits Period (.) or B
+  KeyB: 'PREV',
+  // Blackout button on presentation remotes emits Period (.)
   Period: 'BLACKOUT',
-  KeyB: 'BLACKOUT',
   // Escape / F5 presenter controls
   Escape: 'EXIT_OVERLAY',
   // Operator drawer hotkeys

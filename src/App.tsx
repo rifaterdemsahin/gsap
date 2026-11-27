@@ -39,6 +39,23 @@ type DrawerType = 'none' | 'qa' | 'transcript' | 'schema';
 
 const DEFAULT_DECK_URL = './presentations/architecture-keynote.yaml';
 
+function formatRelativeAge(isoTimestamp: string, nowMs: number): string {
+  const diffSec = Math.max(
+    0,
+    Math.floor((nowMs - new Date(isoTimestamp).getTime()) / 1000),
+  );
+  if (diffSec < 45) return 'just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHours = Math.floor(diffMin / 60);
+  const remMin = diffMin % 60;
+  if (diffHours < 24) {
+    return remMin > 0 ? `${diffHours}h ${remMin}m ago` : `${diffHours}h ago`;
+  }
+  const diffDays = Math.floor(diffHours / 24);
+  return `${diffDays}d ago`;
+}
+
 export function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeFormat, setActiveFormat] = useState<'yaml' | 'json'>('yaml');
@@ -56,6 +73,7 @@ export function App() {
   const [activeDrawer, setActiveDrawer] = useState<DrawerType>('none');
   const [lastSignal, setLastSignal] = useState<ClickerSignal | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   // Dynamic Q&A Buffer state
   const bufferRef = useRef(new DynamicShowBuffer(25));
@@ -81,11 +99,13 @@ export function App() {
     void loadDeckUrl(DEFAULT_DECK_URL);
   }, [loadDeckUrl]);
 
-  // Live presentation clock
+  // Live presentation clock & relative update timestamp refresh
   useEffect(() => {
     if (!state) return;
     const timer = window.setInterval(() => {
-      setElapsedSec(Math.floor((Date.now() - state.sessionStartMs) / 1000));
+      const current = Date.now();
+      setElapsedSec(Math.floor((current - state.sessionStartMs) / 1000));
+      setNowMs(current);
     }, 1000);
     return () => window.clearInterval(timer);
   }, [state?.sessionStartMs]);
@@ -240,8 +260,12 @@ export function App() {
         <div className="brand-group">
           <span className="brand-pill">KINETICDECK v{__APP_VERSION__}</span>
           <span className="deck-title">{state.deck.meta.title}</span>
-          <span className="badge" title={`Deck schema v${state.deck.meta.version} · Build ${__LAST_UPDATED__}`}>
-            Deck v{state.deck.meta.version} · Updated {__LAST_UPDATED__}
+          <span
+            className="badge"
+            title={`Deck schema v${state.deck.meta.version} · Built ${__LAST_UPDATED__}`}
+          >
+            Deck v{state.deck.meta.version} · Updated{' '}
+            {formatRelativeAge(__LAST_UPDATED_ISO__, nowMs)}
           </span>
         </div>
 
@@ -292,7 +316,7 @@ export function App() {
             type="button"
             className="btn"
             onClick={() => dispatch({ type: 'PREV' })}
-            title="Previous Step / Slide (PageUp / ArrowLeft)"
+            title="Previous Step / Slide (B / PageUp / ArrowLeft)"
           >
             <ChevronLeft size={16} /> Prev
           </button>
@@ -308,7 +332,7 @@ export function App() {
             type="button"
             className="btn"
             onClick={() => dispatch({ type: 'TOGGLE_BLACKOUT' })}
-            title="Blackout Curtain (B or Period)"
+            title="Blackout Curtain (Period '.')"
           >
             <EyeOff size={15} />
           </button>
@@ -367,7 +391,7 @@ export function App() {
           onClick={() => dispatch({ type: 'TOGGLE_BLACKOUT' })}
         >
           <EyeOff size={28} />
-          <span>STAGE BLACKOUT ACTIVE — Press B, Period, or Click to Resume</span>
+          <span>STAGE BLACKOUT ACTIVE — Press Period (.) or Click to Resume</span>
         </div>
       )}
 
