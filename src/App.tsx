@@ -40,8 +40,9 @@ import {
   SettingsDrawer,
   type UiSettings,
 } from './components/SettingsDrawer';
+import { SendEmailDrawer } from './components/SendEmailDrawer';
 
-type DrawerType = 'none' | 'qa' | 'transcript' | 'schema' | 'settings';
+type DrawerType = 'none' | 'qa' | 'transcript' | 'schema' | 'settings' | 'email';
 
 const SETTINGS_STORAGE_KEY = 'kineticdeck_ui_settings_v1';
 
@@ -346,6 +347,11 @@ export function App() {
           isDynamicShow={isDynamicShow}
           showCopyButtons={uiSettings.showElementCopyButtons}
           onExitDetour={() => dispatch({ type: 'EXIT_DYNAMIC_SHOW' })}
+          onBlockAction={(action) => {
+            if (action === 'open-send-email') {
+              setActiveDrawer('email');
+            }
+          }}
         />
       </main>
 
@@ -511,6 +517,11 @@ export function App() {
         open={activeDrawer === 'settings'}
         settings={uiSettings}
         onChange={handleUpdateUiSettings}
+        onClose={() => setActiveDrawer('none')}
+      />
+
+      <SendEmailDrawer
+        open={activeDrawer === 'email'}
         onClose={() => setActiveDrawer('none')}
       />
     </div>

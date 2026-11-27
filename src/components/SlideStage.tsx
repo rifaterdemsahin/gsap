@@ -14,9 +14,13 @@ interface SlideStageProps {
   isDynamicShow: boolean;
   showCopyButtons: boolean;
   onExitDetour?: () => void;
+  onBlockAction?: (action: 'open-send-email') => void;
 }
 
-function renderVisualBlock(block: VisualBlock) {
+function renderVisualBlock(
+  block: VisualBlock,
+  onBlockAction?: (action: 'open-send-email') => void,
+) {
   switch (block.type) {
     case 'hero':
       return (
@@ -74,6 +78,20 @@ function renderVisualBlock(block: VisualBlock) {
                     {item.tag && <span className="bullet-tag">{item.tag}</span>}
                   </div>
                   <p className="bullet-detail">{item.detail}</p>
+                  {item.actionButton && onBlockAction && (
+                    <div style={{ marginTop: 8 }}>
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onBlockAction(item.actionButton!.action);
+                        }}
+                      >
+                        {item.actionButton.label}
+                      </button>
+                    </div>
+                  )}
                 </div>
                 {item.qrCode && (
                   <QrCodeBadge
@@ -153,6 +171,7 @@ export function SlideStage({
   isDynamicShow,
   showCopyButtons,
   onExitDetour,
+  onBlockAction,
 }: SlideStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const orchestratorRef = useRef<GsapOrchestrator | null>(null);
@@ -448,7 +467,7 @@ export function SlideStage({
                   </button>
                 </div>
               )}
-              {renderVisualBlock(block)}
+              {renderVisualBlock(block, onBlockAction)}
             </div>
           );
         })}

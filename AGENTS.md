@@ -44,4 +44,4 @@ This file defines mandatory conventions and operational rules for AI agents and 
   npm run build  # 🏗️ TypeScript strict check (tsc -b) + Vite production build
   ```
 - **Version & Timestamp Display 🏷️**: Keep `__APP_VERSION__` and `__LAST_UPDATED__` injected via `vite.config.ts` and visible in the top bar of `src/App.tsx`.
-- **Always Commit & Push 📤**: After verifying tests and build on any completed task, always commit with an emoji-rich message and push to `origin/main` so GitHub Pages (`https://rifaterdemsahin.github.io/gsap/`) stays automatically up to date.
+- **Always Commit & Push 📤**: After verifying tests and build on any completed task, always commit with an emoji-rich message and push to `origin/main`, and deploy to Fly.io (`https://kineticdeck-gsap.fly.dev/` — GitHub Pages at `https://rifaterdemsahin.github.io/gsap/` redirects here automatically).

@@ -94,6 +94,12 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
           detail: z.string(),
           tag: z.string().optional(),
           qrCode: QrCodeConfigSchema.optional(),
+          actionButton: z
+            .object({
+              label: z.string().min(1),
+              action: z.enum(['open-send-email']),
+            })
+            .optional(),
         }),
       )
       .min(1),

@@ -4,7 +4,8 @@ A production-ready template for an interactive, animation-driven presentation we
 
 ## 🌐 Live Links
 
-- **🎬 Live GitHub Pages Demo:** [https://rifaterdemsahin.github.io/gsap/](https://rifaterdemsahin.github.io/gsap/)
+- **🚀 Live Production App (Fly.io):** [https://kineticdeck-gsap.fly.dev/](https://kineticdeck-gsap.fly.dev/)
+- **↪️ GitHub Pages (Auto-Redirects to Fly.io):** [https://rifaterdemsahin.github.io/gsap/](https://rifaterdemsahin.github.io/gsap/)
 - **📦 GitHub Repository:** [https://github.com/rifaterdemsahin/gsap](https://github.com/rifaterdemsahin/gsap)
 - **🖥️ Local Preview Server:** `http://127.0.0.1:30417/`
 

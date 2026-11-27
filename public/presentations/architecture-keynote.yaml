@@ -1,7 +1,7 @@
 schemaVersion: "1.0"
 meta:
   id: kinetic-architecture-keynote
-  version: "1.2.5"
+  version: "1.2.6"
   title: "🎓 Cambridge AI Academy · Kinetic Presentation"
   subtitle: "Welcome & Networking · Decoupled Narrative Schemas, GSAP Timelines & Live LLM Show Buffers"
   author: "Cambridge AI Academy"
@@ -121,9 +121,12 @@ slides:
               payload: "https://www.linkedin.com/search/results/all/?keywords=Marianna%20Cambridge%20AI%20Academy"
               label: "🔗 Marianna"
               caption: "Scan to connect"
-          - title: "📧 Email Follow-Up & 🎥 Skool Community Videos"
-            detail: "Don't worry about taking notes on every link! We will send an email to everyone with all links from this presentation, plus all recorded session videos hosted on our Skool community! 🎓✨"
-            tag: "SKOOL + EMAIL"
+          - title: "📧 Email Follow-Up, 📄 Paper on Table & 🎥 Skool Videos"
+            detail: "📄 Check the paper sheet on your table for all quick links — plus we will send an email to everyone with every link from this presentation and all recorded videos on our Skool community! 🎓✨"
+            tag: "📄 + 📧 + 🎥"
+            actionButton:
+              label: "📧 Send Follow-Up Email"
+              action: "open-send-email"
     reveals:
       - id: rev-pipeline
         targetIds: ["arch-pipeline"]
