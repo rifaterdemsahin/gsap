@@ -72,7 +72,7 @@ async function getAzureContainerClient() {
   if (!cachedContainerClient) {
     const serviceClient = BlobServiceClient.fromConnectionString(connStr);
     const containerClient = serviceClient.getContainerClient(AZURE_CONTAINER);
-    await containerClient.createIfNotExists();
+    await containerClient.createIfNotExists({ access: 'blob' });
     cachedContainerClient = containerClient;
   }
   return cachedContainerClient;
@@ -203,9 +203,10 @@ async function handleListMedia(res) {
 
     const items = [];
     for await (const blob of container.listBlobsFlat()) {
+      const azureUrl = container.getBlockBlobClient(blob.name).url;
       items.push({
         name: blob.name,
-        url: `/api/media/file/${encodeURIComponent(blob.name)}`,
+        url: azureUrl,
         contentType: blob.properties.contentType || 'application/octet-stream',
         size: blob.properties.contentLength || 0,
         createdOn: blob.properties.createdOn
@@ -286,7 +287,7 @@ async function handleUploadMedia(req, res) {
       ok: true,
       item: {
         name: blobName,
-        url: `/api/media/file/${encodeURIComponent(blobName)}`,
+        url: blockBlob.url,
         contentType,
         size: buffer.length,
         createdOn: new Date().toISOString(),
@@ -376,12 +377,13 @@ async function handleRenameMediaFile(req, res) {
     }
 
     if (safeNew === oldName) {
-      const existingProps = await container.getBlockBlobClient(oldName).getProperties();
+      const existingBlob = container.getBlockBlobClient(oldName);
+      const existingProps = await existingBlob.getProperties();
       return sendJson(res, 200, {
         ok: true,
         item: {
           name: oldName,
-          url: `/api/media/file/${encodeURIComponent(oldName)}`,
+          url: existingBlob.url,
           contentType: existingProps.contentType || 'application/octet-stream',
           size: existingProps.contentLength || 0,
           createdOn: existingProps.createdOn
@@ -415,7 +417,7 @@ async function handleRenameMediaFile(req, res) {
       ok: true,
       item: {
         name: safeNew,
-        url: `/api/media/file/${encodeURIComponent(safeNew)}`,
+        url: destBlob.url,
         contentType,
         size: downloadedBuffer.length,
         createdOn: new Date().toISOString(),

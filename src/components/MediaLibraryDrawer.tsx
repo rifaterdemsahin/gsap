@@ -248,10 +248,9 @@ export function MediaLibraryDrawer({
 
   const buildYamlSnippet = (asset: MediaAsset) => {
     const cleanId = `img-${asset.name.replace(/[^a-z0-9]+/gi, '-').slice(0, 28)}`;
-    const fullUrl = `${window.location.origin}${asset.url}`;
     return `- id: ${cleanId}
   type: image
-  src: "${fullUrl}"
+  src: "${asset.url}"
   alt: "${asset.name}"
   caption: "📸 ${asset.name}"
   maxHeightPx: 420`;
@@ -349,7 +348,7 @@ export function MediaLibraryDrawer({
 
           <div className="media-grid">
             {items.map((asset) => {
-              const fullUrl = `${window.location.origin}${asset.url}`;
+              const azureUrl = asset.url;
               const isUrlCopied = copiedKey === `url:${asset.name}`;
               const isYamlCopied = copiedKey === `yaml:${asset.name}`;
               const isEditing = editingName === asset.name;
@@ -441,11 +440,11 @@ export function MediaLibraryDrawer({
                       type="button"
                       className="btn"
                       style={{ padding: '5px 8px', fontSize: 11.5 }}
-                      onClick={() => void copyText(fullUrl, `url:${asset.name}`)}
-                      title="Copy full image URL"
+                      onClick={() => void copyText(azureUrl, `url:${asset.name}`)}
+                      title="Copy direct Azure Blob Storage URL"
                     >
                       {isUrlCopied ? <Check size={12} /> : <LinkIcon size={12} />}
-                      {isUrlCopied ? 'Copied!' : 'Copy URL'}
+                      {isUrlCopied ? 'Copied!' : 'Copy Azure URL'}
                     </button>
                     <button
                       type="button"
