@@ -30,6 +30,7 @@
 - [x] **Top Bar Version & Relative Timestamp**: Displays app version, deck version, and live relative age (`Updated Xm ago`).
 - [x] **Per-Element Copy & Location Buttons**: Every slide header and visual block has `📍 Location` (file path, `schemaPath`, live `stageRect`) and `📋 JSON` copy buttons, toggleable via Settings (`localStorage` persisted).
 - [x] **Settings & Audience Stage Mode**: 1-click hide-all for clean projection + stealth bottom-right re-entry button.
+- [x] **Presentation Review & Bulk AI Feedback Ledger (Shortcut: `F`)**: Slide-by-slide ratings (1–5 stars), tag chips (`Too Wordy`, `Pacing Rushed`, `Add Diagram`, `Fix Copy`, `Great Slide`, `Improve Animation`), presenter critiques, floating `QuickReviewBar` docked while presenting, and 1-click bulk prompt export ready to copy or download straight to AI agent (Antigravity).
 
 ### 📚 Content, QR Codes & 12-Deck Series
 - [x] **12-Deck Multi-Deck Series (`public/presentations/decks.json`)**:
