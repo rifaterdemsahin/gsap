@@ -1,7 +1,7 @@
 schemaVersion: "1.0"
 meta:
   id: kinetic-architecture-keynote
-  version: "1.2.3"
+  version: "1.2.4"
   title: "🎓 Cambridge AI Academy · Kinetic Presentation"
   subtitle: "Welcome & Networking · Decoupled Narrative Schemas, GSAP Timelines & Live LLM Show Buffers"
   author: "Cambridge AI Academy"
@@ -70,8 +70,8 @@ slides:
         - "decouple narrative from motion"
 
   - id: slide-02-architecture
-    slug: decoupled-architecture
-    section: "02 · Core Loop"
+    slug: introduction
+    section: "02 · Introduction 👋"
     layout: top-down
     accent: violet
     transition:
@@ -79,43 +79,43 @@ slides:
       duration: 0.65
       ease: power3.out
     narrative:
-      title: "Strict Content / Choreography Separation"
-      summary: "Content lives in validated YAML/JSON; GSAP timelines are synthesized purely from declarative reveal tokens."
-      speakerNotes: "Walk left-to-right across the architecture pipeline. Emphasize that writers never touch GSAP code and engineers never hardcode slide copy."
+      title: "🎤 Introductions — Meet the Room!"
+      summary: "🤝 Please introduce yourself to everyone: who you are, why you are here, and what you want to learn tonight! ✨"
+      speakerNotes: "Invite attendees around the room to briefly introduce themselves: who they are, why they joined Cambridge AI Academy, and what they want to learn."
     blocks:
       - id: arch-pipeline
         type: architecture-flow
-        heading: "Runtime Execution Pipeline"
+        heading: "💬 Share 3 Quick Things About Yourself"
         nodes:
           - id: n-schema
-            label: "YAML / JSON Schema"
-            role: "Narrative, blocks, reveal tokens & pacing"
+            label: "👤 Who Are You?"
+            role: "Your name, background & what you're working on or studying 🚀"
             emphasis: true
           - id: n-fsm
-            label: "Deterministic FSM"
-            role: "Clicker events, checkpoints & detours"
+            label: "🧭 Why Are You Here?"
+            role: "What inspired you to join Cambridge AI Academy tonight? 💡"
             emphasis: true
           - id: n-gsap
-            label: "GSAP Orchestrator"
-            role: "Reversible timelines & interrupt handling"
-            emphasis: false
+            label: "🎯 What Do You Want to Learn?"
+            role: "One AI skill, tool, or project goal you want to build 🧠✨"
+            emphasis: true
           - id: n-telemetry
-            label: "Telemetry Stream"
-            role: "Beat timestamps for transcript alignment"
+            label: "🤝 Connect & Team Up"
+            role: "Spot someone with a shared goal and collaborate during the session! 🌐"
             emphasis: false
       - id: arch-bullets
         type: bullet-list
-        heading: "Architectural Guarantees"
+        heading: "⚡ Quick Intro Prompts"
         items:
-          - title: "Zero Imperative Animation in Content"
-            detail: "Authors declare semantic presets like stagger-children or highlight-pulse, validated via Zod before mount."
-            tag: "SCHEMA"
-          - title: "Interrupt-Safe Clicker Debouncing"
-            detail: "Hardware double-clicks fast-forward active GSAP timelines cleanly instead of corrupting DOM state."
-            tag: "HID INPUT"
-          - title: "Reversible Timeline Playback"
-            detail: "Stepping backward with PageUp reverses the exact GSAP timeline segment for effortless Q&A backtracking."
-            tag: "GSAP"
+          - title: "⏱️ Keep It Snappy (~30 Seconds)"
+            detail: "A quick intro so everyone gets a chance to share and hear from the whole room! 🙌"
+            tag: "PACE"
+          - title: "🛠️ Share Your Curiosity"
+            detail: "Whether it's agents, coding with AI, design, or startups — tell us what excites you! 🔥"
+            tag: "TOPICS"
+          - title: "🌟 All Levels Welcome"
+            detail: "First-time explorer or seasoned engineer — Cambridge AI Academy is built for learning together! 🎓"
+            tag: "COMMUNITY"
     reveals:
       - id: rev-pipeline
         targetIds: ["arch-pipeline"]
@@ -124,7 +124,7 @@ slides:
         duration: 0.65
         stagger: 0.12
         ease: power3.out
-        presenterCue: "Trace the 4 pipeline stages from Schema to Telemetry."
+        presenterCue: "🎤 Go around the room: Who are you, why are you here, and what do you want to learn?"
         beatBudgetSec: 25
       - id: rev-bullets
         targetIds: ["arch-bullets"]
@@ -133,7 +133,7 @@ slides:
         duration: 0.6
         stagger: 0.1
         ease: power3.out
-        presenterCue: "Highlight interrupt-safe clicker handling."
+        presenterCue: "✨ Press N to reveal the quick intro tips."
         beatBudgetSec: 30
     pacing:
       minDurationSec: 35

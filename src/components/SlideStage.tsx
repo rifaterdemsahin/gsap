@@ -217,6 +217,55 @@ export function SlideStage({
     );
   };
 
+  const buildHeaderLocationPayload = () => {
+    const el = containerRef.current?.querySelector<HTMLElement>('.slide-header');
+    const rect = el?.getBoundingClientRect();
+    const vw = window.innerWidth || 1;
+    const vh = window.innerHeight || 1;
+
+    return {
+      file: isDynamicShow ? 'runtime://dynamic-show-buffer' : deckSourcePath,
+      schemaPath: isDynamicShow
+        ? 'activeDetour.narrative'
+        : `slides[${slideIndex}].narrative`,
+      slideId: slide.id,
+      section: slide.section,
+      stageRect: rect
+        ? {
+            x: Math.round(rect.x),
+            y: Math.round(rect.y),
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            viewportPct: {
+              left: `${((rect.x / vw) * 100).toFixed(1)}%`,
+              top: `${((rect.y / vh) * 100).toFixed(1)}%`,
+              width: `${((rect.width / vw) * 100).toFixed(1)}%`,
+              height: `${((rect.height / vh) * 100).toFixed(1)}%`,
+            },
+          }
+        : null,
+    };
+  };
+
+  const handleCopyHeaderLocation = async () => {
+    await copyTextWithFeedback(
+      JSON.stringify(buildHeaderLocationPayload(), null, 2),
+      'loc:slide-header',
+    );
+  };
+
+  const handleCopyHeader = async () => {
+    const payload = {
+      location: buildHeaderLocationPayload(),
+      section: slide.section,
+      narrative: slide.narrative,
+    };
+    await copyTextWithFeedback(
+      JSON.stringify(payload, null, 2),
+      'json:slide-header',
+    );
+  };
+
   if (!orchestratorRef.current) {
     orchestratorRef.current = new GsapOrchestrator();
   }
@@ -301,11 +350,55 @@ export function SlideStage({
       )}
 
       {showHeader && (
-        <header className="slide-header">
-          <span className="slide-section-tag">{slide.section}</span>
-          <h2 className="slide-title">{slide.narrative.title}</h2>
-          <p className="slide-summary">{slide.narrative.summary}</p>
-        </header>
+        <div className="block-wrapper">
+          {showCopyButtons && (
+            <div className="block-actions">
+              <button
+                type="button"
+                className={`block-copy-btn loc-btn ${copiedKey === 'loc:slide-header' ? 'copied' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  void handleCopyHeaderLocation();
+                }}
+                title="Copy slide header file path, schema path & screen coordinates"
+              >
+                {copiedKey === 'loc:slide-header' ? (
+                  <Check size={12} />
+                ) : (
+                  <MapPin size={12} />
+                )}
+                <span>
+                  {copiedKey === 'loc:slide-header' ? 'Loc Copied!' : 'Location'}
+                </span>
+              </button>
+              <button
+                type="button"
+                className={`block-copy-btn ${copiedKey === 'json:slide-header' ? 'copied' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  void handleCopyHeader();
+                }}
+                title="Copy slide header narrative JSON + location"
+              >
+                {copiedKey === 'json:slide-header' ? (
+                  <Check size={12} />
+                ) : (
+                  <Copy size={12} />
+                )}
+                <span>
+                  {copiedKey === 'json:slide-header'
+                    ? 'Copied header'
+                    : 'slide-header'}
+                </span>
+              </button>
+            </div>
+          )}
+          <header className="slide-header">
+            <span className="slide-section-tag">{slide.section}</span>
+            <h2 className="slide-title">{slide.narrative.title}</h2>
+            <p className="slide-summary">{slide.narrative.summary}</p>
+          </header>
+        </div>
       )}
 
       <div className="slide-blocks">
