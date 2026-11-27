@@ -221,17 +221,23 @@ body,
   gap: 12px;
 }
 
-/* Per-element unique copy button wrapper */
+/* Per-element unique copy & location toolbar */
 .block-wrapper {
   position: relative;
   width: 100%;
 }
 
-.block-copy-btn {
+.block-actions {
   position: absolute;
   top: 10px;
   right: 10px;
   z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.block-copy-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -255,6 +261,10 @@ body,
   color: var(--text-primary);
   border-color: var(--accent-cyan);
   background: rgba(14, 19, 32, 0.95);
+}
+
+.block-copy-btn.loc-btn:hover {
+  border-color: var(--accent-violet);
 }
 
 .block-copy-btn.copied {

@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Sparkles, CornerDownLeft, Copy, Check } from 'lucide-react';
+import { Sparkles, CornerDownLeft, Copy, Check, MapPin } from 'lucide-react';
 import type { SlideNode, VisualBlock } from '../schema/presentationSchema';
 import { GsapOrchestrator } from '../engine/gsapOrchestrator';
 
 interface SlideStageProps {
   slide: SlideNode;
+  slideIndex: number;
+  deckSourcePath: string;
   revealIndex: number;
   direction: 1 | -1;
   navigationEpoch: number;
@@ -119,6 +121,8 @@ function renderVisualBlock(block: VisualBlock) {
 
 export function SlideStage({
   slide,
+  slideIndex,
+  deckSourcePath,
   revealIndex,
   direction,
   navigationEpoch,
@@ -129,39 +133,76 @@ export function SlideStage({
   const orchestratorRef = useRef<GsapOrchestrator | null>(null);
   const prevRevealRef = useRef<number>(-1);
   const prevEpochRef = useRef<number>(0);
-  const [copiedBlockId, setCopiedBlockId] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  const handleCopyBlock = async (block: VisualBlock) => {
-    const payload = JSON.stringify(
-      {
-        slideId: slide.id,
-        slideTitle: slide.narrative.title,
-        blockId: block.id,
-        blockType: block.type,
-        block,
-      },
-      null,
-      2,
-    );
+  const copyTextWithFeedback = async (text: string, key: string) => {
     try {
-      await navigator.clipboard.writeText(payload);
-      setCopiedBlockId(block.id);
-      window.setTimeout(() => {
-        setCopiedBlockId((current) => (current === block.id ? null : current));
-      }, 1800);
+      await navigator.clipboard.writeText(text);
     } catch {
-      // Clipboard API fallback
       const textarea = document.createElement('textarea');
-      textarea.value = payload;
+      textarea.value = text;
       document.body.appendChild(textarea);
       textarea.select();
       document.execCommand('copy');
       document.body.removeChild(textarea);
-      setCopiedBlockId(block.id);
-      window.setTimeout(() => {
-        setCopiedBlockId((current) => (current === block.id ? null : current));
-      }, 1800);
     }
+    setCopiedKey(key);
+    window.setTimeout(() => {
+      setCopiedKey((current) => (current === key ? null : current));
+    }, 1800);
+  };
+
+  const buildLocationPayload = (block: VisualBlock, blockIndex: number) => {
+    const el = containerRef.current?.querySelector<HTMLElement>(
+      `[data-block-id="${block.id}"]`,
+    );
+    const rect = el?.getBoundingClientRect();
+    const vw = window.innerWidth || 1;
+    const vh = window.innerHeight || 1;
+
+    return {
+      file: isDynamicShow ? 'runtime://dynamic-show-buffer' : deckSourcePath,
+      schemaPath: isDynamicShow
+        ? `activeDetour.blocks[${blockIndex}]`
+        : `slides[${slideIndex}].blocks[${blockIndex}]`,
+      slideId: slide.id,
+      slideTitle: slide.narrative.title,
+      blockId: block.id,
+      blockType: block.type,
+      stageRect: rect
+        ? {
+            x: Math.round(rect.x),
+            y: Math.round(rect.y),
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            viewportPct: {
+              left: `${((rect.x / vw) * 100).toFixed(1)}%`,
+              top: `${((rect.y / vh) * 100).toFixed(1)}%`,
+              width: `${((rect.width / vw) * 100).toFixed(1)}%`,
+              height: `${((rect.height / vh) * 100).toFixed(1)}%`,
+            },
+          }
+        : null,
+    };
+  };
+
+  const handleCopyLocation = async (block: VisualBlock, blockIndex: number) => {
+    const location = buildLocationPayload(block, blockIndex);
+    await copyTextWithFeedback(
+      JSON.stringify(location, null, 2),
+      `loc:${block.id}`,
+    );
+  };
+
+  const handleCopyBlock = async (block: VisualBlock, blockIndex: number) => {
+    const payload = {
+      location: buildLocationPayload(block, blockIndex),
+      block,
+    };
+    await copyTextWithFeedback(
+      JSON.stringify(payload, null, 2),
+      `json:${block.id}`,
+    );
   };
 
   if (!orchestratorRef.current) {
@@ -256,22 +297,37 @@ export function SlideStage({
       )}
 
       <div className="slide-blocks">
-        {slide.blocks.map((block) => {
-          const isCopied = copiedBlockId === block.id;
+        {slide.blocks.map((block, blockIndex) => {
+          const isLocCopied = copiedKey === `loc:${block.id}`;
+          const isJsonCopied = copiedKey === `json:${block.id}`;
           return (
             <div key={block.id} className="block-wrapper">
-              <button
-                type="button"
-                className={`block-copy-btn ${isCopied ? 'copied' : ''}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  void handleCopyBlock(block);
-                }}
-                title={`Copy element "${block.id}" (${block.type}) JSON for editing or feedback`}
-              >
-                {isCopied ? <Check size={12} /> : <Copy size={12} />}
-                <span>{isCopied ? `Copied ${block.id}` : block.id}</span>
-              </button>
+              <div className="block-actions">
+                <button
+                  type="button"
+                  className={`block-copy-btn loc-btn ${isLocCopied ? 'copied' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void handleCopyLocation(block, blockIndex);
+                  }}
+                  title={`Copy exact file path, schema path & screen coordinates of "${block.id}"`}
+                >
+                  {isLocCopied ? <Check size={12} /> : <MapPin size={12} />}
+                  <span>{isLocCopied ? 'Loc Copied!' : 'Location'}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`block-copy-btn ${isJsonCopied ? 'copied' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void handleCopyBlock(block, blockIndex);
+                  }}
+                  title={`Copy element "${block.id}" (${block.type}) JSON + location`}
+                >
+                  {isJsonCopied ? <Check size={12} /> : <Copy size={12} />}
+                  <span>{isJsonCopied ? `Copied ${block.id}` : block.id}</span>
+                </button>
+              </div>
               {renderVisualBlock(block)}
             </div>
           );

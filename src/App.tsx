@@ -59,6 +59,9 @@ function formatRelativeAge(isoTimestamp: string, nowMs: number): string {
 export function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeFormat, setActiveFormat] = useState<'yaml' | 'json'>('yaml');
+  const [deckSourcePath, setDeckSourcePath] = useState<string>(
+    'public/presentations/architecture-keynote.yaml',
+  );
   const [state, dispatch] = useReducer(
     (prev: PresentationState | null, action: Parameters<typeof presentationReducer>[1] | { type: 'INIT'; deck: PresentationDeck }) => {
       if (action.type === 'INIT') {
@@ -89,6 +92,7 @@ export function App() {
       setLoadError(null);
       const result = await loadPresentationFromUrl(url);
       setActiveFormat(result.format);
+      setDeckSourcePath(url.replace(/^\.\//, 'public/'));
       dispatch({ type: 'INIT', deck: result.deck });
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : String(err));
@@ -301,6 +305,8 @@ export function App() {
       <main className="stage-viewport">
         <SlideStage
           slide={activeSlide}
+          slideIndex={state.slideIndex}
+          deckSourcePath={deckSourcePath}
           revealIndex={activeRevealIndex}
           direction={state.direction}
           navigationEpoch={state.navigationEpoch}
