@@ -1,7 +1,7 @@
 schemaVersion: "1.0"
 meta:
   id: kinetic-architecture-keynote
-  version: "1.2.4"
+  version: "1.2.5"
   title: "🎓 Cambridge AI Academy · Kinetic Presentation"
   subtitle: "Welcome & Networking · Decoupled Narrative Schemas, GSAP Timelines & Live LLM Show Buffers"
   author: "Cambridge AI Academy"
@@ -105,17 +105,25 @@ slides:
             emphasis: false
       - id: arch-bullets
         type: bullet-list
-        heading: "⚡ Quick Intro Prompts"
+        heading: "👥 Hosts, Links & Community Recordings"
         items:
-          - title: "⏱️ Keep It Snappy (~30 Seconds)"
-            detail: "A quick intro so everyone gets a chance to share and hear from the whole room! 🙌"
-            tag: "PACE"
-          - title: "🛠️ Share Your Curiosity"
-            detail: "Whether it's agents, coding with AI, design, or startups — tell us what excites you! 🔥"
-            tag: "TOPICS"
-          - title: "🌟 All Levels Welcome"
-            detail: "First-time explorer or seasoned engineer — Cambridge AI Academy is built for learning together! 🎓"
-            tag: "COMMUNITY"
+          - title: "👨‍🏫 Instructor — Rifat Erdem Sahin"
+            detail: "Connect on LinkedIn: linkedin.com/in/rifaterdemsahin 🔗 — Scan the QR code to stay in touch & follow AI engineering updates! 🚀"
+            tag: "INSTRUCTOR"
+            qrCode:
+              payload: "https://www.linkedin.com/in/rifaterdemsahin/"
+              label: "🔗 Rifat LinkedIn"
+              caption: "Scan to connect"
+          - title: "🌟 Co-Host — Marianna"
+            detail: "Connect with Marianna on LinkedIn 🤝 — Scan the QR code to connect with our Cambridge AI Academy team! ✨"
+            tag: "HOST"
+            qrCode:
+              payload: "https://www.linkedin.com/search/results/all/?keywords=Marianna%20Cambridge%20AI%20Academy"
+              label: "🔗 Marianna"
+              caption: "Scan to connect"
+          - title: "📧 Email Follow-Up & 🎥 Skool Community Videos"
+            detail: "Don't worry about taking notes on every link! We will send an email to everyone with all links from this presentation, plus all recorded session videos hosted on our Skool community! 🎓✨"
+            tag: "SKOOL + EMAIL"
     reveals:
       - id: rev-pipeline
         targetIds: ["arch-pipeline"]

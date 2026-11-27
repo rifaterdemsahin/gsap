@@ -63,12 +63,25 @@ function renderVisualBlock(block: VisualBlock) {
           {block.heading && <div className="block-heading">{block.heading}</div>}
           <div className="bullet-items">
             {block.items.map((item) => (
-              <div key={item.title} data-stagger-item className="bullet-item">
-                <div className="bullet-top">
-                  <span className="bullet-title">{item.title}</span>
-                  {item.tag && <span className="bullet-tag">{item.tag}</span>}
+              <div
+                key={item.title}
+                data-stagger-item
+                className={`bullet-item ${item.qrCode ? 'has-qr' : ''}`}
+              >
+                <div className="bullet-body">
+                  <div className="bullet-top">
+                    <span className="bullet-title">{item.title}</span>
+                    {item.tag && <span className="bullet-tag">{item.tag}</span>}
+                  </div>
+                  <p className="bullet-detail">{item.detail}</p>
                 </div>
-                <p className="bullet-detail">{item.detail}</p>
+                {item.qrCode && (
+                  <QrCodeBadge
+                    payload={item.qrCode.payload}
+                    label={item.qrCode.label}
+                    caption={item.qrCode.caption}
+                  />
+                )}
               </div>
             ))}
           </div>

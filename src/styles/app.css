@@ -399,6 +399,30 @@ body,
   border: 1px solid var(--border-subtle);
 }
 
+.bullet-item.has-qr {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bullet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.bullet-item.has-qr .callout-qr-svg {
+  width: 84px;
+  height: 84px;
+}
+
+.bullet-item.has-qr .callout-qr-box {
+  padding: 7px;
+  gap: 4px;
+}
+
 .bullet-top {
   display: flex;
   align-items: center;

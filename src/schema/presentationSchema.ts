@@ -68,6 +68,12 @@ export const RevealTriggerSchema = z.object({
   beatBudgetSec: z.number().positive().optional(),
 });
 
+export const QrCodeConfigSchema = z.object({
+  payload: z.string().min(1),
+  label: z.string().optional(),
+  caption: z.string().optional(),
+});
+
 export const VisualBlockSchema = z.discriminatedUnion('type', [
   z.object({
     id: z.string().min(1),
@@ -87,6 +93,7 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
           title: z.string(),
           detail: z.string(),
           tag: z.string().optional(),
+          qrCode: QrCodeConfigSchema.optional(),
         }),
       )
       .min(1),
