@@ -1,0 +1,83 @@
+schemaVersion: "1.0"
+meta:
+  id: session-03-memory-context
+  version: "1.0.0"
+  title: "🧠 03 · Grounding AI Agents in Business Memory & Context"
+  subtitle: "Cambridge AI Academy · Session 03"
+  author: "Cambridge AI Academy"
+  totalTargetDurationSec: 180
+  defaultWpm: 145
+  clickerDebounceMs: 180
+
+slides:
+  - id: s03-hero
+    slug: memory-hero
+    section: "Session 03 · Context 🧠"
+    layout: center-stage
+    accent: emerald
+    transition: { preset: zoom-depth, duration: 0.7, ease: power4.out }
+    narrative:
+      title: "🧠 Grounding AI Agents in Business Memory & Context"
+      summary: "Generic models give generic answers. Grounded agents know your SOPs, brand voice, and live data."
+      speakerNotes: "Explain why context engineering beats prompt tricks every single time."
+    blocks:
+      - id: s03-b1
+        type: hero
+        eyebrow: "🎓 SESSION 03 · CAMBRIDGE AI ACADEMY"
+        headline: "🧠 Context Turns Generic AI Into Your Teammate."
+        subheadline: "Wire SOPs, playbooks, customer history & structured memory so agents answer with precision! 📚✨"
+        badges:
+          - "📚 Business Memory"
+          - "🔎 Retrieval (RAG)"
+          - "🎯 Brand & Tone Context"
+    reveals:
+      - id: s03-r1
+        targetIds: ["s03-b1"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.7
+        ease: power3.out
+        presenterCue: "🧠 Emphasize: Context engineering > clever one-line prompts."
+    pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 70, targetWpm: 145, cuePhrases: ["business memory", "context"] }
+
+  - id: s03-layers
+    slug: memory-layers
+    section: "Session 03 · Architecture 🏗️"
+    layout: top-down
+    accent: emerald
+    transition: { preset: slide-left, duration: 0.6, ease: power3.out }
+    narrative:
+      title: "🗂️ The 4 Layers of Agent Memory"
+      summary: "Combine working context, company knowledge bases, live operational records, and learned preferences."
+      speakerNotes: "Walk through each memory layer left-to-right."
+    blocks:
+      - id: s03-flow
+        type: architecture-flow
+        heading: "🧠 Memory Architecture"
+        nodes:
+          - { id: m1, label: "💬 Working Memory", role: "Active task, thread & immediate instructions", emphasis: false }
+          - { id: m2, label: "📚 Knowledge Base", role: "SOPs, policies, FAQs & playbooks via RAG", emphasis: true }
+          - { id: m3, label: "🗄️ Live Records", role: "CRM, tickets, inventory & calendar state", emphasis: true }
+          - { id: m4, label: "✨ Episodic Memory", role: "Past decisions, feedback & team preferences", emphasis: false }
+      - id: s03-callout
+        type: callout
+        tone: insight
+        title: "💡 Golden Rule of Grounding"
+        body: "Always cite source documents and refuse to guess when context is missing — accuracy builds team trust! 🛡️✅"
+    reveals:
+      - id: s03-r2
+        targetIds: ["s03-flow"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.1
+        ease: power3.out
+        presenterCue: "🗂️ Explain how RAG + live records prevent hallucinations."
+      - id: s03-r3
+        targetIds: ["s03-callout"]
+        preset: highlight-pulse
+        trigger: clicker-next
+        duration: 0.55
+        ease: power2.out
+        presenterCue: "💡 Press N to reveal the Golden Rule of Grounding."
+    pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["knowledge base", "golden rule"] }

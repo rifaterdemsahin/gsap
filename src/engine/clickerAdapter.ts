@@ -8,7 +8,8 @@ export type ClickerCommand =
   | 'TOGGLE_SCHEMA'
   | 'TOGGLE_SETTINGS'
   | 'TOGGLE_MEDIA'
-  | 'TOGGLE_SLIDES';
+  | 'TOGGLE_SLIDES'
+  | 'TOGGLE_DECKS';
 
 export interface ClickerSignal {
   command: ClickerCommand;
@@ -49,6 +50,7 @@ const KEY_TO_COMMAND: Record<string, ClickerCommand> = {
   Comma: 'TOGGLE_SETTINGS',
   KeyM: 'TOGGLE_MEDIA',
   KeyL: 'TOGGLE_SLIDES',
+  KeyD: 'TOGGLE_DECKS',
 };
 
 function isEditableElement(target: EventTarget | null): boolean {

@@ -1,0 +1,72 @@
+schemaVersion: "1.0"
+meta:
+  id: session-05-multi-agent
+  version: "1.0.0"
+  title: "🤝 05 · Designing Multi-Agent Teams for End-to-End Processes"
+  subtitle: "Cambridge AI Academy · Session 05"
+  author: "Cambridge AI Academy"
+  totalTargetDurationSec: 180
+  defaultWpm: 145
+  clickerDebounceMs: 180
+
+slides:
+  - id: s05-hero
+    slug: multi-agent-hero
+    section: "Session 05 · Orchestration 🤝"
+    layout: center-stage
+    accent: rose
+    transition: { preset: zoom-depth, duration: 0.7, ease: power4.out }
+    narrative:
+      title: "🤝 Designing Multi-Agent Teams for End-to-End Processes"
+      summary: "When one prompt isn't enough, compose focused specialist agents with clear handoffs."
+      speakerNotes: "Explain why a researcher + builder + reviewer agent team outperforms a single overloaded mega-prompt."
+    blocks:
+      - id: s05-b1
+        type: hero
+        eyebrow: "🎓 SESSION 05 · CAMBRIDGE AI ACADEMY"
+        headline: "🤝 Specialist Agent Teams Beat Mega-Prompts."
+        subheadline: "Orchestrate researchers, drafters, verifiers & coordinators across complete end-to-end workflows! 🌐⚡"
+        badges:
+          - "🔎 Researcher Agent"
+          - "🛠️ Builder Agent"
+          - "✅ QA Reviewer Agent"
+          - "🎛️ Coordinator"
+    reveals:
+      - id: s05-r1
+        targetIds: ["s05-b1"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.7
+        ease: power3.out
+        presenterCue: "🤝 Frame multi-agent systems just like high-performing human squads."
+    pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 70, targetWpm: 145, cuePhrases: ["specialist agent teams", "mega-prompts"] }
+
+  - id: s05-topology
+    slug: team-topology
+    section: "Session 05 · Patterns 🌐"
+    layout: top-down
+    accent: rose
+    transition: { preset: slide-left, duration: 0.6, ease: power3.out }
+    narrative:
+      title: "🏗️ End-to-End Agent Handoff Pipeline"
+      summary: "Define explicit artifacts between agents so every stage is inspectable, testable, and recoverable."
+      speakerNotes: "Trace the pipeline from Intake to QA Review to Delivery."
+    blocks:
+      - id: s05-flow
+        type: architecture-flow
+        heading: "🔄 Coordinated Squad Pipeline"
+        nodes:
+          - { id: a1, label: "📥 Intake Agent", role: "Classifies request & gathers missing facts", emphasis: false }
+          - { id: a2, label: "🔎 Research Agent", role: "Pulls internal memory & external evidence", emphasis: true }
+          - { id: a3, label: "✍️ Execution Agent", role: "Drafts deliverable or invokes action tools", emphasis: true }
+          - { id: a4, label: "🛡️ Critic Agent", role: "Audits policy, facts & quality before release", emphasis: true }
+    reveals:
+      - id: s05-r2
+        targetIds: ["s05-flow"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.12
+        ease: power3.out
+        presenterCue: "🛡️ Emphasize the Critic/Reviewer agent as a built-in quality multiplier."
+    pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["handoff pipeline", "critic agent"] }

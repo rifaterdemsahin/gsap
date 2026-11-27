@@ -1,0 +1,71 @@
+schemaVersion: "1.0"
+meta:
+  id: session-06-continuous-loops
+  version: "1.0.0"
+  title: "🔄 06 · Moving from One-Off Prompts to Continuous Execution Loops"
+  subtitle: "Cambridge AI Academy · Session 06"
+  author: "Cambridge AI Academy"
+  totalTargetDurationSec: 180
+  defaultWpm: 145
+  clickerDebounceMs: 180
+
+slides:
+  - id: s06-hero
+    slug: continuous-loops-hero
+    section: "Session 06 · Automation 🔄"
+    layout: center-stage
+    accent: cyan
+    transition: { preset: zoom-depth, duration: 0.7, ease: power4.out }
+    narrative:
+      title: "🔄 Moving from One-Off Prompts to Continuous Execution Loops"
+      summary: "Stop typing the same prompt every Monday morning — wire event triggers, schedules, and self-checking loops."
+      speakerNotes: "Contrast ad-hoc chat sessions with always-on event-driven and scheduled agent loops."
+    blocks:
+      - id: s06-b1
+        type: hero
+        eyebrow: "🎓 SESSION 06 · CAMBRIDGE AI ACADEMY"
+        headline: "🔄 Stop Chatting. Start Running Loops."
+        subheadline: "Turn repeatable one-off prompts into scheduled, event-driven continuous execution pipelines! ⚙️🚀"
+        badges:
+          - "⏰ Cron & Webhooks"
+          - "🔁 Self-Correcting Loops"
+          - "📊 Audit Logs"
+    reveals:
+      - id: s06-r1
+        targetIds: ["s06-b1"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.7
+        ease: power3.out
+        presenterCue: "🔄 Ask: Which prompt did you type 5 times this month?"
+    pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 70, targetWpm: 145, cuePhrases: ["continuous execution loops", "stop chatting"] }
+
+  - id: s06-loop
+    slug: loop-blueprint
+    section: "Session 06 · Blueprint ⚙️"
+    layout: top-down
+    accent: cyan
+    transition: { preset: slide-left, duration: 0.6, ease: power3.out }
+    narrative:
+      title: "⚙️ Anatomy of a Continuous Agent Loop"
+      summary: "Trigger on real business events, execute with retries, verify outputs, and notify humans only when needed."
+      speakerNotes: "Walk through Trigger -> Execute -> Evaluate -> Escalate."
+    blocks:
+      - id: s06-flow
+        type: architecture-flow
+        heading: "🔁 Always-On Execution Cycle"
+        nodes:
+          - { id: l1, label: "⚡ 1. Trigger", role: "Webhook, new email, ticket, or cron schedule", emphasis: true }
+          - { id: l2, label: "🤖 2. Execute", role: "Agent pulls context & runs tools autonomously", emphasis: true }
+          - { id: l3, label: "🧪 3. Self-Check", role: "Validates schema, facts & business rules", emphasis: false }
+          - { id: l4, label: "📬 4. Report / Escalate", role: "Delivers result or pings a human on edge cases", emphasis: false }
+    reveals:
+      - id: s06-r2
+        targetIds: ["s06-flow"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.11
+        ease: power3.out
+        presenterCue: "⚡ Emphasize exception-based escalation so humans stay focused."
+    pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["trigger", "self-check"] }

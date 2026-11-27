@@ -1,0 +1,91 @@
+schemaVersion: "1.0"
+meta:
+  id: session-02-bottlenecks
+  version: "1.0.0"
+  title: "🔍 02 · Identifying Business Bottlenecks & Weak Links"
+  subtitle: "Cambridge AI Academy · Session 02"
+  author: "Cambridge AI Academy"
+  totalTargetDurationSec: 180
+  defaultWpm: 145
+  clickerDebounceMs: 180
+
+slides:
+  - id: s02-hero
+    slug: bottlenecks-hero
+    section: "Session 02 · Discovery 🔍"
+    layout: center-stage
+    accent: violet
+    transition: { preset: zoom-depth, duration: 0.7, ease: power4.out }
+    narrative:
+      title: "🔍 Identifying Business Bottlenecks & Weak Links"
+      summary: "Before building any agent, find where time, attention, and revenue actually leak."
+      speakerNotes: "Warn against 'AI for AI's sake'. Great agent projects start with a painful, measurable bottleneck."
+    blocks:
+      - id: s02-b1
+        type: hero
+        eyebrow: "🎓 SESSION 02 · CAMBRIDGE AI ACADEMY"
+        headline: "🔍 Don't Automate Noise. Fix the Bottleneck."
+        subheadline: "Map your real business workflows to uncover high-leverage weak links where AI agents shine! 🎯✨"
+        badges:
+          - "🗺️ Workflow Mapping"
+          - "⏱️ Friction Audit"
+          - "💰 High-ROI Targets"
+    reveals:
+      - id: s02-r1
+        targetIds: ["s02-b1"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.7
+        ease: power3.out
+        presenterCue: "🔍 Ask the room: What task ate 3 hours of your week?"
+    pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 70, targetWpm: 145, cuePhrases: ["bottleneck", "weak links"] }
+
+  - id: s02-signals
+    slug: bottleneck-signals
+    section: "Session 02 · Audit Checklist 📋"
+    layout: split-columns
+    accent: violet
+    transition: { preset: slide-left, duration: 0.6, ease: power3.out }
+    narrative:
+      title: "🚩 4 Signs a Workflow Needs an AI Agent"
+      summary: "Score candidate processes by frequency, copy-paste friction, delay cost, and error rate."
+      speakerNotes: "Walk through the 4 red flags and show how to rank them into a top-3 backlog."
+    blocks:
+      - id: s02-list
+        type: bullet-list
+        heading: "🔎 High-Value Weak Links"
+        items:
+          - title: "📋 Copy-Paste Bridges"
+            detail: "Humans manually moving data between emails, spreadsheets, CRMs & Slack 🔁"
+            tag: "FRICTION"
+          - title: "⏳ Approval & Triage Queues"
+            detail: "Inbound leads, tickets or requests waiting hours for basic sorting ⚡"
+            tag: "LATENCY"
+          - title: "📄 Repetitive Drafting & Summaries"
+            detail: "Weekly reports, proposals, meeting recaps & follow-ups written from scratch ✍️"
+            tag: "TIME SINK"
+      - id: s02-metrics
+        type: metric-grid
+        heading: "📊 Prioritization Lens"
+        metrics:
+          - { label: "Frequency", value: "Daily", delta: "High compounding value", accent: violet }
+          - { label: "Handoffs", value: "3+ Tools", delta: "Prime agent candidate", accent: cyan }
+          - { label: "Risk Level", value: "Low-Med", delta: "Fastest safe pilot", accent: emerald }
+          - { label: "Payback", value: "<30d", delta: "Target quick win", accent: amber }
+    reveals:
+      - id: s02-r2
+        targetIds: ["s02-list"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.1
+        ease: power3.out
+        presenterCue: "🚩 Highlight copy-paste bridges & triage queues."
+      - id: s02-r3
+        targetIds: ["s02-metrics"]
+        preset: scale-pop
+        trigger: clicker-next
+        duration: 0.6
+        ease: back.out(1.4)
+        presenterCue: "📊 Press N to reveal the prioritization scorecard."
+    pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["copy-paste", "prioritization"] }

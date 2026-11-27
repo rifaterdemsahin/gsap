@@ -1,0 +1,71 @@
+schemaVersion: "1.0"
+meta:
+  id: session-08-safety-boundaries
+  version: "1.0.0"
+  title: "🛡️ 08 · Establishing Safety Boundaries & Approval Gates"
+  subtitle: "Cambridge AI Academy · Session 08"
+  author: "Cambridge AI Academy"
+  totalTargetDurationSec: 180
+  defaultWpm: 145
+  clickerDebounceMs: 180
+
+slides:
+  - id: s08-hero
+    slug: safety-hero
+    section: "Session 08 · Safety 🛡️"
+    layout: center-stage
+    accent: emerald
+    transition: { preset: zoom-depth, duration: 0.7, ease: power4.out }
+    narrative:
+      title: "🛡️ Establishing Safety Boundaries & Approval Gates"
+      summary: "Deterministic guardrails in code — never rely on prompt politeness to protect money, data, or customers."
+      speakerNotes: "Explain why hard engineering boundaries (least privilege, spend caps, approval gates) let teams ship boldly."
+    blocks:
+      - id: s08-b1
+        type: hero
+        eyebrow: "🎓 SESSION 08 · CAMBRIDGE AI ACADEMY"
+        headline: "🛡️ Guardrails Make Fast Teams Fearless."
+        subheadline: "Enforce least-privilege scopes, spend caps, PII filters & explicit approval gates in code! 🔒⚡"
+        badges:
+          - "🔐 Least Privilege"
+          - "🚦 Approval Gates"
+          - "💳 Cost & Rate Caps"
+    reveals:
+      - id: s08-r1
+        targetIds: ["s08-b1"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.7
+        ease: power3.out
+        presenterCue: "🛡️ Key principle: enforce safety in deterministic code, not just prompts."
+    pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 70, targetWpm: 145, cuePhrases: ["safety boundaries", "approval gates"] }
+
+  - id: s08-gates
+    slug: safety-gates
+    section: "Session 08 · Defense in Depth 🔒"
+    layout: top-down
+    accent: emerald
+    transition: { preset: slide-left, duration: 0.6, ease: power3.out }
+    narrative:
+      title: "🧱 4 Non-Negotiable Production Guardrails"
+      summary: "Protect secrets, scope permissions, require sign-off on irreversible actions, and log every tool call."
+      speakerNotes: "Walk through each of the 4 guardrails."
+    blocks:
+      - id: s08-flow
+        type: architecture-flow
+        heading: "🛡️ Safety Architecture"
+        nodes:
+          - { id: g1, label: "🔐 Scoped Tokens", role: "Key Vault secrets with read-only defaults", emphasis: true }
+          - { id: g2, label: "🚦 Irreversible Gate", role: "Human sign-off for payments, deletes & external blasts", emphasis: true }
+          - { id: g3, label: "⏱️ Budget & Rate Caps", role: "Hard limits on tokens, loops & API spend", emphasis: false }
+          - { id: g4, label: "📜 Immutable Audit Trail", role: "Every prompt, tool call & approval logged", emphasis: false }
+    reveals:
+      - id: s08-r2
+        targetIds: ["s08-flow"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.1
+        ease: power3.out
+        presenterCue: "🔒 Point out how our own Fly.io + Azure Key Vault setup applies Scoped Tokens."
+    pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["scoped tokens", "audit trail"] }

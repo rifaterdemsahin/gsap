@@ -1,0 +1,76 @@
+schemaVersion: "1.0"
+meta:
+  id: session-04-custom-tools
+  version: "1.0.0"
+  title: "🛠️ 04 · Architecting Custom Tools for Agent Workflows"
+  subtitle: "Cambridge AI Academy · Session 04"
+  author: "Cambridge AI Academy"
+  totalTargetDurationSec: 180
+  defaultWpm: 145
+  clickerDebounceMs: 180
+
+slides:
+  - id: s04-hero
+    slug: tools-hero
+    section: "Session 04 · Tooling 🛠️"
+    layout: center-stage
+    accent: amber
+    transition: { preset: zoom-depth, duration: 0.7, ease: power4.out }
+    narrative:
+      title: "🛠️ Architecting Custom Tools for Agent Workflows"
+      summary: "An LLM without tools can only talk. Typed tools let agents query, create, notify, and ship."
+      speakerNotes: "Explain function calling / MCP tools as clean contracts between AI reasoning and real business systems."
+    blocks:
+      - id: s04-b1
+        type: hero
+        eyebrow: "🎓 SESSION 04 · CAMBRIDGE AI ACADEMY"
+        headline: "🛠️ Give Your Agents Hands, Not Just Voices."
+        subheadline: "Design clean, schema-validated custom tools & MCP connectors so agents take reliable real-world action! ⚡🔧"
+        badges:
+          - "🔌 Typed API Tools"
+          - "🧩 MCP Servers"
+          - "✅ Zod Input Contracts"
+    reveals:
+      - id: s04-r1
+        targetIds: ["s04-b1"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.7
+        ease: power3.out
+        presenterCue: "🛠️ Show how clear tool schemas eliminate brittle glue code."
+    pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 70, targetWpm: 145, cuePhrases: ["custom tools", "hands not just voices"] }
+
+  - id: s04-design
+    slug: tool-design-principles
+    section: "Session 04 · Best Practices ⚡"
+    layout: top-down
+    accent: amber
+    transition: { preset: slide-left, duration: 0.6, ease: power3.out }
+    narrative:
+      title: "📐 4 Principles of Great Agent Tools"
+      summary: "Keep tools narrow, idempotent, self-describing, and guarded by strict input validation."
+      speakerNotes: "Highlight why small, clear tools outperform giant swiss-army endpoints."
+    blocks:
+      - id: s04-list
+        type: bullet-list
+        heading: "🔧 Tool Engineering Checklist"
+        items:
+          - title: "🎯 Single Clear Responsibility"
+            detail: "One verb, one outcome (e.g. createInvoiceDraft, sendFollowUpEmail) — easy for the model to choose!"
+            tag: "DESIGN"
+          - title: "📐 Strict Input & Output Schemas"
+            detail: "Validate every argument with Zod/JSON Schema before touching production APIs 🛡️"
+            tag: "SAFETY"
+          - title: "🔁 Idempotent & Observable"
+            detail: "Safe to retry on timeout and logs every invocation for instant debugging 📊"
+            tag: "RELIABILITY"
+    reveals:
+      - id: s04-r2
+        targetIds: ["s04-list"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.1
+        ease: power3.out
+        presenterCue: "🔧 Walk through single responsibility, strict schemas & idempotency."
+    pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["idempotent", "single clear responsibility"] }

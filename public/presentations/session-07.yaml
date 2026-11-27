@@ -1,0 +1,76 @@
+schemaVersion: "1.0"
+meta:
+  id: session-07-human-in-the-loop
+  version: "1.0.0"
+  title: "🧑‍✈️ 07 · Keeping People as Pilots: Human-in-the-Loop Governance"
+  subtitle: "Cambridge AI Academy · Session 07"
+  author: "Cambridge AI Academy"
+  totalTargetDurationSec: 180
+  defaultWpm: 145
+  clickerDebounceMs: 180
+
+slides:
+  - id: s07-hero
+    slug: hitl-hero
+    section: "Session 07 · Governance 🧑‍✈️"
+    layout: center-stage
+    accent: violet
+    transition: { preset: zoom-depth, duration: 0.7, ease: power4.out }
+    narrative:
+      title: "🧑‍✈️ Keeping People as Pilots: Human-in-the-Loop Governance"
+      summary: "Autonomy without accountability breaks trust. Design clear pilot controls where humans own final judgment."
+      speakerNotes: "Use the aviation autopilot analogy: AI handles cruise & telemetry; the human pilot owns takeoff, landing, and strategic overrides."
+    blocks:
+      - id: s07-b1
+        type: hero
+        eyebrow: "🎓 SESSION 07 · CAMBRIDGE AI ACADEMY"
+        headline: "🧑‍✈️ AI Is the Copilot. People Remain the Pilots."
+        subheadline: "Build human-in-the-loop governance that amplifies human judgment instead of replacing accountability! 🧭✨"
+        badges:
+          - "🧑‍✈️ Human Oversight"
+          - "📋 Clear Ownership"
+          - "⚡ Instant Override"
+    reveals:
+      - id: s07-r1
+        targetIds: ["s07-b1"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.7
+        ease: power3.out
+        presenterCue: "🧑‍✈️ Frame governance as an accelerator of adoption, not red tape."
+    pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 70, targetWpm: 145, cuePhrases: ["people as pilots", "human-in-the-loop"] }
+
+  - id: s07-modes
+    slug: hitl-modes
+    section: "Session 07 · Control Spectrum 🎛️"
+    layout: top-down
+    accent: violet
+    transition: { preset: slide-left, duration: 0.6, ease: power3.out }
+    narrative:
+      title: "🎛️ Choosing the Right Autonomy Level"
+      summary: "Match every workflow to Draft-Only, Approve-Before-Send, or Auto-Run-with-Audit."
+      speakerNotes: "Show how teams graduate safely from Level 1 to Level 3 as confidence grows."
+    blocks:
+      - id: s07-list
+        type: bullet-list
+        heading: "🧭 3 Practical Governance Tiers"
+        items:
+          - title: "✍️ Tier 1 · Agent Drafts, Human Sends"
+            detail: "Zero-risk starting point: AI prepares emails, PRs & reports for 1-click human polish ✅"
+            tag: "DRAFT"
+          - title: "🚦 Tier 2 · Agent Proposes, Human Approves"
+            detail: "Agent stages actions and pauses at a clear Slack/email approval card before executing 🔔"
+            tag: "APPROVE"
+          - title: "📊 Tier 3 · Agent Runs, Human Audits"
+            detail: "Autonomous execution for low-risk tasks with daily exception digests & instant kill switch 🛡️"
+            tag: "AUDIT"
+    reveals:
+      - id: s07-r2
+        targetIds: ["s07-list"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.1
+        ease: power3.out
+        presenterCue: "🎛️ Encourage starting every new pilot at Tier 1 or Tier 2."
+    pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["autonomy level", "kill switch"] }

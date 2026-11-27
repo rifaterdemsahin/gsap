@@ -49,6 +49,22 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
       /referential integrity/i,
     );
   });
+
+  it('validates all 12 series decks in decks.json (Intro, Sessions 01-10, Outro)', () => {
+    const catalogRaw = fs.readFileSync(
+      path.resolve(process.cwd(), 'public/presentations/decks.json'),
+      'utf-8',
+    );
+    const catalog = JSON.parse(catalogRaw) as Array<{ id: string; url: string }>;
+    expect(catalog.length).toBe(12);
+
+    for (const entry of catalog) {
+      const relPath = entry.url.replace(/^\.\//, 'public/');
+      const raw = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf-8');
+      const result = parsePresentationSource(raw, 'yaml');
+      expect(result.deck.slides.length).toBeGreaterThan(0);
+    }
+  });
 });
 
 describe('Presentation Finite State Machine & Non-Destructive Detours', () => {

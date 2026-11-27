@@ -1,0 +1,71 @@
+schemaVersion: "1.0"
+meta:
+  id: session-10-measuring-growth
+  version: "1.0.0"
+  title: "📈 10 · Measuring Real Business Growth & Iterating"
+  subtitle: "Cambridge AI Academy · Session 10"
+  author: "Cambridge AI Academy"
+  totalTargetDurationSec: 180
+  defaultWpm: 145
+  clickerDebounceMs: 180
+
+slides:
+  - id: s10-hero
+    slug: growth-hero
+    section: "Session 10 · Scale & ROI 📈"
+    layout: center-stage
+    accent: rose
+    transition: { preset: zoom-depth, duration: 0.7, ease: power4.out }
+    narrative:
+      title: "📈 Measuring Real Business Growth & Iterating"
+      summary: "Vanity AI demos fade; compounding business metrics — speed, conversion, quality, and hours saved — win budgets."
+      speakerNotes: "Close the 10-session series by tying every agent directly to revenue, customer speed, and continuous iteration."
+    blocks:
+      - id: s10-b1
+        type: hero
+        eyebrow: "🎓 SESSION 10 · CAMBRIDGE AI ACADEMY"
+        headline: "📈 Measure Outcomes. Compound Every Week."
+        subheadline: "Track real business growth, retire weak experiments, and scale the agents that move the needle! 🚀💰✨"
+        badges:
+          - "⏱️ Hours Reclaimed"
+          - "⚡ Faster Cycle Time"
+          - "💰 Revenue & Quality Lift"
+    reveals:
+      - id: s10-r1
+        targetIds: ["s10-b1"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.7
+        ease: power3.out
+        presenterCue: "📈 Emphasize: measure business outcomes, not just token counts."
+    pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 70, targetWpm: 145, cuePhrases: ["real business growth", "compound every week"] }
+
+  - id: s10-kpis
+    slug: growth-scorecard
+    section: "Session 10 · Scorecard 🎯"
+    layout: top-down
+    accent: rose
+    transition: { preset: slide-left, duration: 0.6, ease: power3.out }
+    narrative:
+      title: "🏆 The Production AI Growth Scorecard"
+      summary: "Review these 4 metrics every Friday to decide what to double down on next."
+      speakerNotes: "Review the 4 KPIs and explain the weekly iteration rhythm."
+    blocks:
+      - id: s10-metrics
+        type: metric-grid
+        heading: "📊 Weekly Agent Impact Metrics"
+        metrics:
+          - { label: "⏱️ Cycle Time", value: "-65%", delta: "Faster lead/ticket response", accent: cyan }
+          - { label: "✅ First-Pass Accept", value: ">85%", delta: "Human approval without edits", accent: emerald }
+          - { label: "💰 Hours Saved", value: "10h+/wk", delta: "Per team member reclaimed", accent: amber }
+          - { label: "🔄 Iteration Cadence", value: "Weekly", delta: "Prompt, tool & memory tuning", accent: rose }
+    reveals:
+      - id: s10-r2
+        targetIds: ["s10-metrics"]
+        preset: scale-pop
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.09
+        ease: back.out(1.4)
+        presenterCue: "🏆 Highlight First-Pass Accept Rate (>85%) as the clearest quality signal."
+    pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["growth scorecard", "first-pass accept"] }

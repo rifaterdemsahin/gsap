@@ -11,6 +11,7 @@ import {
   Settings,
   Image as ImageIcon,
   Layers,
+  BookOpen,
 } from 'lucide-react';
 import type { PresentationDeck } from './schema/presentationSchema';
 import { loadPresentationFromUrl } from './engine/schemaLoader';
@@ -46,8 +47,21 @@ import { SendEmailDrawer } from './components/SendEmailDrawer';
 import { BlackoutCurtain } from './components/BlackoutCurtain';
 import { MediaLibraryDrawer } from './components/MediaLibraryDrawer';
 import { SlideNavigatorDrawer } from './components/SlideNavigatorDrawer';
+import {
+  SlideDecksDrawer,
+  type DeckCatalogEntry,
+} from './components/SlideDecksDrawer';
 
-type DrawerType = 'none' | 'qa' | 'transcript' | 'schema' | 'settings' | 'email' | 'media' | 'slides';
+type DrawerType =
+  | 'none'
+  | 'qa'
+  | 'transcript'
+  | 'schema'
+  | 'settings'
+  | 'email'
+  | 'media'
+  | 'slides'
+  | 'decks';
 
 const SETTINGS_STORAGE_KEY = 'kineticdeck_ui_settings_v1';
 
@@ -83,6 +97,8 @@ function formatRelativeAge(isoTimestamp: string, nowMs: number): string {
 export function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeFormat, setActiveFormat] = useState<'yaml' | 'json'>('yaml');
+  const [activeDeckUrl, setActiveDeckUrl] = useState<string>(DEFAULT_DECK_URL);
+  const [deckCatalog, setDeckCatalog] = useState<DeckCatalogEntry[]>([]);
   const [deckSourcePath, setDeckSourcePath] = useState<string>(
     'public/presentations/architecture-keynote.yaml',
   );
@@ -126,6 +142,7 @@ export function App() {
       setLoadError(null);
       const result = await loadPresentationFromUrl(url);
       setActiveFormat(result.format);
+      setActiveDeckUrl(url);
       setDeckSourcePath(url.replace(/^\.\//, 'public/'));
       dispatch({ type: 'INIT', deck: result.deck });
     } catch (err) {
@@ -135,6 +152,14 @@ export function App() {
 
   useEffect(() => {
     void loadDeckUrl(DEFAULT_DECK_URL);
+    fetch('./presentations/decks.json')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list: DeckCatalogEntry[]) => {
+        if (Array.isArray(list)) setDeckCatalog(list);
+      })
+      .catch(() => {
+        // Catalog optional fallback
+      });
   }, [loadDeckUrl]);
 
   // Live presentation clock & relative update timestamp refresh
@@ -199,6 +224,9 @@ export function App() {
             break;
           case 'TOGGLE_SLIDES':
             setActiveDrawer((d) => (d === 'slides' ? 'none' : 'slides'));
+            break;
+          case 'TOGGLE_DECKS':
+            setActiveDrawer((d) => (d === 'decks' ? 'none' : 'decks'));
             break;
         }
       },
@@ -389,8 +417,16 @@ export function App() {
             <button
               type="button"
               className="btn"
+              onClick={() => setActiveDrawer('decks')}
+              title="Switch Slide Deck — Intro, Sessions 01-10 & Outro (D)"
+            >
+              <BookOpen size={15} /> Decks ({deckCatalog.length || 12})
+            </button>
+            <button
+              type="button"
+              className="btn"
               onClick={() => setActiveDrawer('slides')}
-              title="Jump to any slide (L)"
+              title="Jump to any slide in current deck (L)"
             >
               <Layers size={15} /> Slides ({state.slideIndex + 1}/{totalSlides})
             </button>
@@ -560,6 +596,14 @@ export function App() {
         slides={state.deck.slides}
         activeSlideIndex={state.slideIndex}
         onSelectSlide={(idx) => dispatch({ type: 'GOTO_SLIDE', slideIndex: idx })}
+        onClose={() => setActiveDrawer('none')}
+      />
+
+      <SlideDecksDrawer
+        open={activeDrawer === 'decks'}
+        decks={deckCatalog}
+        activeDeckUrl={activeDeckUrl}
+        onSelectDeck={(entry) => void loadDeckUrl(entry.url)}
         onClose={() => setActiveDrawer('none')}
       />
     </div>

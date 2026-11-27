@@ -1,0 +1,101 @@
+schemaVersion: "1.0"
+meta:
+  id: session-01-bots-and-agents
+  version: "1.0.0"
+  title: "🤖 01 · What Is a Bot & an Agent — New Ways of Working"
+  subtitle: "Cambridge AI Academy · Session 01"
+  author: "Cambridge AI Academy"
+  totalTargetDurationSec: 180
+  defaultWpm: 145
+  clickerDebounceMs: 180
+
+slides:
+  - id: s01-hero
+    slug: bots-vs-agents-hero
+    section: "Session 01 · Foundations 🤖"
+    layout: center-stage
+    accent: cyan
+    transition: { preset: zoom-depth, duration: 0.7, ease: power4.out }
+    narrative:
+      title: "🤖 What Is a Bot & an Agent — New Ways of Working"
+      summary: "How work shifts when software moves from rigid rules to goal-driven autonomous reasoning."
+      speakerNotes: "Introduce the core distinction between traditional bots (if-this-then-that) and modern AI agents (goal -> plan -> tool -> verify)."
+    blocks:
+      - id: s01-b1
+        type: hero
+        eyebrow: "🎓 SESSION 01 · CAMBRIDGE AI ACADEMY"
+        headline: "🤖 Bots Follow Rules. Agents Pursue Goals."
+        subheadline: "Discover the new ways of working where humans delegate outcomes — not just single clicks! ⚡✨"
+        badges:
+          - "🤖 Traditional Bots"
+          - "🧠 Autonomous Agents"
+          - "⚡ New Ways of Working"
+          - "🧑‍✈️ Humans as Pilots"
+    reveals:
+      - id: s01-r1
+        targetIds: ["s01-b1"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.7
+        ease: power3.out
+        presenterCue: "🤖 Contrast rule-based bots vs goal-driven AI agents."
+    pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 70, targetWpm: 145, cuePhrases: ["bots follow rules", "agents pursue goals"] }
+
+  - id: s01-compare
+    slug: bot-vs-agent-loop
+    section: "Session 01 · Mental Model 🧠"
+    layout: top-down
+    accent: violet
+    transition: { preset: slide-left, duration: 0.6, ease: power3.out }
+    narrative:
+      title: "⚡ From Manual Tasks to Agentic Workflows"
+      summary: "A bot waits for a rigid trigger; an agent observes context, plans steps, uses tools, and checks its own work."
+      speakerNotes: "Walk through the 4 stages of an agent loop and explain how daily roles evolve."
+    blocks:
+      - id: s01-flow
+        type: architecture-flow
+        heading: "🔄 The Modern AI Agent Loop"
+        nodes:
+          - id: n1
+            label: "🎯 1. Goal"
+            role: "Human sets clear outcome & constraints"
+            emphasis: true
+          - id: n2
+            label: "🧠 2. Plan"
+            role: "Agent breaks the goal into dynamic steps"
+            emphasis: true
+          - id: n3
+            label: "🛠️ 3. Act"
+            role: "Calls tools, APIs, docs & apps safely"
+            emphasis: false
+          - id: n4
+            label: "✅ 4. Verify"
+            role: "Checks quality & loops until done"
+            emphasis: false
+      - id: s01-bullets
+        type: bullet-list
+        heading: "🌟 New Ways of Working"
+        items:
+          - title: "📝 Delegate Outcomes, Not Keystrokes"
+            detail: "Shift from doing repetitive micro-steps to reviewing high-leverage deliverables 🚀"
+            tag: "SHIFT"
+          - title: "⚡ 10× Prototyping Velocity"
+            detail: "Test ideas in minutes instead of weeks with AI teammates beside you 🛠️"
+            tag: "SPEED"
+    reveals:
+      - id: s01-r2
+        targetIds: ["s01-flow"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.1
+        ease: power3.out
+        presenterCue: "🔄 Trace Goal -> Plan -> Act -> Verify."
+      - id: s01-r3
+        targetIds: ["s01-bullets"]
+        preset: slide-in-right
+        trigger: clicker-next
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "🌟 Press N to reveal the new ways of working."
+    pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["agent loop", "delegate outcomes"] }

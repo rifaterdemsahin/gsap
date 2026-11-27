@@ -1,0 +1,76 @@
+schemaVersion: "1.0"
+meta:
+  id: session-09-first-experiment
+  version: "1.0.0"
+  title: "🧪 09 · Launching & Testing Your First Small AI Experiment"
+  subtitle: "Cambridge AI Academy · Session 09"
+  author: "Cambridge AI Academy"
+  totalTargetDurationSec: 180
+  defaultWpm: 145
+  clickerDebounceMs: 180
+
+slides:
+  - id: s09-hero
+    slug: experiment-hero
+    section: "Session 09 · Ship Small 🧪"
+    layout: center-stage
+    accent: amber
+    transition: { preset: zoom-depth, duration: 0.7, ease: power4.out }
+    narrative:
+      title: "🧪 Launching & Testing Your First Small AI Experiment"
+      summary: "Pick one narrow workflow, ship in 7 days, and review real outputs side-by-side with frontline teams."
+      speakerNotes: "Frontline teammates spot edge cases in 10 minutes that architects miss for months!"
+    blocks:
+      - id: s09-b1
+        type: hero
+        eyebrow: "🎓 SESSION 09 · CAMBRIDGE AI ACADEMY"
+        headline: "🧪 Ship Small in 7 Days. Test With Frontline Teams."
+        subheadline: "Turn theory into a real, working pilot reviewed hands-on by the people who do the job every day! 🚀👥"
+        badges:
+          - "🎯 1 Narrow Scope"
+          - "👥 Frontline Co-Design"
+          - "🧪 Golden Test Cases"
+    reveals:
+      - id: s09-r1
+        targetIds: ["s09-b1"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.7
+        ease: power3.out
+        presenterCue: "🧪 Remind everyone: small shipped pilots beat 6-month slideware."
+    pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 70, targetWpm: 145, cuePhrases: ["first small ai experiment", "frontline teams"] }
+
+  - id: s09-sprint
+    slug: seven-day-pilot
+    section: "Session 09 · 7-Day Playbook 🚀"
+    layout: top-down
+    accent: amber
+    transition: { preset: slide-left, duration: 0.6, ease: power3.out }
+    narrative:
+      title: "🗓️ The 7-Day Frontline Pilot Playbook"
+      summary: "Co-build with 2–3 champions, run shadow mode first, collect structured feedback, and refine fast."
+      speakerNotes: "Walk through Days 1–7 from shadow mode to frontline review."
+    blocks:
+      - id: s09-list
+        type: bullet-list
+        heading: "⚡ Pilot Execution Steps"
+        items:
+          - title: "📅 Days 1–2 · Pick 10 Real Historical Examples"
+            detail: "Collect actual emails, tickets or docs from frontline staff as your evaluation set 📋"
+            tag: "BASELINE"
+          - title: "👻 Days 3–4 · Run in Shadow Mode"
+            detail: "Agent drafts outputs silently alongside humans so you compare quality with zero risk 🛡️"
+            tag: "SHADOW"
+          - title: "💬 Days 5–7 · Frontline Review & Tune"
+            detail: "Sit with operators, tag every miss, tighten context/tools, and ship v1! 🚀"
+            tag: "REVIEW"
+    reveals:
+      - id: s09-r2
+        targetIds: ["s09-list"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.1
+        ease: power3.out
+        presenterCue: "👻 Shadow mode is the secret weapon for safe enterprise testing."
+    pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["shadow mode", "frontline review"] }

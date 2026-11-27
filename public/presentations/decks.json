@@ -1,0 +1,110 @@
+[
+  {
+    "id": "intro-deck",
+    "code": "INTRO",
+    "category": "intro",
+    "title": "👋 Intro Slide Deck — Cambridge AI Academy",
+    "subtitle": "Welcome, Wi-Fi QR, Introductions, Skool Videos, R.A.I.S.E. & 10-Section Roadmap",
+    "url": "./presentations/architecture-keynote.yaml",
+    "accent": "cyan"
+  },
+  {
+    "id": "session-01",
+    "code": "01",
+    "category": "session",
+    "title": "🤖 01 · What Is a Bot & an Agent — New Ways of Working",
+    "subtitle": "From static scripts & chatbots to autonomous, goal-driven AI agents",
+    "url": "./presentations/session-01.yaml",
+    "accent": "cyan"
+  },
+  {
+    "id": "session-02",
+    "code": "02",
+    "category": "session",
+    "title": "🔍 02 · Identifying Business Bottlenecks & Weak Links",
+    "subtitle": "Spotting high-friction workflows where AI agents unlock immediate ROI",
+    "url": "./presentations/session-02.yaml",
+    "accent": "violet"
+  },
+  {
+    "id": "session-03",
+    "code": "03",
+    "category": "session",
+    "title": "🧠 03 · Grounding AI Agents in Business Memory & Context",
+    "subtitle": "Connecting agents to docs, SOPs, CRM data & institutional knowledge",
+    "url": "./presentations/session-03.yaml",
+    "accent": "emerald"
+  },
+  {
+    "id": "session-04",
+    "code": "04",
+    "category": "session",
+    "title": "🛠️ 04 · Architecting Custom Tools for Agent Workflows",
+    "subtitle": "Designing safe, typed tools & APIs so agents can take real action",
+    "url": "./presentations/session-04.yaml",
+    "accent": "amber"
+  },
+  {
+    "id": "session-05",
+    "code": "05",
+    "category": "session",
+    "title": "🤝 05 · Designing Multi-Agent Teams for End-to-End Processes",
+    "subtitle": "Orchestrating specialist agents across complete business pipelines",
+    "url": "./presentations/session-05.yaml",
+    "accent": "rose"
+  },
+  {
+    "id": "session-06",
+    "code": "06",
+    "category": "session",
+    "title": "🔄 06 · Moving from One-Off Prompts to Continuous Execution Loops",
+    "subtitle": "Upgrading manual prompting into reliable, repeatable background loops",
+    "url": "./presentations/session-06.yaml",
+    "accent": "cyan"
+  },
+  {
+    "id": "session-07",
+    "code": "07",
+    "category": "session",
+    "title": "🧑‍✈️ 07 · Keeping People as Pilots: Human-in-the-Loop Governance",
+    "subtitle": "Keeping humans in command of high-stakes judgment & accountability",
+    "url": "./presentations/session-07.yaml",
+    "accent": "violet"
+  },
+  {
+    "id": "session-08",
+    "code": "08",
+    "category": "session",
+    "title": "🛡️ 08 · Establishing Safety Boundaries & Approval Gates",
+    "subtitle": "Guardrails, least-privilege permissions & deterministic sign-off gates",
+    "url": "./presentations/session-08.yaml",
+    "accent": "emerald"
+  },
+  {
+    "id": "session-09",
+    "code": "09",
+    "category": "session",
+    "title": "🧪 09 · Launching & Testing Your First Small AI Experiment",
+    "subtitle": "Shipping a focused pilot and reviewing agents with frontline teams",
+    "url": "./presentations/session-09.yaml",
+    "accent": "amber"
+  },
+  {
+    "id": "session-10",
+    "code": "10",
+    "category": "session",
+    "title": "📈 10 · Measuring Real Business Growth & Iterating",
+    "subtitle": "Tracking real business outcomes, ROI & continuous agent improvement",
+    "url": "./presentations/session-10.yaml",
+    "accent": "rose"
+  },
+  {
+    "id": "outro-deck",
+    "code": "OUTRO",
+    "category": "outro",
+    "title": "🎬 Outro Slide Deck — Wrap-Up & Next Session Invite",
+    "subtitle": "Key takeaways, Delivery Pilot Skool videos, follow-up email & next session invitation",
+    "url": "./presentations/outro-deck.yaml",
+    "accent": "emerald"
+  }
+]

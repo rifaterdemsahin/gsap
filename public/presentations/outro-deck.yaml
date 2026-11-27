@@ -1,0 +1,104 @@
+schemaVersion: "1.0"
+meta:
+  id: outro-deck-cambridge-ai
+  version: "1.0.0"
+  title: "🎬 Outro Slide Deck — Wrap-Up & Next Session Invite"
+  subtitle: "Cambridge AI Academy · Closing & Next Session Invitation"
+  author: "Cambridge AI Academy"
+  totalTargetDurationSec: 150
+  defaultWpm: 140
+  clickerDebounceMs: 180
+
+slides:
+  - id: outro-01-recap
+    slug: session-recap
+    section: "Outro · Key Takeaways 🌟"
+    layout: top-down
+    accent: emerald
+    transition: { preset: zoom-depth, duration: 0.7, ease: power4.out }
+    narrative:
+      title: "🌟 Tonight's Key Takeaways — What You Built & Learned"
+      summary: "🚀 You now have the mental models, tools, and community support to turn rapid AI change into real leverage! 🧠✨"
+      speakerNotes: "Recap the 3 big takeaways from tonight's session before inviting everyone to the next session."
+    blocks:
+      - id: outro-flow
+        type: architecture-flow
+        heading: "🎯 Your 3 Action Steps This Week"
+        nodes:
+          - { id: o1, label: "🔍 1. Spot 1 Bottleneck", role: "Pick one repetitive task eating hours every week", emphasis: true }
+          - { id: o2, label: "🧪 2. Ship 1 Small Pilot", role: "Build a focused agent loop with human-in-the-loop review", emphasis: true }
+          - { id: o3, label: "🎥 3. Share on Skool", role: "Post your progress & questions in Delivery Pilot Skool!", emphasis: true }
+      - id: outro-skool
+        type: callout
+        tone: info
+        title: "🎥 Rewatch All Videos & Grab Every Link on Delivery Pilot Skool"
+        body: "🔗 https://www.skool.com/delivery-pilot-8938  •  📄 Check the paper on your table & your inbox — we are emailing all links and video recordings to everyone! 📧✨"
+        qrCode:
+          payload: "https://www.skool.com/delivery-pilot-8938"
+          label: "🎥 Delivery Pilot Skool"
+          caption: "Videos & Links"
+    reveals:
+      - id: outro-r1
+        targetIds: ["outro-flow"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.12
+        ease: power3.out
+        presenterCue: "🎯 Summarize the 3 concrete actions attendees can take this week."
+      - id: outro-r2
+        targetIds: ["outro-skool"]
+        preset: scale-pop
+        trigger: clicker-next
+        duration: 0.6
+        ease: back.out(1.4)
+        presenterCue: "🎥 Press N to show the Skool QR code & video recording reminder."
+    pacing: { minDurationSec: 25, targetDurationSec: 55, maxDurationSec: 80, targetWpm: 140, cuePhrases: ["key takeaways", "delivery pilot skool"] }
+
+  - id: outro-02-invite
+    slug: next-session-invite
+    section: "Outro · See You Next Time! 🎉"
+    layout: center-stage
+    accent: cyan
+    transition: { preset: zoom-depth, duration: 0.75, ease: power4.out }
+    narrative:
+      title: "🎉 Thank You! You're Invited to Our Next Session!"
+      summary: "🤝 Bring a friend, bring your first mini-experiment, and let's keep building together at Cambridge AI Academy! 🚀🎓"
+      speakerNotes: "Thank everyone warmly! Invite them to the next session of the 10-part series, remind them to connect with Rifat & Marianna, and open the floor for final networking."
+    blocks:
+      - id: outro-hero
+        type: hero
+        eyebrow: "🎓 CAMBRIDGE AI ACADEMY · THANK YOU FOR JOINING!"
+        headline: "🚀 See You at the Next Session!"
+        subheadline: "Bring your questions, your first small AI experiment, and a friend — let's keep raising the bar together! 🤝🧠✨"
+        badges:
+          - "🎥 Videos on Delivery Pilot Skool"
+          - "📧 Follow-Up Email On Its Way"
+          - "📅 Next Session Coming Up Soon"
+          - "🤝 Stay & Network!"
+      - id: outro-actions
+        type: bullet-list
+        heading: "📬 Stay Connected Before You Go"
+        items:
+          - title: "📧 Send Tonight's Links & Recordings Email"
+            detail: "All presentation links, LinkedIn profiles & Skool video access straight to everyone's inbox! ✨"
+            tag: "EMAIL"
+            actionButton:
+              label: "📧 Send Follow-Up Email"
+              action: "open-send-email"
+    reveals:
+      - id: outro-r3
+        targetIds: ["outro-hero"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.75
+        ease: power4.out
+        presenterCue: "🎉 Warm applause & invite everyone to the next Cambridge AI Academy session!"
+      - id: outro-r4
+        targetIds: ["outro-actions"]
+        preset: scale-pop
+        trigger: clicker-next
+        duration: 0.55
+        ease: back.out(1.4)
+        presenterCue: "📧 Optional: click Send Follow-Up Email right from stage!"
+    pacing: { minDurationSec: 25, targetDurationSec: 55, maxDurationSec: 85, targetWpm: 135, cuePhrases: ["next session", "thank you"] }
