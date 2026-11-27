@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Settings,
   Image as ImageIcon,
+  Layers,
 } from 'lucide-react';
 import type { PresentationDeck } from './schema/presentationSchema';
 import { loadPresentationFromUrl } from './engine/schemaLoader';
@@ -44,8 +45,9 @@ import {
 import { SendEmailDrawer } from './components/SendEmailDrawer';
 import { BlackoutCurtain } from './components/BlackoutCurtain';
 import { MediaLibraryDrawer } from './components/MediaLibraryDrawer';
+import { SlideNavigatorDrawer } from './components/SlideNavigatorDrawer';
 
-type DrawerType = 'none' | 'qa' | 'transcript' | 'schema' | 'settings' | 'email' | 'media';
+type DrawerType = 'none' | 'qa' | 'transcript' | 'schema' | 'settings' | 'email' | 'media' | 'slides';
 
 const SETTINGS_STORAGE_KEY = 'kineticdeck_ui_settings_v1';
 
@@ -194,6 +196,9 @@ export function App() {
             break;
           case 'TOGGLE_MEDIA':
             setActiveDrawer((d) => (d === 'media' ? 'none' : 'media'));
+            break;
+          case 'TOGGLE_SLIDES':
+            setActiveDrawer((d) => (d === 'slides' ? 'none' : 'slides'));
             break;
         }
       },
@@ -384,6 +389,14 @@ export function App() {
             <button
               type="button"
               className="btn"
+              onClick={() => setActiveDrawer('slides')}
+              title="Jump to any slide (L)"
+            >
+              <Layers size={15} /> Slides ({state.slideIndex + 1}/{totalSlides})
+            </button>
+            <button
+              type="button"
+              className="btn"
               onClick={() => dispatch({ type: 'TOGGLE_BLACKOUT' })}
               title="Animated Blackout Curtain (C or Period '.')"
             >
@@ -539,6 +552,14 @@ export function App() {
         onInsertBlockToSlide={(block) =>
           dispatch({ type: 'INSERT_BLOCK_ON_CURRENT_SLIDE', block })
         }
+        onClose={() => setActiveDrawer('none')}
+      />
+
+      <SlideNavigatorDrawer
+        open={activeDrawer === 'slides'}
+        slides={state.deck.slides}
+        activeSlideIndex={state.slideIndex}
+        onSelectSlide={(idx) => dispatch({ type: 'GOTO_SLIDE', slideIndex: idx })}
         onClose={() => setActiveDrawer('none')}
       />
     </div>
