@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   MessageSquareText,
   Coffee,
+  QrCode,
 } from 'lucide-react';
 import type { PresentationDeck } from './schema/presentationSchema';
 import { loadPresentationFromUrl } from './engine/schemaLoader';
@@ -129,6 +130,17 @@ export function App() {
   const [elapsedSec, setElapsedSec] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [breakActive, setBreakActive] = useState(false);
+  const [audienceQuestionOpen, setAudienceQuestionOpen] = useState(false);
+
+  const toggleAudienceQuestion = useCallback(() => {
+    setActiveDrawer('none');
+    setAudienceQuestionOpen((open) => !open);
+  }, []);
+
+  // Each new slide/detour starts with the audience question panel hidden.
+  useEffect(() => {
+    setAudienceQuestionOpen(false);
+  }, [state?.navigationEpoch, state?.deck.meta.id]);
 
   const toggleBreak = useCallback(() => {
     setActiveDrawer('none');
@@ -225,6 +237,8 @@ export function App() {
           case 'EXIT_OVERLAY':
             if (breakActive) {
               setBreakActive(false);
+            } else if (audienceQuestionOpen) {
+              setAudienceQuestionOpen(false);
             } else if (activeDrawer !== 'none') {
               setActiveDrawer('none');
             } else if (state.phase === 'DYNAMIC_SHOW_BUFFER') {
@@ -254,6 +268,9 @@ export function App() {
           case 'TOGGLE_DECKS':
             setActiveDrawer((d) => (d === 'decks' ? 'none' : 'decks'));
             break;
+          case 'TOGGLE_AUDIENCE_QUESTION':
+            toggleAudienceQuestion();
+            break;
           case 'TOGGLE_QUESTION_SPOTLIGHT':
             setActiveDrawer((d) => (d === 'spotlight' ? 'none' : 'spotlight'));
             break;
@@ -269,7 +286,14 @@ export function App() {
         }
       },
     });
-  }, [state, activeDrawer, breakActive, toggleBreak]);
+  }, [
+    state,
+    activeDrawer,
+    breakActive,
+    toggleBreak,
+    audienceQuestionOpen,
+    toggleAudienceQuestion,
+  ]);
 
   const handleSubmitQuestion = useCallback(
     async (
@@ -446,6 +470,7 @@ export function App() {
           slideIndex={state.slideIndex}
           deckSourcePath={deckSourcePath}
           deckUrl={activeDeckUrl}
+          audienceQuestionVisible={audienceQuestionOpen}
           revealIndex={activeRevealIndex}
           direction={state.direction}
           navigationEpoch={state.navigationEpoch}
@@ -511,6 +536,14 @@ export function App() {
               title="Show the 5-minute break slide (W — works right after C)"
             >
               <Coffee size={15} /> Break
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={toggleAudienceQuestion}
+              title="Show/hide the audience question & QR code for this slide (X)"
+            >
+              <QrCode size={15} /> {audienceQuestionOpen ? 'Hide Q' : 'Question'}
             </button>
             <button
               type="button"

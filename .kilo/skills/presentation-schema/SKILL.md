@@ -118,7 +118,7 @@ audienceQuestion:
   maxLength: 400
 ```
 
-- Optional per slide. SlideStage renders a QR + copy link panel so the audience can answer from their phone.
+- Optional per slide. Press `X` in the presenter to reveal the QR + copy-link panel on demand (it is hidden by default, and resets on slide change).
 - Answers POST to `/api/answers` and are stored in Azure Blob Storage under `answers/<deckId>/<slideId>/`.
 - Press `R` in the presenter to open the answers drawer; cards cascade in with GSAP and poll every 8s.
 

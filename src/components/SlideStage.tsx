@@ -10,6 +10,7 @@ interface SlideStageProps {
   slideIndex: number;
   deckSourcePath: string;
   deckUrl: string;
+  audienceQuestionVisible: boolean;
   revealIndex: number;
   direction: 1 | -1;
   navigationEpoch: number;
@@ -249,6 +250,7 @@ export function SlideStage({
   slideIndex,
   deckSourcePath,
   deckUrl,
+  audienceQuestionVisible,
   revealIndex,
   direction,
   navigationEpoch,
@@ -412,10 +414,6 @@ export function SlideStage({
       orchestrator.playHandWave(el, 0.35);
     }
 
-    if (slide.audienceQuestion) {
-      orchestrator.playAudienceQuestion(el, 0.3);
-    }
-
     prevRevealRef.current = revealIndex;
     prevEpochRef.current = navigationEpoch;
 
@@ -464,6 +462,15 @@ export function SlideStage({
 
     prevRevealRef.current = revealIndex;
   }, [revealIndex, navigationEpoch, slide.reveals]);
+
+  // X shows the slide's audience question + QR on demand.
+  useEffect(() => {
+    if (!audienceQuestionVisible) return;
+    const el = containerRef.current;
+    const orchestrator = orchestratorRef.current;
+    if (!el || !orchestrator || !slide.audienceQuestion) return;
+    orchestrator.playAudienceQuestion(el, 0);
+  }, [audienceQuestionVisible, slide.audienceQuestion, slide.id]);
 
   const showHeader = !slide.blocks.some((b) => b.type === 'hero');
 
@@ -584,7 +591,7 @@ export function SlideStage({
         })}
       </div>
 
-      {slide.audienceQuestion && !isDynamicShow && (
+      {slide.audienceQuestion && audienceQuestionVisible && !isDynamicShow && (
         <AudienceQuestionPanel
           question={slide.audienceQuestion}
           slideId={slide.id}

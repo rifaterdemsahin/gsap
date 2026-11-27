@@ -32,7 +32,7 @@ A production-ready template for an interactive, animation-driven presentation we
    - Working implementation in `src/engine/transcriptPacingEngine.ts` + live **Transcript Lab** drawer (`Press T`): ingests WebVTT, SRT, or Whisper JSON transcripts, aligns against telemetry/cue phrases, isolates Q&A detour time, diagnoses rushed/overrun slides, and generates a bulk YAML/JSON schema patch.
 
 5. **🗳️ Slide-Linked Audience Questions**
-   - Any slide can declare an `audienceQuestion` in YAML; the stage renders the prompt with a QR code and copyable link (`?mode=audience&deck=…&slide=…`).
+   - Any slide can declare an `audienceQuestion` in YAML. Press `X` to reveal (or hide) the prompt + QR code and copyable link (`?mode=audience&deck=…&slide=…`) on demand.
    - Audience members enter their name + answer on the phone page; submissions POST to `/api/answers` and are stored in a **private** Azure Blob container (`kineticdeck-answers`).
    - Press `R` for the presenter answers drawer: answers cascade in with a GSAP reveal, poll every 8s, and support manual replay.
 
@@ -59,6 +59,8 @@ npm run dev        # 🚀 Starts dev server on http://127.0.0.1:30417
 | `C` / `Period (.)` | Toggle animated GSAP stage blackout curtain |
 | `W` | Show/close the 5-minute break slide (after `C` it lifts the blackout and starts the countdown) |
 | `R` | Reveal/close audience answers for the current slide question |
+| `X` | Show/hide the current slide's audience question + QR panel |
+| `Z` | Open/close the Big Question Spotlight overlay |
 | `Q` | Open/close Dynamic Q&A Show Buffer |
 | `T` | Open/close Post-Delivery Transcript & Pacing Lab |
 | `S` | Open/close Live YAML/JSON Schema Inspector |
