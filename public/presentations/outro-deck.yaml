@@ -1,7 +1,7 @@
 schemaVersion: "1.0"
 meta:
   id: outro-deck-cambridge-ai
-  version: "1.0.0"
+  version: "1.0.1"
   title: "🎬 Outro Slide Deck — Wrap-Up & Next Session Invite"
   subtitle: "Cambridge AI Academy · Closing & Next Session Invitation"
   author: "Cambridge AI Academy"
@@ -23,11 +23,33 @@ slides:
     blocks:
       - id: outro-flow
         type: architecture-flow
-        heading: "🎯 Your 3 Action Steps This Week"
+        heading: "🎯 Your 3 Action Steps This Week — Scan & Go! 📱"
         nodes:
-          - { id: o1, label: "🔍 1. Spot 1 Bottleneck", role: "Pick one repetitive task eating hours every week", emphasis: true }
-          - { id: o2, label: "🧪 2. Ship 1 Small Pilot", role: "Build a focused agent loop with human-in-the-loop review", emphasis: true }
-          - { id: o3, label: "🎥 3. Share on Skool", role: "Post your progress & questions in Delivery Pilot Skool!", emphasis: true }
+          - id: o1
+            label: "🔍 1. Spot 1 Bottleneck"
+            role: "Pick one repetitive task eating hours every week & revisit all 12 slide decks live! 🚀"
+            emphasis: true
+            qrCode:
+              payload: "https://kineticdeck-gsap.fly.dev/"
+              label: "🚀 Live Slide Decks"
+              caption: "Scan for slides"
+          - id: o2
+            label: "2. Ship 1 Small Pilot (GitHub)"
+            role: "Fork the open-source GitHub repo, build a focused agent loop & review with your team! 🧪🛠️"
+            emphasis: true
+            icon: github
+            qrCode:
+              payload: "https://github.com/rifaterdemsahin/gsap"
+              label: "GitHub Repo"
+              caption: "Scan for code"
+          - id: o3
+            label: "🎥 3. Share on Delivery Pilot Skool"
+            role: "Watch all recorded videos & post your progress in Delivery Pilot Skool! 🎓✨"
+            emphasis: true
+            qrCode:
+              payload: "https://www.skool.com/delivery-pilot-8938"
+              label: "🎥 Delivery Pilot Skool"
+              caption: "Scan for videos"
       - id: outro-skool
         type: callout
         tone: info

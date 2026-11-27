@@ -374,12 +374,36 @@ body,
   font-weight: 700;
   font-size: 15px;
   color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .flow-node-role {
   font-size: 13px;
   color: var(--text-secondary);
   line-height: 1.45;
+}
+
+.flow-node.has-qr {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.flow-node-qr {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.flow-node-qr .callout-qr-svg {
+  width: 96px;
+  height: 96px;
+}
+
+.flow-node-qr .callout-qr-box {
+  padding: 8px;
+  gap: 4px;
 }
 
 /* Bullet list */

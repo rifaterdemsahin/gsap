@@ -130,6 +130,8 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
           label: z.string(),
           role: z.string(),
           emphasis: z.boolean().default(false),
+          icon: z.enum(['github']).optional(),
+          qrCode: QrCodeConfigSchema.optional(),
         }),
       )
       .min(2),
