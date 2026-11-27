@@ -8,6 +8,7 @@ import {
   Radio,
   EyeOff,
   RotateCcw,
+  Settings,
 } from 'lucide-react';
 import type { PresentationDeck } from './schema/presentationSchema';
 import { loadPresentationFromUrl } from './engine/schemaLoader';
@@ -34,8 +35,25 @@ import { SlideStage } from './components/SlideStage';
 import { DynamicBufferDrawer } from './components/DynamicBufferDrawer';
 import { TranscriptLabDrawer } from './components/TranscriptLabDrawer';
 import { SchemaInspectorDrawer } from './components/SchemaInspectorDrawer';
+import {
+  DEFAULT_UI_SETTINGS,
+  SettingsDrawer,
+  type UiSettings,
+} from './components/SettingsDrawer';
 
-type DrawerType = 'none' | 'qa' | 'transcript' | 'schema';
+type DrawerType = 'none' | 'qa' | 'transcript' | 'schema' | 'settings';
+
+const SETTINGS_STORAGE_KEY = 'kineticdeck_ui_settings_v1';
+
+function loadSavedUiSettings(): UiSettings {
+  try {
+    const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (!raw) return DEFAULT_UI_SETTINGS;
+    return { ...DEFAULT_UI_SETTINGS, ...(JSON.parse(raw) as Partial<UiSettings>) };
+  } catch {
+    return DEFAULT_UI_SETTINGS;
+  }
+}
 
 const DEFAULT_DECK_URL = './presentations/architecture-keynote.yaml';
 
@@ -74,9 +92,19 @@ export function App() {
   );
 
   const [activeDrawer, setActiveDrawer] = useState<DrawerType>('none');
+  const [uiSettings, setUiSettings] = useState<UiSettings>(loadSavedUiSettings);
   const [lastSignal, setLastSignal] = useState<ClickerSignal | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const handleUpdateUiSettings = useCallback((next: UiSettings) => {
+    setUiSettings(next);
+    try {
+      window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota / private mode errors
+    }
+  }, []);
 
   // Dynamic Q&A Buffer state
   const bufferRef = useRef(new DynamicShowBuffer(25));
@@ -156,6 +184,9 @@ export function App() {
             break;
           case 'TOGGLE_SCHEMA':
             setActiveDrawer((d) => (d === 'schema' ? 'none' : 'schema'));
+            break;
+          case 'TOGGLE_SETTINGS':
+            setActiveDrawer((d) => (d === 'settings' ? 'none' : 'settings'));
             break;
         }
       },
@@ -260,42 +291,44 @@ export function App() {
   return (
     <div className="app-shell" data-accent={activeSlide.accent}>
       {/* Top Bar */}
-      <header className="top-bar">
-        <div className="brand-group">
-          <span className="brand-pill">KINETICDECK v{__APP_VERSION__}</span>
-          <span className="deck-title">{state.deck.meta.title}</span>
-          <span
-            className="badge"
-            title={`Deck schema v${state.deck.meta.version} · Built ${__LAST_UPDATED__}`}
-          >
-            Deck v{state.deck.meta.version} · Updated{' '}
-            {formatRelativeAge(__LAST_UPDATED_ISO__, nowMs)}
-          </span>
-        </div>
+      {uiSettings.showTopBar && (
+        <header className="top-bar">
+          <div className="brand-group">
+            <span className="brand-pill">KINETICDECK v{__APP_VERSION__}</span>
+            <span className="deck-title">{state.deck.meta.title}</span>
+            <span
+              className="badge"
+              title={`Deck schema v${state.deck.meta.version} · Built ${__LAST_UPDATED__}`}
+            >
+              Deck v{state.deck.meta.version} · Updated{' '}
+              {formatRelativeAge(__LAST_UPDATED_ISO__, nowMs)}
+            </span>
+          </div>
 
-        <div className="fsm-badges">
-          <span
-            className={`badge ${
-              isDynamicShow
-                ? 'phase-detour'
-                : state.phase === 'COMPLETED'
-                  ? 'phase-completed'
-                  : 'phase-presenting'
-            }`}
-          >
-            FSM: {state.phase}
-          </span>
-          <span className="badge">
-            SLIDE {state.slideIndex + 1}/{totalSlides} · STEP{' '}
-            {Math.max(0, activeRevealIndex + 1)}/{activeSlide.reveals.length}
-          </span>
-          <span className="badge">
-            <Radio size={12} />
-            {lastSignal ? lastSignal.code : 'HID READY'}
-          </span>
-          <span className="badge">{formatClock(elapsedSec)}</span>
-        </div>
-      </header>
+          <div className="fsm-badges">
+            <span
+              className={`badge ${
+                isDynamicShow
+                  ? 'phase-detour'
+                  : state.phase === 'COMPLETED'
+                    ? 'phase-completed'
+                    : 'phase-presenting'
+              }`}
+            >
+              FSM: {state.phase}
+            </span>
+            <span className="badge">
+              SLIDE {state.slideIndex + 1}/{totalSlides} · STEP{' '}
+              {Math.max(0, activeRevealIndex + 1)}/{activeSlide.reveals.length}
+            </span>
+            <span className="badge">
+              <Radio size={12} />
+              {lastSignal ? lastSignal.code : 'HID READY'}
+            </span>
+            <span className="badge">{formatClock(elapsedSec)}</span>
+          </div>
+        </header>
+      )}
 
       <div className="progress-track">
         <div className="progress-fill" style={{ width: `${progressPct}%` }} />
@@ -311,84 +344,116 @@ export function App() {
           direction={state.direction}
           navigationEpoch={state.navigationEpoch}
           isDynamicShow={isDynamicShow}
+          showCopyButtons={uiSettings.showElementCopyButtons}
           onExitDetour={() => dispatch({ type: 'EXIT_DYNAMIC_SHOW' })}
         />
       </main>
 
       {/* Bottom Presenter HUD & Controls */}
-      <footer className="bottom-hud">
-        <div className="hud-controls">
-          <button
-            type="button"
-            className="btn"
-            onClick={() => dispatch({ type: 'PREV' })}
-            title="Previous Step / Slide (B / PageUp / ArrowLeft)"
-          >
-            <ChevronLeft size={16} /> Prev
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => dispatch({ type: 'NEXT' })}
-            title="Next Reveal / Slide (N / PageDown / Space / ArrowRight)"
-          >
-            Next <ChevronRight size={16} />
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => dispatch({ type: 'TOGGLE_BLACKOUT' })}
-            title="Blackout Curtain (Period '.')"
-          >
-            <EyeOff size={15} />
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => dispatch({ type: 'RESET' })}
-            title="Restart Presentation"
-          >
-            <RotateCcw size={15} />
-          </button>
-        </div>
+      {uiSettings.showBottomHud && (
+        <footer className="bottom-hud">
+          <div className="hud-controls">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => dispatch({ type: 'PREV' })}
+              title="Previous Step / Slide (B / PageUp / ArrowLeft)"
+            >
+              <ChevronLeft size={16} /> Prev
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => dispatch({ type: 'NEXT' })}
+              title="Next Reveal / Slide (N / PageDown / Space / ArrowRight)"
+            >
+              Next <ChevronRight size={16} />
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => dispatch({ type: 'TOGGLE_BLACKOUT' })}
+              title="Blackout Curtain (Period '.')"
+            >
+              <EyeOff size={15} />
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => dispatch({ type: 'RESET' })}
+              title="Restart Presentation"
+            >
+              <RotateCcw size={15} />
+            </button>
+          </div>
 
-        <div className="hud-cue">
-          <span className="hud-cue-label">
-            Presenter Cue · Budget {activeSlide.pacing.targetDurationSec}s
-          </span>
-          <span className="hud-cue-text" title={activeSlide.narrative.speakerNotes}>
-            {currentRevealCue || activeSlide.narrative.speakerNotes}
-          </span>
-        </div>
+          {uiSettings.showPresenterCue && (
+            <div className="hud-cue">
+              <span className="hud-cue-label">
+                Presenter Cue · Budget {activeSlide.pacing.targetDurationSec}s
+              </span>
+              <span
+                className="hud-cue-text"
+                title={activeSlide.narrative.speakerNotes}
+              >
+                {currentRevealCue || activeSlide.narrative.speakerNotes}
+              </span>
+            </div>
+          )}
 
-        <div className="hud-controls">
-          <button
-            type="button"
-            className="btn btn-amber"
-            onClick={() => setActiveDrawer('qa')}
-            title="Open Dynamic Q&A Show Buffer (Q)"
-          >
-            <Sparkles size={15} /> Q&A Buffer
-            {readyCount > 0 ? ` (${readyCount})` : ''}
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => setActiveDrawer('transcript')}
-            title="Open Post-Delivery Transcript Lab (T)"
-          >
-            <FileText size={15} /> Transcript Lab
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => setActiveDrawer('schema')}
-            title="Inspect / Hot-Swap YAML or JSON Schema (S)"
-          >
-            <Code2 size={15} /> Schema ({activeFormat.toUpperCase()})
-          </button>
-        </div>
-      </footer>
+          <div className="hud-controls">
+            {uiSettings.showOperatorTools && (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-amber"
+                  onClick={() => setActiveDrawer('qa')}
+                  title="Open Dynamic Q&A Show Buffer (Q)"
+                >
+                  <Sparkles size={15} /> Q&A Buffer
+                  {readyCount > 0 ? ` (${readyCount})` : ''}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setActiveDrawer('transcript')}
+                  title="Open Post-Delivery Transcript Lab (T)"
+                >
+                  <FileText size={15} /> Transcript Lab
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setActiveDrawer('schema')}
+                  title="Inspect / Hot-Swap YAML or JSON Schema (S)"
+                >
+                  <Code2 size={15} /> Schema ({activeFormat.toUpperCase()})
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setActiveDrawer('settings')}
+              title="Presentation & Stage Visibility Settings (G)"
+            >
+              <Settings size={15} /> Settings
+            </button>
+          </div>
+        </footer>
+      )}
+
+      {/* Stealth Floating Settings Button when Bottom HUD is hidden */}
+      {!uiSettings.showBottomHud && (
+        <button
+          type="button"
+          className="floating-settings-btn"
+          onClick={() => setActiveDrawer('settings')}
+          title="Open Settings (G or ,)"
+        >
+          <Settings size={14} /> Settings
+        </button>
+      )}
 
       {/* Blackout Curtain Overlay */}
       {state.phase === 'BLACKOUT' && (
@@ -439,6 +504,13 @@ export function App() {
           dispatch({ type: 'REPLACE_DECK', deck: edited });
           setActiveDrawer('none');
         }}
+        onClose={() => setActiveDrawer('none')}
+      />
+
+      <SettingsDrawer
+        open={activeDrawer === 'settings'}
+        settings={uiSettings}
+        onChange={handleUpdateUiSettings}
         onClose={() => setActiveDrawer('none')}
       />
     </div>

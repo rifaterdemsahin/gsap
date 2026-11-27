@@ -11,6 +11,7 @@ interface SlideStageProps {
   direction: 1 | -1;
   navigationEpoch: number;
   isDynamicShow: boolean;
+  showCopyButtons: boolean;
   onExitDetour?: () => void;
 }
 
@@ -127,6 +128,7 @@ export function SlideStage({
   direction,
   navigationEpoch,
   isDynamicShow,
+  showCopyButtons,
   onExitDetour,
 }: SlideStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -302,32 +304,34 @@ export function SlideStage({
           const isJsonCopied = copiedKey === `json:${block.id}`;
           return (
             <div key={block.id} className="block-wrapper">
-              <div className="block-actions">
-                <button
-                  type="button"
-                  className={`block-copy-btn loc-btn ${isLocCopied ? 'copied' : ''}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    void handleCopyLocation(block, blockIndex);
-                  }}
-                  title={`Copy exact file path, schema path & screen coordinates of "${block.id}"`}
-                >
-                  {isLocCopied ? <Check size={12} /> : <MapPin size={12} />}
-                  <span>{isLocCopied ? 'Loc Copied!' : 'Location'}</span>
-                </button>
-                <button
-                  type="button"
-                  className={`block-copy-btn ${isJsonCopied ? 'copied' : ''}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    void handleCopyBlock(block, blockIndex);
-                  }}
-                  title={`Copy element "${block.id}" (${block.type}) JSON + location`}
-                >
-                  {isJsonCopied ? <Check size={12} /> : <Copy size={12} />}
-                  <span>{isJsonCopied ? `Copied ${block.id}` : block.id}</span>
-                </button>
-              </div>
+              {showCopyButtons && (
+                <div className="block-actions">
+                  <button
+                    type="button"
+                    className={`block-copy-btn loc-btn ${isLocCopied ? 'copied' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void handleCopyLocation(block, blockIndex);
+                    }}
+                    title={`Copy exact file path, schema path & screen coordinates of "${block.id}"`}
+                  >
+                    {isLocCopied ? <Check size={12} /> : <MapPin size={12} />}
+                    <span>{isLocCopied ? 'Loc Copied!' : 'Location'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`block-copy-btn ${isJsonCopied ? 'copied' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void handleCopyBlock(block, blockIndex);
+                    }}
+                    title={`Copy element "${block.id}" (${block.type}) JSON + location`}
+                  >
+                    {isJsonCopied ? <Check size={12} /> : <Copy size={12} />}
+                    <span>{isJsonCopied ? `Copied ${block.id}` : block.id}</span>
+                  </button>
+                </div>
+              )}
               {renderVisualBlock(block)}
             </div>
           );
