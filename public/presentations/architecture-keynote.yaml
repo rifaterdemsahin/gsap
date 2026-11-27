@@ -200,6 +200,12 @@ slides:
             value: "Skool"
             delta: "delivery-pilot-8938"
             accent: amber
+      - id: fsm-image
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1795817205899-clipboard-image.png"
+        alt: "Delivery Pilot Skool community preview"
+        caption: "🎥 Delivery Pilot on Skool — videos, templates & community in one place"
+        maxHeightPx: 260
     reveals:
       - id: rev-code
         targetIds: ["fsm-code"]
@@ -218,6 +224,14 @@ slides:
         ease: back.out(1.4)
         presenterCue: "🎥 Highlight that 100% of recorded videos & templates live on Delivery Pilot Skool."
         beatBudgetSec: 25
+      - id: rev-image
+        targetIds: ["fsm-image"]
+        preset: ken-burns
+        trigger: clicker-next
+        duration: 1.2
+        ease: power3.out
+        presenterCue: "🖼️ Show the Delivery Pilot preview on screen — this is where every session recording lives."
+        beatBudgetSec: 20
     pacing:
       minDurationSec: 30
       targetDurationSec: 50

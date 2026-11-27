@@ -24,6 +24,7 @@ export const RevealPresetSchema = z.enum([
   'highlight-pulse',
   'focus-dim-others',
   'counter-roll',
+  'ken-burns',
 ]);
 
 export const EaseTokenSchema = z.enum([

@@ -88,7 +88,8 @@ reveals:
     targetIds: ["hero-block"]      # must exist in this slide's blocks
     preset: fade-up                # fade-up | stagger-children | scale-pop |
                                    # slide-in-right | highlight-pulse |
-                                   # focus-dim-others | counter-roll
+                                   # focus-dim-others | counter-roll |
+                                   # ken-burns (best for image blocks)
     trigger: auto-after-enter      # clicker-next | auto-after-enter |
                                    # auto-after-previous | voice-cue
     duration: 0.65

@@ -62,7 +62,12 @@ export class GsapOrchestrator {
             autoAlpha: 0,
             y: reveal.preset === 'fade-up' ? 28 : 0,
             x: reveal.preset === 'slide-in-right' ? 36 : 0,
-            scale: reveal.preset === 'scale-pop' ? 0.92 : 1,
+            scale:
+              reveal.preset === 'scale-pop'
+                ? 0.92
+                : reveal.preset === 'ken-burns'
+                  ? 1.06
+                  : 1,
           });
         }
       });
@@ -238,6 +243,14 @@ export class GsapOrchestrator {
             targets,
             { autoAlpha: 0, y: 18, scale: 0.95 },
             { autoAlpha: 1, y: 0, scale: 1, stagger: reveal.stagger },
+          );
+          break;
+
+        case 'ken-burns':
+          tl.fromTo(
+            targets,
+            { autoAlpha: 0, scale: 1.06, y: 10, filter: 'blur(2px)' },
+            { autoAlpha: 1, scale: 1, y: 0, filter: 'blur(0px)' },
           );
           break;
       }
