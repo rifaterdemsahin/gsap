@@ -70,7 +70,7 @@ export function SchemaInspectorDrawer({
               type="button"
               className="btn"
               onClick={() =>
-                onLoadPresetUrl('/presentations/architecture-keynote.yaml')
+                onLoadPresetUrl('./presentations/architecture-keynote.yaml')
               }
             >
               Load Keynote (.yaml)
@@ -78,7 +78,7 @@ export function SchemaInspectorDrawer({
             <button
               type="button"
               className="btn"
-              onClick={() => onLoadPresetUrl('/presentations/quick-demo.json')}
+              onClick={() => onLoadPresetUrl('./presentations/quick-demo.json')}
             >
               Load Compact Demo (.json)
             </button>

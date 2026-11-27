@@ -37,7 +37,7 @@ import { SchemaInspectorDrawer } from './components/SchemaInspectorDrawer';
 
 type DrawerType = 'none' | 'qa' | 'transcript' | 'schema';
 
-const DEFAULT_DECK_URL = '/presentations/architecture-keynote.yaml';
+const DEFAULT_DECK_URL = './presentations/architecture-keynote.yaml';
 
 export function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -238,8 +238,11 @@ export function App() {
       {/* Top Bar */}
       <header className="top-bar">
         <div className="brand-group">
-          <span className="brand-pill">KINETICDECK</span>
+          <span className="brand-pill">KINETICDECK v{__APP_VERSION__}</span>
           <span className="deck-title">{state.deck.meta.title}</span>
+          <span className="badge" title={`Deck schema v${state.deck.meta.version} · Build ${__LAST_UPDATED__}`}>
+            Deck v{state.deck.meta.version} · Updated {__LAST_UPDATED__}
+          </span>
         </div>
 
         <div className="fsm-badges">
@@ -297,7 +300,7 @@ export function App() {
             type="button"
             className="btn btn-primary"
             onClick={() => dispatch({ type: 'NEXT' })}
-            title="Next Reveal / Slide (PageDown / Space / ArrowRight)"
+            title="Next Reveal / Slide (N / PageDown / Space / ArrowRight)"
           >
             Next <ChevronRight size={16} />
           </button>

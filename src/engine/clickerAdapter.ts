@@ -27,6 +27,7 @@ const KEY_TO_COMMAND: Record<string, ClickerCommand> = {
   ArrowDown: 'NEXT',
   Space: 'NEXT',
   Enter: 'NEXT',
+  KeyN: 'NEXT',
   PageUp: 'PREV',
   ArrowLeft: 'PREV',
   ArrowUp: 'PREV',
