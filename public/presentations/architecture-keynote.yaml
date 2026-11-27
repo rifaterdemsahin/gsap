@@ -1,7 +1,7 @@
 schemaVersion: "1.0"
 meta:
   id: kinetic-architecture-keynote
-  version: "1.2.6"
+  version: "1.2.7"
   title: "🎓 Cambridge AI Academy · Kinetic Presentation"
   subtitle: "Welcome & Networking · Decoupled Narrative Schemas, GSAP Timelines & Live LLM Show Buffers"
   author: "Cambridge AI Academy"
@@ -122,7 +122,7 @@ slides:
               label: "🔗 Marianna"
               caption: "Scan to connect"
           - title: "📧 Email Follow-Up, 📄 Paper on Table & 🎥 Skool Videos"
-            detail: "📄 Check the paper sheet on your table for all quick links — plus we will send an email to everyone with every link from this presentation and all recorded videos on our Skool community! 🎓✨"
+            detail: "📄 Check the paper sheet on your table for all quick links — plus we will send an email to everyone with every link from this presentation and all recorded videos on our Delivery Pilot Skool community (skool.com/delivery-pilot-8938)! 🎓✨"
             tag: "📄 + 📧 + 🎥"
             actionButton:
               label: "📧 Send Follow-Up Email"
@@ -157,56 +157,47 @@ slides:
         - "reversible timeline"
 
   - id: slide-03-clicker-fsm
-    slug: clicker-fsm
-    section: "03 · Hardware & State"
-    layout: split-columns
+    slug: delivery-pilot-skool
+    section: "03 · Delivery Pilot Community 🎥"
+    layout: top-down
     accent: emerald
     transition:
       preset: slide-left
       duration: 0.6
       ease: power3.out
     narrative:
-      title: "Clicker Hardware Binding & FSM Integrity"
-      summary: "Normalizing Logitech, Kensington, and keyboard HID signals into pure state machine transitions."
-      speakerNotes: "Show how hardware clickers are just keyboard HID devices emitting PageDown, PageUp, Period, and F5. Our adapter debounces and normalizes them into typed FSM actions."
+      title: "🎥 All Session Videos Are on Delivery Pilot (Skool)!"
+      summary: "🚀 Join our Skool community at skool.com/delivery-pilot-8938 to watch all recorded videos, grab every presentation link, and keep building together! 🧠✨"
+      speakerNotes: "Point everyone to Delivery Pilot on Skool (https://www.skool.com/delivery-pilot-8938). Remind them that all recorded session videos and resources are uploaded there."
     blocks:
       - id: fsm-code
-        type: code-snippet
-        filename: "src/engine/presentationMachine.ts"
-        language: typescript
-        code: |
-          // Non-destructive Detour Stack inside the FSM
-          case 'ENTER_DYNAMIC_SHOW':
-            return {
-              ...state,
-              phase: 'DYNAMIC_SHOW_BUFFER',
-              returnCheckpoint: {
-                slideIndex: state.slideIndex,
-                revealIndex: state.revealIndex,
-              },
-              activeDetour: action.showSlide,
-              detourRevealIndex: -1,
-            };
-        caption: "Detours preserve exact slide + reveal checkpoints so exiting never corrupts main deck state."
+        type: callout
+        tone: info
+        title: "🎓 Join Delivery Pilot on Skool — All Videos Hosted Here! 🎥"
+        body: "🔗 https://www.skool.com/delivery-pilot-8938  •  📺 Rewatch tonight's full recording, download templates, ask questions, and share what you build with the Cambridge AI Academy community! 🚀✨"
+        qrCode:
+          payload: "https://www.skool.com/delivery-pilot-8938"
+          label: "🎥 Delivery Pilot Skool"
+          caption: "Scan for videos"
       - id: fsm-metrics
         type: metric-grid
-        heading: "Runtime SLA Targets"
+        heading: "✨ Inside Delivery Pilot Skool"
         metrics:
-          - label: "Clicker Debounce"
-            value: "180ms"
-            delta: "Zero phantom skips"
-            accent: emerald
-          - label: "Timeline FPS"
-            value: "60fps"
-            delta: "GPU transforms only"
-            accent: cyan
-          - label: "State Recovery"
+          - label: "🎥 Recorded Videos"
             value: "100%"
-            delta: "Checkpoint stack"
+            delta: "Every session archived"
+            accent: emerald
+          - label: "🔗 Links & Templates"
+            value: "All-in-1"
+            delta: "Slides, repos & prompts"
+            accent: cyan
+          - label: "💬 Community Q&A"
+            value: "24/7"
+            delta: "Peer & mentor feedback"
             accent: violet
-          - label: "Schema Validation"
-            value: "<2ms"
-            delta: "Zod pre-flight"
+          - label: "🚀 Direct Link"
+            value: "Skool"
+            delta: "delivery-pilot-8938"
             accent: amber
     reveals:
       - id: rev-code
@@ -215,7 +206,7 @@ slides:
         trigger: auto-after-enter
         duration: 0.6
         ease: power3.out
-        presenterCue: "Point out returnCheckpoint preservation."
+        presenterCue: "📱 Give everyone 15s to scan the Delivery Pilot Skool QR code for all session videos!"
         beatBudgetSec: 25
       - id: rev-metrics
         targetIds: ["fsm-metrics"]
@@ -224,7 +215,7 @@ slides:
         duration: 0.65
         stagger: 0.1
         ease: back.out(1.4)
-        presenterCue: "Call out 180ms debounce and 60fps GPU-only transforms."
+        presenterCue: "🎥 Highlight that 100% of recorded videos & templates live on Delivery Pilot Skool."
         beatBudgetSec: 25
     pacing:
       minDurationSec: 30

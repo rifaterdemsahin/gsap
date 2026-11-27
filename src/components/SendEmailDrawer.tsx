@@ -18,7 +18,7 @@ Here are all the links from our presentation (also printed on the 📄 paper she
 🎬 Live Interactive Presentation: https://kineticdeck-gsap.fly.dev/
 👨‍🏫 Instructor Rifat Erdem Sahin (LinkedIn): https://www.linkedin.com/in/rifaterdemsahin/
 🌟 Co-Host Marianna: https://www.linkedin.com/search/results/all/?keywords=Marianna%20Cambridge%20AI%20Academy
-🎥 Recorded Session Videos: Hosted on our Skool community!
+🎥 Recorded Session Videos (Delivery Pilot Skool): https://www.skool.com/delivery-pilot-8938
 
 See you in the community! 🧠✨
 — Cambridge AI Academy Team`;
