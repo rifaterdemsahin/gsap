@@ -73,7 +73,7 @@ Every block requires a unique `id`. Reveals reference these IDs.
 | `metric-grid` | `metrics[]` with `label`, `value` | `heading`, `delta`, `accent` |
 | `architecture-flow` | `nodes[]` (min 2) with `id`, `label`, `role` | `heading`, `emphasis`, `icon: github`, `qrCode` |
 | `code-snippet` | `filename`, `code` | `language`, `caption` |
-| `callout` | `title`, `body` | `tone` (`info`/`insight`/`warning`/`dynamic`), `qrCode` |
+| `callout` | `title`, `body` | `tone` (`info`/`insight`/`warning`/`dynamic`), `qrCode`, `countdown` (`label`, `seconds`, `startedLabel`) |
 | `image` | `src` | `alt`, `caption`, `maxHeightPx` (≤ 900), `align` (`left` / `center` / `right`) |
 
 QR config: `{ payload, label?, caption? }`. `actionButton.action` currently supports `open-send-email`.
@@ -118,9 +118,22 @@ audienceQuestion:
   maxLength: 400
 ```
 
-- Optional per slide. Press `X` in the presenter to reveal the QR + copy-link panel on demand (it is hidden by default, and resets on slide change).
+- Optional per slide. Use the HUD **Question** button to reveal the QR + copy-link panel on demand (it is hidden by default, and resets on slide change).
 - Answers POST to `/api/answers` and are stored in Azure Blob Storage under `answers/<deckId>/<slideId>/`.
 - Press `R` in the presenter to open the answers drawer; cards cascade in with GSAP and poll every 8s.
+
+### Start countdown
+
+Callout blocks can declare a simplified countdown:
+
+```yaml
+countdown:
+  label: "⏳ Session starts in"
+  seconds: 300
+  startedLabel: "🚀 We are starting now — welcome!"
+```
+
+Pair it with `trigger: auto-after-enter` on the opening slide's callout reveal so the counter is visible the moment the deck loads.
 
 ### Pacing budget
 

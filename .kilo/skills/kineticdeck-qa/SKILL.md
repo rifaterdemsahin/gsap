@@ -29,17 +29,20 @@ open -a "Google Chrome" http://127.0.0.1:30417/
 
 Verify, in order:
 
-1. **Load** — top bar shows `__APP_VERSION__` and `__LAST_UPDATED__`; first slide renders with its entrance transition.
+1. **Load** — top bar shows `__APP_VERSION__` and `__LAST_UPDATED__`; the opening callout auto-reveals with the simplified `05:00` start countdown and Wi-Fi QR.
 2. **Advance** — `N` / `PageDown` / `ArrowRight` / `Space` steps through every reveal, then moves to the next slide.
 3. **Reverse** — `B` / `PageUp` / `ArrowLeft` hides reveals in reverse and steps back correctly.
 4. **Jump** — use the Slide Navigator; previously-revealed blocks must appear instantly, future ones hidden.
 5. **Blackout** — `C` / `.` toggles the curtain; toggling back resumes the exact slide and reveal.
-6. **Dynamic Show** — `Q` opens the buffer, generate a `Show`, enter it, then exit with `Escape`. You must return to the same slide AND reveal index (`returnCheckpoint`).
-7. **Audience answers** — press `X` to show the slide question + QR (it must hide again on the next slide), scan it (or open the `?mode=audience` link), submit a name + answer, then press `R`; the answer card must cascade in within one 8s poll. Confirm no answer JSON is publicly reachable (private container).
-8. **Break slide** — press `C` then `W`; the blackout lifts and a 05:00 countdown card appears with "only 5 minutes". `W`/`Escape` returns to the same slide.
-9. **Transcript Lab** — `T` opens; pasting a sample VTT/SRT produces a diagnosis without console errors.
-10. **Schema Inspector** — `S` shows the active deck and any validation issues.
-11. **Rapid input** — mash `N` 10× fast. No half-faded blocks, no stuck timeline, no console errors.
+6. **Audience question (Q)** — press `Q`; a centered modal must open with the question box, then return a Gemini text answer + infographic (or local fallback when `GEMINI_API_KEY` is unset).
+7. **Dynamic Show** — from that modal, generate a `Show`, inject it, then exit with `Escape`. You must return to the same slide AND reveal index (`returnCheckpoint`).
+8. **Instructor question (X)** — press `X`; the Big Question Spotlight overlay opens. Use the HUD **Question** button for the slide QR/link panel.
+9. **Audience answers** — use the HUD Question button to show the slide QR, scan it (or open the `?mode=audience` link), submit a name + answer, then press `R`; the answer card must cascade in within one 8s poll. Confirm no answer JSON is publicly reachable (private container).
+10. **Break slide** — press `C` then `W`; the blackout lifts and a 05:00 countdown card appears with "only 5 minutes". `W`/`Escape` returns to the same slide.
+11. **Networking prompt** — press `H`; an animated networking card appears with "session ends at 21:30 BST" and closes with `H`/`Escape`.
+12. **Transcript Lab** — `T` opens; pasting a sample VTT/SRT produces a diagnosis without console errors.
+13. **Schema Inspector** — `S` shows the active deck and any validation issues.
+14. **Rapid input** — mash `N` 10× fast. No half-faded blocks, no stuck timeline, no console errors.
 
 If any step fails, stop and fix the root cause before shipping.
 

@@ -43,12 +43,16 @@ slides:
       - id: opening-callout
         type: callout
         tone: info
-        title: "🚀 We Are Starting Now!"
+        title: "🚀 We Are Starting Soon!"
         body: "📱 Please join using the QR code on the table or on the screen! ✨🎓  •  📶 Network: HRSFC Wi-Fi  •  🔑 Password: Hills@Road1974"
         qrCode:
           payload: "WIFI:T:WPA;S:HRSFC Wi-Fi;P:Hills@Road1974;;"
           label: "📶 HRSFC Wi-Fi"
           caption: "Scan to join"
+        countdown:
+          label: "⏳ Session starts in"
+          seconds: 300
+          startedLabel: "🚀 We are starting now — welcome!"
     reveals:
       - id: rev-hero
         targetIds: ["hero-main"]
@@ -61,10 +65,10 @@ slides:
       - id: rev-callout
         targetIds: ["opening-callout"]
         preset: scale-pop
-        trigger: clicker-next
+        trigger: auto-after-previous
         duration: 0.55
         ease: back.out(1.4)
-        presenterCue: "💬 Press N to reveal the networking icebreaker prompt."
+        presenterCue: "⏳ Leave the welcome, Wi-Fi QR and 5-minute start countdown up while people join!"
         beatBudgetSec: 20
     pacing:
       minDurationSec: 20
@@ -193,8 +197,8 @@ slides:
       ease: power3.out
     narrative:
       title: "🎥 All Session Videos Are on Delivery Pilot (Skool)!"
-      summary: "🚀 Join our Skool community at skool.com/delivery-pilot-8938 to watch all recorded videos, grab every presentation link, and keep building together! 🧠✨"
-      speakerNotes: "Point everyone to Delivery Pilot on Skool (https://www.skool.com/delivery-pilot-8938). Remind them that all recorded session videos and resources are uploaded there."
+      summary: "🚀 Join our Skool community to watch every recording, grab all links, and network with each other every Sunday at 13:30 BST in our free cohorts! 🧠🤝✨"
+      speakerNotes: "Point everyone to Delivery Pilot on Skool (https://www.skool.com/delivery-pilot-8938) for recordings and resources. Ask the community to network with each other on Skool every Sunday at 13:30 BST — the cohorts are free."
     audienceQuestion:
       id: q-skool-resource
       prompt: "🎥 Which Skool resource would help you most: recordings, templates, or community Q&A?"
@@ -230,6 +234,10 @@ slides:
             value: "Skool"
             delta: "delivery-pilot-8938"
             accent: amber
+          - label: "🤝 Sunday Networking"
+            value: "13:30 BST"
+            delta: "Free cohorts — network together"
+            accent: rose
       - id: fsm-image
         type: image
         src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1795817205899-clipboard-image.png"
@@ -253,7 +261,7 @@ slides:
         duration: 0.65
         stagger: 0.1
         ease: back.out(1.4)
-        presenterCue: "🎥 Highlight that 100% of recorded videos & templates live on Delivery Pilot Skool."
+        presenterCue: "🎥 Highlight the recordings & templates — then ask everyone to network with each other on Skool every Sunday at 13:30 BST in the free cohorts!"
         beatBudgetSec: 25
       - id: rev-image
         targetIds: ["fsm-image"]
@@ -520,3 +528,63 @@ slides:
       cuePhrases:
         - "content in schema"
         - "motion in gsap"
+
+  - id: slide-07-interactive
+    slug: interactive-training
+    section: "07 · Interactive Training 🎓"
+    layout: center-stage
+    accent: emerald
+    transition:
+      preset: morph-cut
+      duration: 0.7
+      ease: power3.out
+    narrative:
+      title: "🎓 This Is an Interactive Training"
+      summary: "🙋 We ask questions — and we expect you to answer. Scan the answer board, register your name, and watch the room's responses appear live on stage!"
+      speakerNotes: "Make it explicit: this is not a passive lecture. We ask questions and expect the audience to answer. Point everyone to the answer board QR/link, ask them to register their name, and explain that their responses will be revealed live on the presenter screen."
+    blocks:
+      - id: interactive-hero
+        type: hero
+        eyebrow: "🎓 INTERACTIVE TRAINING · WE ASK, YOU ANSWER"
+        headline: "🙋 We Ask — You Answer"
+        subheadline: "This is an interactive training, not a passive lecture. Open the answer board, register your name, and share your thinking — we will reveal the room's answers live! 🚀"
+        waveEmoji: false
+        badges:
+          - "🗳️ Live audience answers"
+          - "📱 Scan or open the link"
+          - "🚀 Revealed on stage"
+      - id: interactive-board
+        type: callout
+        tone: dynamic
+        title: "🗳️ Answer Board — Register Here"
+        body: "📱 Scan the QR code (or open the answer-board link on your phone), enter your name and answer, and submit. We will reveal everyone's responses live on the presenter screen! ✨"
+        qrCode:
+          payload: "https://kineticdeck-gsap.fly.dev/?mode=audience&deck=https%3A%2F%2Fkineticdeck-gsap.fly.dev%2Fpresentations%2Farchitecture-keynote.yaml&slide=slide-06-closing"
+          label: "🗳️ Answer board"
+          caption: "Scan to register & answer"
+    reveals:
+      - id: rev-interactive-hero
+        targetIds: ["interactive-hero"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.7
+        ease: power3.out
+        presenterCue: "🎓 Say it clearly: this is an interactive training — we ask, you answer."
+        beatBudgetSec: 20
+      - id: rev-interactive-board
+        targetIds: ["interactive-board"]
+        preset: scale-pop
+        trigger: auto-after-previous
+        duration: 0.55
+        ease: back.out(1.4)
+        presenterCue: "🗳️ Ask everyone to scan the answer board now, register their name, and submit — the responses will appear live."
+        beatBudgetSec: 40
+    pacing:
+      minDurationSec: 45
+      targetDurationSec: 75
+      maxDurationSec: 120
+      targetWpm: 130
+      cuePhrases:
+        - "interactive training"
+        - "we ask you answer"
+        - "register here"

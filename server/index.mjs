@@ -40,6 +40,11 @@ const PORT = Number(process.env.PORT || 8080);
 const AZURE_CONTAINER = process.env.AZURE_STORAGE_CONTAINER || 'kineticdeck-media';
 const ANSWERS_CONTAINER =
   process.env.AZURE_ANSWERS_CONTAINER || 'kineticdeck-answers';
+const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
+const GEMINI_TEXT_MODEL =
+  process.env.GEMINI_TEXT_MODEL || 'gemini-2.5-flash';
+const GEMINI_IMAGE_MODEL =
+  process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image-preview';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -637,6 +642,265 @@ async function handleListAnswers(req, res) {
   }
 }
 
+function escapeXml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function wrapText(value, maxChars) {
+  const words = String(value).split(/\s+/).filter(Boolean);
+  const lines = [];
+  let current = '';
+  for (const word of words) {
+    if ((current + ' ' + word).trim().length > maxChars && current) {
+      lines.push(current.trim());
+      current = word;
+    } else {
+      current = `${current} ${word}`;
+    }
+  }
+  if (current.trim()) lines.push(current.trim());
+  return lines;
+}
+
+function buildFallbackAnswer(question, context, answers) {
+  const highlights = answers
+    .slice(0, 4)
+    .map((entry) => `${entry.name}: "${entry.answer}"`)
+    .join(' · ');
+
+  const contextLine = context ? `${context}. ` : '';
+  const roomLine = highlights
+    ? `The room is pointing at: ${highlights}.`
+    : 'No audience responses were attached, so this is a contextual answer from the live slide.';
+
+  return `${contextLine}For "${question}", ${roomLine} The common thread: start with one narrow, measurable workflow, keep a human approval gate, and scale only after the outcome is proven.`;
+}
+
+function buildFallbackInfographic(question, answer, answers) {
+  const width = 1200;
+  const height = 675;
+  const questionLines = wrapText(question, 52).slice(0, 2);
+  const answerLines = wrapText(answer, 74).slice(0, 4);
+  const cards = answers.slice(0, 3).map((entry, index) => {
+    const x = 80 + index * 350;
+    const label = escapeXml(entry.name.slice(0, 22));
+    const body = wrapText(entry.answer, 30)
+      .slice(0, 3)
+      .map(
+        (line, lineIndex) =>
+          `<text x="${x + 24}" y="${470 + lineIndex * 26}" fill="#cbd5e1" font-size="18" font-family="Inter, Arial, sans-serif">${escapeXml(line)}</text>`,
+      )
+      .join('');
+    return `
+      <g>
+        <rect x="${x}" y="360" width="320" height="220" rx="20" fill="#141b2d" stroke="rgba(148,163,184,0.22)" />
+        <rect x="${x}" y="360" width="320" height="6" rx="3" fill="${['#34d399', '#22d3ee', '#a78bfa'][index]}" />
+        <text x="${x + 24}" y="405" fill="${['#34d399', '#22d3ee', '#a78bfa'][index]}" font-size="17" font-weight="700" font-family="Inter, Arial, sans-serif">${label}</text>
+        ${body}
+      </g>`;
+  });
+
+  const answerMarkup = answerLines
+    .map(
+      (line, index) =>
+        `<text x="80" y="${225 + index * 32}" fill="#f8fafc" font-size="25" font-family="Inter, Arial, sans-serif">${escapeXml(line)}</text>`,
+    )
+    .join('');
+
+  const questionMarkup = questionLines
+    .map(
+      (line, index) =>
+        `<text x="80" y="${100 + index * 34}" fill="#94a3b8" font-size="23" font-family="Inter, Arial, sans-serif">${escapeXml(line)}</text>`,
+    )
+    .join('');
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#07090f" />
+        <stop offset="100%" stop-color="#0e1320" />
+      </linearGradient>
+      <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#34d399" />
+        <stop offset="100%" stop-color="#22d3ee" />
+      </linearGradient>
+    </defs>
+    <rect width="${width}" height="${height}" fill="url(#bg)" />
+    <rect x="0" y="0" width="${width}" height="6" fill="url(#accent)" />
+    <text x="80" y="52" fill="#34d399" font-size="16" font-weight="700" letter-spacing="3" font-family="Inter, Arial, sans-serif">AI ANSWER · KINETICDECK</text>
+    ${questionMarkup}
+    ${answerMarkup}
+    ${cards.join('')}
+    <text x="80" y="632" fill="#64748b" font-size="15" font-family="Inter, Arial, sans-serif">Generated live · Gemini text + infographic</text>
+  </svg>`;
+
+  return `data:image/svg+xml;base64,${Buffer.from(svg, 'utf-8').toString('base64')}`;
+}
+
+async function callGeminiModel(model, parts, generationConfig) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) {
+    throw new Error('GEMINI_API_KEY is not configured.');
+  }
+
+  const response = await fetch(
+    `${GEMINI_BASE_URL}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig,
+      }),
+      signal: AbortSignal.timeout(45_000),
+    },
+  );
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(
+      `Gemini ${model} failed (HTTP ${response.status}): ${text.slice(0, 300)}`,
+    );
+  }
+
+  return response.json();
+}
+
+function extractGeminiText(payload) {
+  const parts = payload?.candidates?.[0]?.content?.parts || [];
+  return parts
+    .map((part) => part.text || '')
+    .filter(Boolean)
+    .join('\n')
+    .trim();
+}
+
+function extractGeminiImage(payload) {
+  const parts = payload?.candidates?.[0]?.content?.parts || [];
+  for (const part of parts) {
+    const inline = part.inlineData || part.inline_data;
+    if (inline?.data) {
+      const mime = inline.mimeType || inline.mime_type || 'image/png';
+      return `data:${mime};base64,${inline.data}`;
+    }
+  }
+  return null;
+}
+
+async function handleAsk(req, res) {
+  try {
+    const body = await readJsonBody(req, 200_000);
+    const question = String(body.question || '').trim();
+    const context = String(body.context || '').trim();
+    const answers = Array.isArray(body.answers)
+      ? body.answers
+          .filter((entry) => entry && entry.name && entry.answer)
+          .slice(0, 20)
+          .map((entry) => ({
+            name: String(entry.name).slice(0, 80),
+            answer: String(entry.answer).slice(0, 800),
+          }))
+      : [];
+
+    if (!question) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'A question is required.',
+      });
+    }
+
+    const answerContext = answers.length
+      ? `Audience responses:\n${answers
+          .map((entry) => `- ${entry.name}: ${entry.answer}`)
+          .join('\n')}`
+      : 'No audience responses yet.';
+
+    const textPrompt = [
+      'You are the live AI co-host for Cambridge AI Academy.',
+      'Answer in under 140 words, practical and confident, no markdown headings.',
+      context ? `Slide context: ${context}` : '',
+      `Question: ${question}`,
+      answerContext,
+      'Finish with one concrete next step.',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    let answer = '';
+    let textProvider = 'local';
+    let textError = null;
+    try {
+      const textPayload = await callGeminiModel(
+        GEMINI_TEXT_MODEL,
+        [{ text: textPrompt }],
+        { temperature: 0.6, maxOutputTokens: 700 },
+      );
+      answer = extractGeminiText(textPayload);
+      if (answer) {
+        textProvider = 'gemini';
+      }
+    } catch (err) {
+      textError = err instanceof Error ? err.message : String(err);
+    }
+
+    if (!answer) {
+      answer = buildFallbackAnswer(question, context, answers);
+    }
+
+    let infographicDataUrl = null;
+    let imageProvider = 'local-svg';
+    let imageError = null;
+    try {
+      const imagePrompt = [
+        'Create a clean 16:9 presentation infographic.',
+        'Dark navy background, cyan and emerald accents, minimal text, 3 visual blocks.',
+        `Question: ${question}`,
+        `Answer to visualise: ${answer.slice(0, 600)}`,
+      ].join('\n');
+      const imagePayload = await callGeminiModel(
+        GEMINI_IMAGE_MODEL,
+        [{ text: imagePrompt }],
+        { responseModalities: ['TEXT', 'IMAGE'] },
+      );
+      infographicDataUrl = extractGeminiImage(imagePayload);
+      if (infographicDataUrl) {
+        imageProvider = 'gemini';
+      }
+    } catch (err) {
+      imageError = err instanceof Error ? err.message : String(err);
+    }
+
+    if (!infographicDataUrl) {
+      infographicDataUrl = buildFallbackInfographic(
+        question,
+        answer,
+        answers,
+      );
+    }
+
+    return sendJson(res, 200, {
+      ok: true,
+      answer,
+      infographicDataUrl,
+      provider: `${textProvider}+${imageProvider}`,
+      textModel: GEMINI_TEXT_MODEL,
+      imageModel: GEMINI_IMAGE_MODEL,
+      geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+      warnings: [textError, imageError].filter(Boolean),
+    });
+  } catch (err) {
+    return sendJson(res, 500, {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
 function serveStatic(req, res) {
   const urlPath = (req.url || '/').split('?')[0];
   const safePath = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, '');
@@ -667,7 +931,15 @@ const server = http.createServer((req, res) => {
       azureContainer: AZURE_CONTAINER,
       azureAnswersContainer: ANSWERS_CONTAINER,
       audienceAnswersPrefix: ANSWERS_PREFIX,
+      geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+      geminiTextModel: GEMINI_TEXT_MODEL,
+      geminiImageModel: GEMINI_IMAGE_MODEL,
     });
+  }
+
+  if (pathname === '/api/ask' && req.method === 'POST') {
+    void handleAsk(req, res);
+    return;
   }
 
   if (pathname === '/api/answers' && req.method === 'POST') {

@@ -38,8 +38,27 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
   it('parses and validates the external YAML keynote schema', () => {
     const result = parsePresentationSource(keynoteYaml, 'yaml');
     expect(result.format).toBe('yaml');
-    expect(result.deck.slides.length).toBe(6);
+    expect(result.deck.slides.length).toBe(7);
     expect(result.deck.meta.id).toBe('kinetic-architecture-keynote');
+  });
+
+  it('adds an interactive-training slide with the answer-board QR after the closing visual', () => {
+    const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
+    const slide = deck.slides[6];
+    expect(slide.id).toBe('slide-07-interactive');
+    expect(slide.narrative.title).toContain('Interactive Training');
+    expect(slide.reveals.every((reveal) => reveal.trigger.startsWith('auto-'))).toBe(
+      true,
+    );
+
+    const callout = slide.blocks.find(
+      (block) => block.id === 'interactive-board',
+    );
+    expect(callout?.type).toBe('callout');
+    if (callout?.type === 'callout') {
+      expect(callout.qrCode?.payload).toContain('mode=audience');
+      expect(callout.qrCode?.payload).toContain('slide=slide-06-closing');
+    }
   });
 
   it('defaults hero.waveEmoji so 👋 headlines animate', () => {
@@ -49,6 +68,21 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
     if (hero.type === 'hero') {
       expect(hero.waveEmoji).toBe(true);
     }
+  });
+
+  it('auto-reveals the opening callout with a simplified start countdown', () => {
+    const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
+    const opening = deck.slides[0];
+    const callout = opening.blocks.find(
+      (block) => block.id === 'opening-callout',
+    );
+    expect(callout?.type).toBe('callout');
+    if (callout?.type === 'callout') {
+      expect(callout.countdown?.seconds).toBe(300);
+      expect(callout.countdown?.label.length).toBeGreaterThan(3);
+    }
+    const reveal = opening.reveals.find((item) => item.id === 'rev-callout');
+    expect(reveal?.trigger).toBe('auto-after-previous');
   });
 
   it('supports ken-burns reveals on image blocks', () => {
@@ -108,9 +142,10 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
 });
 
 describe('Audience Questions & Answer Links', () => {
-  it('ties a ready audience question to every keynote slide', () => {
+  it('ties a ready audience question to every content slide', () => {
     const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
-    for (const slide of deck.slides) {
+    // The interactive-training slide reuses the closing slide's answer board.
+    for (const slide of deck.slides.slice(0, 6)) {
       expect(slide.audienceQuestion?.prompt.length).toBeGreaterThan(10);
       expect(slide.audienceQuestion?.id.startsWith('q-')).toBe(true);
     }
@@ -150,12 +185,7 @@ describe('Presentation Finite State Machine & Non-Destructive Detours', () => {
     const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
     let state = createInitialPresentationState(deck, 1000);
 
-    // Slide 0 auto-triggers reveal 0
-    expect(state.slideIndex).toBe(0);
-    expect(state.revealIndex).toBe(0);
-
-    // Click NEXT -> triggers reveal 1 on slide 0
-    state = presentationReducer(state, { type: 'NEXT', nowMs: 5000 });
+    // Slide 0 auto-triggers both reveals (hero + start-countdown callout)
     expect(state.slideIndex).toBe(0);
     expect(state.revealIndex).toBe(1);
 
@@ -221,12 +251,12 @@ describe('Post-Delivery Transcript Parsing & Bulk Pacing Patch', () => {
     const report = analyzeTranscriptAndGeneratePatch(deck, SAMPLE_DELIVERY_VTT);
 
     expect(report.totalUtterances).toBe(7);
-    expect(report.slideMetrics.length).toBe(6);
+    expect(report.slideMetrics.length).toBe(7);
     expect(report.patchOperations.length).toBeGreaterThan(0);
 
     // Verify patched deck round-trips cleanly back to YAML
     const serializedYaml = serializePresentationDeck(report.updatedDeck, 'yaml');
     const reparsed = parsePresentationSource(serializedYaml, 'yaml');
-    expect(reparsed.deck.slides.length).toBe(6);
+    expect(reparsed.deck.slides.length).toBe(7);
   });
 });

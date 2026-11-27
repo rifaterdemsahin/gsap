@@ -161,6 +161,13 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
         caption: z.string().optional(),
       })
       .optional(),
+    countdown: z
+      .object({
+        label: z.string().default('Starting in'),
+        seconds: z.number().int().positive().max(3600).default(300),
+        startedLabel: z.string().default('We are starting now!'),
+      })
+      .optional(),
   }),
   z.object({
     id: z.string().min(1),

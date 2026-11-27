@@ -16,6 +16,8 @@ import {
   MessageSquareText,
   Coffee,
   QrCode,
+  PenTool,
+  Handshake,
 } from 'lucide-react';
 import type { PresentationDeck } from './schema/presentationSchema';
 import { loadPresentationFromUrl } from './engine/schemaLoader';
@@ -59,6 +61,9 @@ import { QuestionSpotlightOverlay } from './components/QuestionSpotlightOverlay'
 import { AdminDrawer } from './components/AdminDrawer';
 import { AudienceAnswersDrawer } from './components/AudienceAnswersDrawer';
 import { BreakCountdownOverlay } from './components/BreakCountdownOverlay';
+import { DrawingBoardOverlay } from './components/DrawingBoardOverlay';
+import { NetworkingOverlay } from './components/NetworkingOverlay';
+import { askAi } from './services/askAiApi';
 
 type DrawerType =
   | 'none'
@@ -130,7 +135,16 @@ export function App() {
   const [elapsedSec, setElapsedSec] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [breakActive, setBreakActive] = useState(false);
+  const [networkingActive, setNetworkingActive] = useState(false);
   const [audienceQuestionOpen, setAudienceQuestionOpen] = useState(false);
+  const [drawingOpen, setDrawingOpen] = useState(false);
+
+  const toggleNetworking = useCallback(() => {
+    setActiveDrawer('none');
+    setBreakActive(false);
+    setDrawingOpen(false);
+    setNetworkingActive((active) => !active);
+  }, []);
 
   const toggleAudienceQuestion = useCallback(() => {
     setActiveDrawer('none');
@@ -219,7 +233,8 @@ export function App() {
 
   // Hardware clicker & keyboard HID event binding
   useEffect(() => {
-    if (!state) return;
+    // The drawing board owns the keyboard so Excalidraw shortcuts work.
+    if (!state || drawingOpen) return;
     return attachClickerHardware({
       debounceMs: state.deck.meta.clickerDebounceMs,
       onSignal: (signal) => {
@@ -237,6 +252,8 @@ export function App() {
           case 'EXIT_OVERLAY':
             if (breakActive) {
               setBreakActive(false);
+            } else if (networkingActive) {
+              setNetworkingActive(false);
             } else if (audienceQuestionOpen) {
               setAudienceQuestionOpen(false);
             } else if (activeDrawer !== 'none') {
@@ -268,9 +285,6 @@ export function App() {
           case 'TOGGLE_DECKS':
             setActiveDrawer((d) => (d === 'decks' ? 'none' : 'decks'));
             break;
-          case 'TOGGLE_AUDIENCE_QUESTION':
-            toggleAudienceQuestion();
-            break;
           case 'TOGGLE_QUESTION_SPOTLIGHT':
             setActiveDrawer((d) => (d === 'spotlight' ? 'none' : 'spotlight'));
             break;
@@ -279,6 +293,14 @@ export function App() {
             break;
           case 'TOGGLE_BREAK':
             toggleBreak();
+            break;
+          case 'TOGGLE_NETWORKING':
+            toggleNetworking();
+            break;
+          case 'TOGGLE_DRAWING':
+            setActiveDrawer('none');
+            setBreakActive(false);
+            setDrawingOpen(true);
             break;
           case 'TOGGLE_ADMIN':
             setActiveDrawer((d) => (d === 'admin' ? 'none' : 'admin'));
@@ -291,8 +313,10 @@ export function App() {
     activeDrawer,
     breakActive,
     toggleBreak,
+    networkingActive,
+    toggleNetworking,
     audienceQuestionOpen,
-    toggleAudienceQuestion,
+    drawingOpen,
   ]);
 
   const handleSubmitQuestion = useCallback(
@@ -329,6 +353,20 @@ export function App() {
       setBufferItems(bufferRef.current.getItems());
     },
     [state, llmConfig],
+  );
+
+  const handleAskAi = useCallback(
+    async (question: string) => {
+      if (!state) {
+        throw new Error('Presentation is not ready yet.');
+      }
+      const slide = getActiveSlide(state);
+      return askAi({
+        question,
+        context: `${state.deck.meta.title} · ${slide.narrative.title}: ${slide.narrative.summary}`,
+      });
+    },
+    [state],
   );
 
   const handleInjectShow = useCallback((questionId: string) => {
@@ -540,10 +578,26 @@ export function App() {
             <button
               type="button"
               className="btn"
+              onClick={toggleNetworking}
+              title="Motivate the room to network — session ends 21:30 BST (H)"
+            >
+              <Handshake size={15} /> Network
+            </button>
+            <button
+              type="button"
+              className="btn"
               onClick={toggleAudienceQuestion}
-              title="Show/hide the audience question & QR code for this slide (X)"
+              title="Show/hide the audience question & QR code for this slide"
             >
               <QrCode size={15} /> {audienceQuestionOpen ? 'Hide Q' : 'Question'}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setDrawingOpen(true)}
+              title="Open the Excalidraw drawing board (/ — press / again to return)"
+            >
+              <PenTool size={15} /> Draw
             </button>
             <button
               type="button"
@@ -584,9 +638,9 @@ export function App() {
                   type="button"
                   className="btn btn-amber"
                   onClick={() => setActiveDrawer('qa')}
-                  title="Open Dynamic Q&A Show Buffer (Q)"
+                  title="Audience question → Gemini text answer + infographic (Q)"
                 >
-                  <Sparkles size={15} /> Q&A Buffer
+                  <Sparkles size={15} /> Ask AI
                   {readyCount > 0 ? ` (${readyCount})` : ''}
                 </button>
                 <button
@@ -658,6 +712,15 @@ export function App() {
         onDismiss={() => setBreakActive(false)}
       />
 
+      <NetworkingOverlay
+        active={networkingActive}
+        onDismiss={() => setNetworkingActive(false)}
+      />
+
+      {drawingOpen && (
+        <DrawingBoardOverlay onClose={() => setDrawingOpen(false)} />
+      )}
+
       {/* Operator Drawers */}
       <DynamicBufferDrawer
         open={activeDrawer === 'qa'}
@@ -665,6 +728,7 @@ export function App() {
         llmConfig={llmConfig}
         onUpdateLlmConfig={setLlmConfig}
         onSubmitQuestion={handleSubmitQuestion}
+        onAskAi={handleAskAi}
         onInjectShow={handleInjectShow}
         onRemoveItem={(id) => {
           bufferRef.current.remove(id);

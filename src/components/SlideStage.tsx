@@ -4,6 +4,7 @@ import type { SlideNode, VisualBlock } from '../schema/presentationSchema';
 import { GsapOrchestrator } from '../engine/gsapOrchestrator';
 import { QrCodeBadge } from './QrCodeBadge';
 import { AudienceQuestionPanel } from './AudienceQuestionPanel';
+import { StartCountdown } from './StartCountdown';
 
 interface SlideStageProps {
   slide: SlideNode;
@@ -213,6 +214,7 @@ function renderVisualBlock(
           <div className="callout-content">
             <div className="callout-title">{block.title}</div>
             <p className="callout-body">{block.body}</p>
+            {block.countdown && <StartCountdown {...block.countdown} />}
           </div>
           {block.qrCode && (
             <QrCodeBadge

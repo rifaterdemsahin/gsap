@@ -7,9 +7,13 @@ import {
   Trash2,
   Settings,
   CheckCircle2,
+  Loader2,
+  AlertTriangle,
+  Image as ImageIcon,
 } from 'lucide-react';
 import type { DynamicBufferItem } from '../engine/dynamicBuffer';
 import type { LlmProviderConfig } from '../services/llmShowGenerator';
+import type { AskAiResult } from '../services/askAiApi';
 
 interface DynamicBufferDrawerProps {
   open: boolean;
@@ -21,6 +25,7 @@ interface DynamicBufferDrawerProps {
     askedBy: string,
     priority: 'normal' | 'high',
   ) => void;
+  onAskAi: (questionText: string) => Promise<AskAiResult>;
   onInjectShow: (questionId: string) => void;
   onRemoveItem: (questionId: string) => void;
   onClose: () => void;
@@ -38,6 +43,7 @@ export function DynamicBufferDrawer({
   llmConfig,
   onUpdateLlmConfig,
   onSubmitQuestion,
+  onAskAi,
   onInjectShow,
   onRemoveItem,
   onClose,
@@ -46,25 +52,46 @@ export function DynamicBufferDrawer({
   const [askedBy, setAskedBy] = useState('Audience Member');
   const [priority, setPriority] = useState<'normal' | 'high'>('normal');
   const [showLlmSettings, setShowLlmSettings] = useState(false);
+  const [aiResult, setAiResult] = useState<AskAiResult | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
 
   if (!open) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!questionText.trim()) return;
-    onSubmitQuestion(questionText, askedBy, priority);
+    const question = questionText.trim();
+    if (!question) return;
+
+    onSubmitQuestion(question, askedBy, priority);
     setQuestionText('');
+    setAiResult(null);
+    setAiError(null);
+    setAiLoading(true);
+
+    onAskAi(question)
+      .then((result) => setAiResult(result))
+      .catch((err) =>
+        setAiError(err instanceof Error ? err.message : String(err)),
+      )
+      .finally(() => setAiLoading(false));
   };
 
   const hasRemoteLlm = Boolean(llmConfig.endpoint && llmConfig.apiKey);
 
   return (
-    <div className="drawer-backdrop" onClick={onClose}>
-      <aside className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="drawer-backdrop modal-backdrop"
+      onClick={onClose}
+    >
+      <aside
+        className="drawer-panel modal-panel"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="drawer-header">
           <div className="drawer-title">
             <Sparkles size={18} color="#fbbf24" />
-            Dynamic Q&A Show Buffer
+            Audience Question · AI Answer
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button
@@ -182,11 +209,56 @@ export function DynamicBufferDrawer({
             <button
               type="submit"
               className="btn btn-primary"
-              disabled={!questionText.trim()}
+              disabled={!questionText.trim() || aiLoading}
             >
-              <Send size={14} /> Queue & Synthesize Show Segment
+              <Send size={14} /> Ask AI + Queue Show
             </button>
           </form>
+
+          {(aiLoading || aiResult || aiError) && (
+            <section className="qa-ai-card">
+              <div className="qa-ai-header">
+                <span>
+                  <Sparkles size={15} /> AI Answer
+                </span>
+                {aiResult && (
+                  <span className="qa-ai-provider">
+                    {aiResult.provider}
+                  </span>
+                )}
+              </div>
+
+              {aiLoading && (
+                <div className="qa-ai-loading">
+                  <Loader2 size={16} className="spin" />
+                  Asking Gemini for a text answer and infographic…
+                </div>
+              )}
+
+              {aiError && (
+                <div className="qa-ai-error">
+                  <AlertTriangle size={14} /> {aiError}
+                </div>
+              )}
+
+              {aiResult && (
+                <>
+                  <p className="qa-ai-text">{aiResult.answer}</p>
+                  <div className="qa-ai-infographic-wrap">
+                    <div className="qa-ai-infographic-label">
+                      <ImageIcon size={13} /> Infographic ·{' '}
+                      {aiResult.imageModel}
+                    </div>
+                    <img
+                      className="qa-ai-infographic"
+                      src={aiResult.infographicDataUrl}
+                      alt="AI-generated answer infographic"
+                    />
+                  </div>
+                </>
+              )}
+            </section>
+          )}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div className="block-heading">

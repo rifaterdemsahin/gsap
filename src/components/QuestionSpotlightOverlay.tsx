@@ -10,7 +10,8 @@ interface QuestionSpotlightOverlayProps {
 }
 
 /**
- * Dramatic GSAP-animated Big Question Mark overlay triggered by pressing 'Z'.
+ * Dramatic GSAP-animated Big Question Mark overlay triggered by pressing 'X'
+ * (instructor question).
  * Displays a stage-readable giant ❓ emblem and lets the presenter type a live
  * question for discussion or immediately synthesize & inject an LLM 'Show' detour.
  */

@@ -359,6 +359,47 @@ export class GsapOrchestrator {
   }
 
   /**
+   * Cinematic entrance for the networking prompt overlay (H).
+   */
+  public playNetworkingEntrance(container: HTMLElement): void {
+    const items = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-network-item]'),
+    );
+
+    this.activeTimeline?.kill();
+    const tl = gsap.timeline();
+    const execute = () => {
+      tl.fromTo(
+        container,
+        { autoAlpha: 0, y: 36, scale: 0.95 },
+        { autoAlpha: 1, y: 0, scale: 1, duration: 0.6, ease: 'back.out(1.4)' },
+      );
+      if (items.length > 0) {
+        tl.fromTo(
+          items,
+          { autoAlpha: 0, y: 16 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            stagger: 0.08,
+            duration: 0.4,
+            ease: 'power3.out',
+          },
+          0.2,
+        );
+      }
+    };
+
+    if (this.ctx) {
+      this.ctx.add(execute);
+    } else {
+      execute();
+    }
+
+    this.activeTimeline = tl;
+  }
+
+  /**
    * Reveals the slide's audience-question panel after the slide entrance.
    */
   public playAudienceQuestion(container: HTMLElement, delay = 0.25): void {
