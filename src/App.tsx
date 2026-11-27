@@ -41,6 +41,7 @@ import {
   type UiSettings,
 } from './components/SettingsDrawer';
 import { SendEmailDrawer } from './components/SendEmailDrawer';
+import { BlackoutCurtain } from './components/BlackoutCurtain';
 
 type DrawerType = 'none' | 'qa' | 'transcript' | 'schema' | 'settings' | 'email';
 
@@ -379,7 +380,7 @@ export function App() {
               type="button"
               className="btn"
               onClick={() => dispatch({ type: 'TOGGLE_BLACKOUT' })}
-              title="Blackout Curtain (Period '.')"
+              title="Animated Blackout Curtain (C or Period '.')"
             >
               <EyeOff size={15} />
             </button>
@@ -461,16 +462,11 @@ export function App() {
         </button>
       )}
 
-      {/* Blackout Curtain Overlay */}
-      {state.phase === 'BLACKOUT' && (
-        <div
-          className="blackout-curtain"
-          onClick={() => dispatch({ type: 'TOGGLE_BLACKOUT' })}
-        >
-          <EyeOff size={28} />
-          <span>STAGE BLACKOUT ACTIVE — Press Period (.) or Click to Resume</span>
-        </div>
-      )}
+      {/* Animated GSAP Blackout Curtain Overlay (Shortcut: C or .) */}
+      <BlackoutCurtain
+        active={state.phase === 'BLACKOUT'}
+        onDismiss={() => dispatch({ type: 'TOGGLE_BLACKOUT' })}
+      />
 
       {/* Operator Drawers */}
       <DynamicBufferDrawer

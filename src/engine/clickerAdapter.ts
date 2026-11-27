@@ -34,7 +34,8 @@ const KEY_TO_COMMAND: Record<string, ClickerCommand> = {
   ArrowUp: 'PREV',
   Backspace: 'PREV',
   KeyB: 'PREV',
-  // Blackout button on presentation remotes emits Period (.)
+  // Blackout curtain shortcut: C or Period (.)
+  KeyC: 'BLACKOUT',
   Period: 'BLACKOUT',
   // Escape / F5 presenter controls
   Escape: 'EXIT_OVERLAY',

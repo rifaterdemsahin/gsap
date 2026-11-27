@@ -48,7 +48,7 @@ npm run dev        # 🚀 Starts dev server on http://127.0.0.1:30417
 | --- | --- |
 | `N` / `PageDown` / `ArrowRight` / `Space` / `Enter` | Advance progressive reveal or transition to next slide |
 | `B` / `PageUp` / `ArrowLeft` / `Backspace` | Reverse progressive reveal or step back |
-| `Period (.)` | Toggle stage blackout curtain |
+| `C` / `Period (.)` | Toggle animated GSAP stage blackout curtain |
 | `Q` | Open/close Dynamic Q&A Show Buffer |
 | `T` | Open/close Post-Delivery Transcript & Pacing Lab |
 | `S` | Open/close Live YAML/JSON Schema Inspector |

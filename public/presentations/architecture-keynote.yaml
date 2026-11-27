@@ -1,7 +1,7 @@
 schemaVersion: "1.0"
 meta:
   id: kinetic-architecture-keynote
-  version: "1.2.9"
+  version: "1.3.0"
   title: "🎓 Cambridge AI Academy · Kinetic Presentation"
   subtitle: "Welcome & Networking · Decoupled Narrative Schemas, GSAP Timelines & Live LLM Show Buffers"
   author: "Cambridge AI Academy"
@@ -376,8 +376,8 @@ slides:
         - "telemetry alignment"
 
   - id: slide-06-closing
-    slug: closing
-    section: "06 · Ready to Ship"
+    slug: evolution-of-it
+    section: "06 · The Shift 🌍"
     layout: center-stage
     accent: cyan
     transition:
@@ -385,20 +385,40 @@ slides:
       duration: 0.7
       ease: power4.out
     narrative:
-      title: "Ship Declarative, Live-Adaptive Keynotes"
-      summary: "Fork the YAML schema, wire your LLM endpoint, and let post-delivery telemetry continuously sharpen your pacing."
-      speakerNotes: "Wrap up with a concise recap. Remind the audience that they can inspect the live YAML schema, trigger a dynamic LLM show, or run the transcript lab right in this browser."
+      title: "🌍 The Evolution of IT: From Staring at Screens to AI Building AI"
+      summary: "🚀 Information technology has shifted from humans manually operating screens to autonomous intelligence building the next generation of AI! 🧠✨"
+      speakerNotes: "Walk through the historic shift: first people stared into screens, then people built software, then people partnered with AI, and now intelligent AI systems are building AI themselves!"
     blocks:
       - id: closing-hero
         type: hero
-        eyebrow: "PRODUCTION TEMPLATE · OPEN ARCHITECTURE"
-        headline: "Content in Schema. Motion in GSAP. Intelligence in Buffer."
-        subheadline: "Every slide transition, audience detour, and post-talk pacing update operates as one verifiable engineering system."
+        eyebrow: "🌍 EVOLUTION OF INFORMATION TECHNOLOGY · THE GREAT SHIFT"
+        headline: "👀 From Looking Into Screens → 🤖 AI Building AI"
+        subheadline: "We moved from humans manually operating computers, to humans writing code, to intelligent AI systems designing, testing, and building AI themselves! 🚀🧠✨"
         badges:
-          - "Press Q · Dynamic Q&A Buffer"
-          - "Press T · Transcript Pacing Lab"
-          - "Press S · Live Schema Inspector"
-          - "Press B · Blackout Curtain"
+          - "🖥️ Era 1 · People Looking Into Screens"
+          - "💻 Era 2 · People Building Software"
+          - "🤝 Era 3 · People + AI Copilots"
+          - "🤖 Era 4 · Intelligence & AI Building AI"
+      - id: evolution-flow
+        type: architecture-flow
+        heading: "⚡ How Information Technology Evolved"
+        nodes:
+          - id: evo-1
+            label: "🖥️ 1. Looking Into Screens"
+            role: "Humans manually clicked, typed & stared into monitors to move data 👀⌨️"
+            emphasis: false
+          - id: evo-2
+            label: "🧑‍💻 2. People Building Software"
+            role: "Engineers hand-crafted every rule, screen & integration line by line 🛠️"
+            emphasis: false
+          - id: evo-3
+            label: "🤝 3. People + AI Agents"
+            role: "Humans direct intelligent agents that write, reason & ship at 10× speed ⚡"
+            emphasis: true
+          - id: evo-4
+            label: "🤖 4. AI Building AI"
+            role: "Autonomous intelligence designs, evaluates & improves AI systems while humans set the vision 🚀🌌"
+            emphasis: true
     reveals:
       - id: rev-closing
         targetIds: ["closing-hero"]
@@ -406,8 +426,17 @@ slides:
         trigger: auto-after-enter
         duration: 0.75
         ease: power4.out
-        presenterCue: "Hold for applause and open floor for final Q&A."
-        beatBudgetSec: 35
+        presenterCue: "🌍 Frame the big shift: from people staring into screens to AI building AI!"
+        beatBudgetSec: 25
+      - id: rev-evolution
+        targetIds: ["evolution-flow"]
+        preset: stagger-children
+        trigger: clicker-next
+        duration: 0.7
+        stagger: 0.12
+        ease: power3.out
+        presenterCue: "🚀 Press N to animate the 4 eras of IT evolution — press C anytime for the blackout curtain!"
+        beatBudgetSec: 30
     pacing:
       minDurationSec: 20
       targetDurationSec: 37
