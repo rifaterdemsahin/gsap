@@ -21,6 +21,13 @@ import {
   normalizeAudienceAnswer,
   readAudienceMode,
 } from './audienceQuestion';
+import {
+  formatReviewsForAiAgent,
+  getDeckReviews,
+  makeReviewKey,
+  type ReviewStorageMap,
+  type SlideReview,
+} from './reviewStore';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -262,3 +269,60 @@ describe('Post-Delivery Transcript Parsing & Bulk Pacing Patch', () => {
     expect(reparsed.deck.slides.length).toBe(7);
   });
 });
+
+describe('Presentation Review & Bulk AI Feedback Ledger', () => {
+  it('aggregates slide reviews and compiles structured prompt for AI agent', () => {
+    const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
+    const slide1 = deck.slides[0];
+    const slide2 = deck.slides[1];
+
+    const reviews: ReviewStorageMap = {};
+
+    const rev1: SlideReview = {
+      deckId: deck.meta.id,
+      deckTitle: deck.meta.title,
+      slideId: slide1.id,
+      slideIndex: 0,
+      slideTitle: slide1.narrative.title,
+      rating: 4,
+      tags: ['Great Slide'],
+      notes: 'Strong opening hook and clear countdown.',
+      updatedAtIso: new Date().toISOString(),
+    };
+
+    const rev2: SlideReview = {
+      deckId: deck.meta.id,
+      deckTitle: deck.meta.title,
+      slideId: slide2.id,
+      slideIndex: 1,
+      slideTitle: slide2.narrative.title,
+      rating: 2,
+      tags: ['Too Wordy', 'Add Diagram'],
+      notes: 'Replace bullet list with an architecture diagram node flow.',
+      suggestedRemediation: 'Switch block to architecture-flow with 3 nodes',
+      updatedAtIso: new Date().toISOString(),
+    };
+
+    reviews[makeReviewKey(deck.meta.id, slide1.id)] = rev1;
+    reviews[makeReviewKey(deck.meta.id, slide2.id)] = rev2;
+
+    const deckReviews = getDeckReviews(deck.meta.id, reviews);
+    expect(deckReviews.length).toBe(2);
+    expect(deckReviews[0].slideId).toBe(slide1.id);
+    expect(deckReviews[1].slideId).toBe(slide2.id);
+
+    const aiPrompt = formatReviewsForAiAgent(deck, reviews, 'public/presentations/architecture-keynote.yaml');
+
+    expect(aiPrompt).toContain('# 🎯 KineticDeck Presentation Review & Remediation Request');
+    expect(aiPrompt).toContain(deck.meta.title);
+    expect(aiPrompt).toContain('public/presentations/architecture-keynote.yaml');
+    expect(aiPrompt).toContain(slide1.id);
+    expect(aiPrompt).toContain('⭐⭐⭐⭐');
+    expect(aiPrompt).toContain('Strong opening hook and clear countdown.');
+    expect(aiPrompt).toContain('Too Wordy');
+    expect(aiPrompt).toContain('Add Diagram');
+    expect(aiPrompt).toContain('Switch block to architecture-flow with 3 nodes');
+    expect(aiPrompt).toContain('**Average Rating:** 3.0 / 5.0 ⭐');
+  });
+});
+

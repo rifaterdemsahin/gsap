@@ -18,6 +18,7 @@ import {
   QrCode,
   PenTool,
   Handshake,
+  Star,
 } from 'lucide-react';
 import type { PresentationDeck } from './schema/presentationSchema';
 import { loadPresentationFromUrl } from './engine/schemaLoader';
@@ -63,6 +64,16 @@ import { AudienceAnswersDrawer } from './components/AudienceAnswersDrawer';
 import { BreakCountdownOverlay } from './components/BreakCountdownOverlay';
 import { DrawingBoardOverlay } from './components/DrawingBoardOverlay';
 import { NetworkingOverlay } from './components/NetworkingOverlay';
+import { PresentationReviewDrawer } from './components/PresentationReviewDrawer';
+import { QuickReviewBar } from './components/QuickReviewBar';
+import {
+  clearDeckReviews,
+  formatReviewsForAiAgent,
+  loadAllReviews,
+  saveSlideReview,
+  type ReviewStorageMap,
+  type SlideReview,
+} from './engine/reviewStore';
 import { askAi } from './services/askAiApi';
 
 type DrawerType =
@@ -77,7 +88,8 @@ type DrawerType =
   | 'decks'
   | 'spotlight'
   | 'responses'
-  | 'admin';
+  | 'admin'
+  | 'review';
 
 const SETTINGS_STORAGE_KEY = 'kineticdeck_ui_settings_v1';
 
@@ -138,6 +150,8 @@ export function App() {
   const [networkingActive, setNetworkingActive] = useState(false);
   const [audienceQuestionOpen, setAudienceQuestionOpen] = useState(false);
   const [drawingOpen, setDrawingOpen] = useState(false);
+  const [reviews, setReviews] = useState<ReviewStorageMap>(loadAllReviews);
+  const [copiedReviewForAi, setCopiedReviewForAi] = useState(false);
 
   const toggleNetworking = useCallback(() => {
     setActiveDrawer('none');
@@ -305,6 +319,9 @@ export function App() {
           case 'TOGGLE_ADMIN':
             setActiveDrawer((d) => (d === 'admin' ? 'none' : 'admin'));
             break;
+          case 'TOGGLE_REVIEW':
+            setActiveDrawer((d) => (d === 'review' ? 'none' : 'review'));
+            break;
         }
       },
     });
@@ -446,6 +463,38 @@ export function App() {
     activeRevealIndex >= 0
       ? activeSlide.reveals[activeRevealIndex]?.presenterCue
       : undefined;
+
+  const handleSaveReview = (review: SlideReview) => {
+    const updated = saveSlideReview(review);
+    setReviews(updated);
+  };
+
+  const handleClearDeckReviews = () => {
+    const updated = clearDeckReviews(state.deck.meta.id);
+    setReviews(updated);
+  };
+
+  const handleCopyReviewsForAi = async () => {
+    const md = formatReviewsForAiAgent(state.deck, reviews, deckSourcePath);
+    try {
+      await navigator.clipboard.writeText(md);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = md;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setCopiedReviewForAi(true);
+    window.setTimeout(() => setCopiedReviewForAi(false), 2000);
+  };
+
+  const currentReviewKey = `${state.deck.meta.id}::${activeSlide.id}`;
+  const currentSlideReview = reviews[currentReviewKey];
+  const deckReviewedCount = Object.values(reviews).filter(
+    (r) => r.deckId === state.deck.meta.id,
+  ).length;
 
   const formatClock = (sec: number) => {
     const m = Math.floor(sec / 60)
@@ -626,6 +675,15 @@ export function App() {
           <div className="hud-controls">
             {uiSettings.showOperatorTools && (
               <>
+                <button
+                  type="button"
+                  className="btn btn-amber"
+                  onClick={() => setActiveDrawer('review')}
+                  title="Review slides & collect bulk feedback for AI (F)"
+                >
+                  <Star size={15} fill="#f59e0b" color="#f59e0b" /> Review (F)
+                  {deckReviewedCount > 0 ? ` (${deckReviewedCount})` : ''}
+                </button>
                 <button
                   type="button"
                   className="btn btn-emerald"
@@ -816,6 +874,37 @@ export function App() {
 
       <AdminDrawer
         open={activeDrawer === 'admin'}
+        onClose={() => setActiveDrawer('none')}
+      />
+
+      {/* Floating Quick-Review Bar docked while presenting */}
+      {uiSettings.showOperatorTools && !isDynamicShow && state.phase === 'PRESENTING' && (
+        <QuickReviewBar
+          deckId={state.deck.meta.id}
+          deckTitle={state.deck.meta.title}
+          slideId={activeSlide.id}
+          slideIndex={state.slideIndex}
+          slideTitle={activeSlide.narrative.title}
+          totalSlides={totalSlides}
+          currentReview={currentSlideReview}
+          reviewedCount={deckReviewedCount}
+          onSaveReview={handleSaveReview}
+          onOpenFullDrawer={() => setActiveDrawer('review')}
+          onCopyForAi={handleCopyReviewsForAi}
+          copiedForAi={copiedReviewForAi}
+        />
+      )}
+
+      {/* Full Presentation Review & AI Bulk Feedback Hub Drawer (F) */}
+      <PresentationReviewDrawer
+        open={activeDrawer === 'review'}
+        deck={state.deck}
+        deckSourcePath={deckSourcePath}
+        reviews={reviews}
+        activeSlideIndex={state.slideIndex}
+        onSaveReview={handleSaveReview}
+        onClearDeckReviews={handleClearDeckReviews}
+        onSelectSlide={(idx) => dispatch({ type: 'GOTO_SLIDE', slideIndex: idx })}
         onClose={() => setActiveDrawer('none')}
       />
     </div>
