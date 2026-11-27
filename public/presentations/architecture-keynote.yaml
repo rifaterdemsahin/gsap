@@ -127,7 +127,13 @@ slides:
             tag: "📄 + 📧 + 🎥"
             actionButton:
               label: "📧 Send Follow-Up Email"
-              action: "open-send-email"
+              action: open-send-email
+      - id: arch-image
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1795817317627-clipboard-image.png"
+        alt: "Cambridge AI Academy hosts and community links"
+        caption: "🔗 Meet the hosts — connect on LinkedIn & join the community"
+        maxHeightPx: 240
     reveals:
       - id: rev-pipeline
         targetIds: ["arch-pipeline"]
@@ -147,6 +153,14 @@ slides:
         ease: power3.out
         presenterCue: "✨ Press N to reveal the quick intro tips."
         beatBudgetSec: 30
+      - id: rev-arch-image
+        targetIds: ["arch-image"]
+        preset: ken-burns
+        trigger: clicker-next
+        duration: 1.2
+        ease: power3.out
+        presenterCue: "🖼️ Show the hosts preview — point people to LinkedIn and the community links."
+        beatBudgetSec: 20
     pacing:
       minDurationSec: 35
       targetDurationSec: 55

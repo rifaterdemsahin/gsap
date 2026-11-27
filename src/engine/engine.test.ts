@@ -48,12 +48,23 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
 
   it('supports ken-burns reveals on image blocks', () => {
     const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
-    const slide = deck.slides[2];
-    const image = slide.blocks.find((block) => block.type === 'image');
+
+    const introSlide = deck.slides[1];
+    expect(
+      introSlide.blocks.some(
+        (block) => block.id === 'arch-image' && block.type === 'image',
+      ),
+    ).toBe(true);
+    expect(
+      introSlide.reveals.some((reveal) => reveal.preset === 'ken-burns'),
+    ).toBe(true);
+
+    const skoolSlide = deck.slides[2];
+    const image = skoolSlide.blocks.find((block) => block.type === 'image');
     expect(image?.id).toBe('fsm-image');
-    expect(slide.reveals.some((reveal) => reveal.preset === 'ken-burns')).toBe(
-      true,
-    );
+    expect(
+      skoolSlide.reveals.some((reveal) => reveal.preset === 'ken-burns'),
+    ).toBe(true);
   });
 
   it('parses and validates the external JSON deck schema', () => {
