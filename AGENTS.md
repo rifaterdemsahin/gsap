@@ -31,6 +31,21 @@ This file defines mandatory conventions and operational rules for AI agents and 
 
 ---
 
+## 🧠 Installed Skills — Superpowers & Animation
+
+Project-scoped skills live in `.kilo/skills/<name>/SKILL.md` (Kilo auto-discovers them). Load the matching skill with the `skill` tool **before** non-trivial work instead of improvising.
+
+| Skill 🧩 | Load it when 🎯 | What it unlocks ⚡ |
+| --- | --- | --- |
+| **`superpowers`** 🦸 | Starting any multi-step feature, bug fix, refactor, or delivery | Scope → plan → TDD → root-cause debugging → verification → self-review → ship loop |
+| **`gsap-animation`** ⚡ | Touching transitions, reveal presets, easings, stagger, blackout, or timeline lifecycle | Orchestrator rules, `gsap.context()` StrictMode safety, interrupt-safe fast-forward, add-a-preset checklist |
+| **`presentation-schema`** 📜 | Creating/editing decks, blocks, reveals, pacing, or fixing Zod/referential errors | Schema reference, block type catalog, reveal contracts, validation workflow |
+| **`kineticdeck-qa`** 🧪 | Before commit/deploy or when verifying a change | Test + build gates, Chrome smoke checks, clicker/detour regression list, known failure modes |
+
+**Skill-first rule 🔁**: if a task matches a row above, load that skill first, then follow it. Do not bypass the declarative schema/FSM/orchestrator boundaries described there.
+
+---
+
 ## 🚀 Dev, Build & Verification Workflow
 
 - **Port Policy 🌐**: Always run dev/preview servers on port **30,000+** (unique project port: `http://127.0.0.1:30417/`).

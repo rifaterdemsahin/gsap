@@ -29,6 +29,7 @@ slides:
         eyebrow: "🎓 CAMBRIDGE AI ACADEMY · LIVE SESSION"
         headline: "👋 Welcome!"
         subheadline: "🤝 Networking until 18:45 — please meet with someone you did not meet yet! ✨"
+        waveEmoji: true
         badges:
           - "🎓 Cambridge AI Academy"
           - "⏰ Networking til 18:45"

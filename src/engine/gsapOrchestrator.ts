@@ -13,6 +13,7 @@ import type {
  */
 export class GsapOrchestrator {
   private activeTimeline: gsap.core.Timeline | null = null;
+  private waveTimeline: gsap.core.Timeline | null = null;
   private ctx: gsap.Context | null = null;
 
   /**
@@ -284,7 +285,54 @@ export class GsapOrchestrator {
     return tl;
   }
 
+  /**
+   * Waves the 👋 glyph wrapped by SlideStage with `data-hand-wave`.
+   * Playful, short, and skipped when the user prefers reduced motion.
+   */
+  public playHandWave(container: HTMLElement, delay = 0.2): void {
+    const targets = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-hand-wave]'),
+    );
+    if (targets.length === 0) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    this.waveTimeline?.kill();
+
+    const tl = gsap.timeline({ delay });
+    const execute = () => {
+      gsap.set(targets, { transformOrigin: '70% 85%', rotation: 0 });
+      tl.to(targets, {
+        rotation: 18,
+        duration: 0.18,
+        ease: 'sine.inOut',
+        yoyo: true,
+        repeat: 5,
+      }).to(targets, {
+        rotation: 0,
+        duration: 0.24,
+        ease: 'power2.out',
+      });
+    };
+
+    if (this.ctx) {
+      this.ctx.add(execute);
+    } else {
+      execute();
+    }
+
+    this.waveTimeline = tl;
+  }
+
   public dispose(): void {
+    if (this.waveTimeline) {
+      this.waveTimeline.kill();
+      this.waveTimeline = null;
+    }
     if (this.activeTimeline) {
       this.activeTimeline.kill();
       this.activeTimeline = null;

@@ -37,6 +37,15 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
     expect(result.deck.meta.id).toBe('kinetic-architecture-keynote');
   });
 
+  it('defaults hero.waveEmoji so 👋 headlines animate', () => {
+    const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
+    const hero = deck.slides[0].blocks[0];
+    expect(hero.type).toBe('hero');
+    if (hero.type === 'hero') {
+      expect(hero.waveEmoji).toBe(true);
+    }
+  });
+
   it('parses and validates the external JSON deck schema', () => {
     const result = parsePresentationSource(quickJson, 'json');
     expect(result.format).toBe('json');

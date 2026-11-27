@@ -82,6 +82,8 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
     headline: z.string(),
     subheadline: z.string().optional(),
     badges: z.array(z.string()).default([]),
+    /** Adds a GSAP wave to any 👋 in the headline. */
+    waveEmoji: z.boolean().default(true),
   }),
   z.object({
     id: z.string().min(1),

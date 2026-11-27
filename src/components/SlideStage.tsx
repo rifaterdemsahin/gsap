@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Sparkles, CornerDownLeft, Copy, Check, MapPin } from 'lucide-react';
 import type { SlideNode, VisualBlock } from '../schema/presentationSchema';
 import { GsapOrchestrator } from '../engine/gsapOrchestrator';
@@ -17,6 +17,43 @@ interface SlideStageProps {
   onBlockAction?: (action: 'open-send-email') => void;
 }
 
+const WAVE_EMOJI = '👋';
+
+function renderHeroHeadline(headline: string, waveEmoji: boolean) {
+  if (!waveEmoji || !headline.includes(WAVE_EMOJI)) {
+    return headline;
+  }
+
+  const parts = headline.split(WAVE_EMOJI);
+  return parts.flatMap((part, index) => {
+    const nodes = [<Fragment key={`text-${index}`}>{part}</Fragment>];
+    if (index < parts.length - 1) {
+      nodes.push(
+        <span key={`wave-${index}`} className="emoji-wave" data-hand-wave>
+          {WAVE_EMOJI}
+        </span>,
+      );
+    }
+    return nodes;
+  });
+}
+
+function collectWaveHeroIds(blocks: VisualBlock[]): string[] {
+  return blocks
+    .filter(
+      (block): block is Extract<VisualBlock, { type: 'hero' }> =>
+        block.type === 'hero' && block.waveEmoji,
+    )
+    .map((block) => block.id);
+}
+
+function revealTouchesHero(
+  targetIds: string[],
+  waveHeroIds: string[],
+): boolean {
+  return targetIds.some((id) => waveHeroIds.includes(id));
+}
+
 function renderVisualBlock(
   block: VisualBlock,
   onBlockAction?: (action: 'open-send-email') => void,
@@ -26,7 +63,9 @@ function renderVisualBlock(
       return (
         <div key={block.id} data-block-id={block.id} className="block-hero">
           {block.eyebrow && <span className="hero-eyebrow">{block.eyebrow}</span>}
-          <h1 className="hero-headline">{block.headline}</h1>
+          <h1 className="hero-headline">
+            {renderHeroHeadline(block.headline, block.waveEmoji)}
+          </h1>
           {block.subheadline && (
             <p className="hero-subheadline">{block.subheadline}</p>
           )}
@@ -355,6 +394,17 @@ export function SlideStage({
       orchestrator.playRevealStep(el, slide.reveals[revealIndex]);
     }
 
+    // Wave the hero 👋 only once its reveal has made it visible.
+    const waveHeroIds = collectWaveHeroIds(slide.blocks);
+    const heroRevealed =
+      revealIndex >= 0 &&
+      slide.reveals
+        .slice(0, revealIndex + 1)
+        .some((reveal) => revealTouchesHero(reveal.targetIds, waveHeroIds));
+    if (heroRevealed) {
+      orchestrator.playHandWave(el, 0.35);
+    }
+
     prevRevealRef.current = revealIndex;
     prevEpochRef.current = navigationEpoch;
 
@@ -376,17 +426,29 @@ export function SlideStage({
       return;
     }
 
+    const waveHeroIds = collectWaveHeroIds(slide.blocks);
+    let shouldWave = false;
+
     const prev = prevRevealRef.current;
     if (revealIndex > prev) {
       for (let i = prev + 1; i <= revealIndex; i += 1) {
         const step = slide.reveals[i];
-        if (step) orchestrator.playRevealStep(el, step);
+        if (step) {
+          orchestrator.playRevealStep(el, step);
+          if (revealTouchesHero(step.targetIds, waveHeroIds)) {
+            shouldWave = true;
+          }
+        }
       }
     } else if (revealIndex < prev) {
       for (let i = prev; i > revealIndex; i -= 1) {
         const step = slide.reveals[i];
         if (step) orchestrator.reverseRevealStep(el, step);
       }
+    }
+
+    if (shouldWave) {
+      orchestrator.playHandWave(el, 0.2);
     }
 
     prevRevealRef.current = revealIndex;

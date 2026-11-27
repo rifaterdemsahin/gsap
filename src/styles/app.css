@@ -303,6 +303,14 @@ body,
   -webkit-text-fill-color: transparent;
 }
 
+.hero-headline .emoji-wave {
+  display: inline-block;
+  transform-origin: 70% 85%;
+  -webkit-text-fill-color: initial;
+  background: none;
+  will-change: transform;
+}
+
 .hero-subheadline {
   font-size: 19px;
   color: var(--text-secondary);
