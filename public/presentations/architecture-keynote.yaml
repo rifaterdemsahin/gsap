@@ -1,7 +1,7 @@
 schemaVersion: "1.0"
 meta:
   id: kinetic-architecture-keynote
-  version: "1.2.1"
+  version: "1.2.2"
   title: "🎓 Cambridge AI Academy · Kinetic Presentation"
   subtitle: "Welcome & Networking · Decoupled Narrative Schemas, GSAP Timelines & Live LLM Show Buffers"
   author: "Cambridge AI Academy"
@@ -37,8 +37,8 @@ slides:
       - id: opening-callout
         type: callout
         tone: info
-        title: "💬 Icebreaker Prompt · Before 18:45"
-        body: "Find someone new in the room 👋 — ask what they are building with AI and what they are most excited to learn tonight at Cambridge AI Academy! 🧠✨"
+        title: "🚀 We Are Starting Now!"
+        body: "📱 Please join using the QR code on the table or on the screen! ✨🎓"
     reveals:
       - id: rev-hero
         targetIds: ["hero-main"]
