@@ -1,7 +1,7 @@
 schemaVersion: "1.0"
 meta:
   id: kinetic-architecture-keynote
-  version: "1.2.8"
+  version: "1.2.9"
   title: "🎓 Cambridge AI Academy · Kinetic Presentation"
   subtitle: "Welcome & Networking · Decoupled Narrative Schemas, GSAP Timelines & Live LLM Show Buffers"
   author: "Cambridge AI Academy"
@@ -295,8 +295,8 @@ slides:
         - "detour push"
 
   - id: slide-05-transcript-feedback
-    slug: transcript-pacing-loop
-    section: "05 · Post-Delivery Loop"
+    slug: ten-section-series
+    section: "05 · 10-Section Series Roadmap 🗺️"
     layout: split-columns
     accent: rose
     transition:
@@ -304,65 +304,67 @@ slides:
       duration: 0.65
       ease: power3.out
     narrative:
-      title: "Post-Delivery Transcript Parsing & Bulk Pacing Updates"
-      summary: "Closing the loop: aligning VTT/SRT transcripts against slide telemetry to auto-tune pacing constraints."
-      speakerNotes: "After the talk, export the telemetry JSON and drop in the Zoom/Whisper VTT transcript. Our engine computes WPM, drift, and stall zones, then emits a bulk YAML/JSON patch."
+      title: "🎓 Our 10-Section AI Agents Series Roadmap"
+      summary: "🚀 From bots & bottlenecks to multi-agent teams, human-in-the-loop governance, and measurable business growth! 🧠✨"
+      speakerNotes: "Walk through the 10-section series roadmap from left (Foundations & Agent Architecture, 01–05) to right (Loops, Governance, Launch & Growth, 06–10)."
     blocks:
       - id: pacing-bullets
         type: bullet-list
-        heading: "Automated Post-Talk Telemetry Pipeline"
+        heading: "🏗️ Part 1 · Foundations & Agent Architecture (01–05)"
         items:
-          - title: "Multi-Format Transcript Ingestion"
-            detail: "Parses WebVTT, SRT, and Whisper JSON timestamps into normalized utterance spans."
-            tag: "INGEST"
-          - title: "Telemetry + Cue Phrase Alignment"
-            detail: "Maps spoken words to exact SlideNode windows using clicker telemetry and fuzzy cue-phrase anchors."
-            tag: "ALIGN"
-          - title: "Drift & WPM Anomaly Detection"
-            detail: "Flags rushed beats (>175 WPM), stalled slides (>maxDurationSec), and unplanned Q&A detours."
-            tag: "DIAGNOSE"
-          - title: "Bulk Schema Patch Generation"
-            detail: "Produces a reviewable diff to bulk-update targetDurationSec, beatBudgetSec, and targetWpm in YAML/JSON."
-            tag: "PATCH"
+          - title: "🤖 01 · What Is a Bot & an Agent — New Ways of Working"
+            detail: "Understand the shift from static scripts & chatbots to autonomous, goal-driven AI agents ⚡"
+            tag: "01"
+          - title: "🔍 02 · Identifying Business Bottlenecks & Weak Links"
+            detail: "Spot high-friction workflows where AI agents create immediate leverage 🎯"
+            tag: "02"
+          - title: "🧠 03 · Grounding AI Agents in Business Memory & Context"
+            detail: "Connect agents to company knowledge, docs, and institutional memory 📚"
+            tag: "03"
+          - title: "🛠️ 04 · Architecting Custom Tools for Agent Workflows"
+            detail: "Give agents safe, reliable tools and APIs to take real action 🔧"
+            tag: "04"
+          - title: "🤝 05 · Designing Multi-Agent Teams for End-to-End Processes"
+            detail: "Orchestrate specialized agents collaborating across complete workflows 🌐"
+            tag: "05"
       - id: pacing-metrics
-        type: metric-grid
-        heading: "Sample Post-Talk Calibration"
-        metrics:
-          - label: "Measured WPM"
-            value: "152"
-            delta: "+7 vs target"
-            accent: cyan
-          - label: "Overrun Slides"
-            value: "2"
-            delta: "Auto-budgeted"
-            accent: rose
-          - label: "Detour Time"
-            value: "48s"
-            delta: "Excluded from base"
-            accent: amber
-          - label: "Patch Readiness"
-            value: "1-Click"
-            delta: "YAML / JSON export"
-            accent: emerald
+        type: bullet-list
+        heading: "🚀 Part 2 · Loops, Governance, Launch & Growth (06–10)"
+        items:
+          - title: "🔄 06 · Moving from One-Off Prompts to Continuous Execution Loops"
+            detail: "Upgrade from manual prompting to repeatable, self-improving agent loops ⚙️"
+            tag: "06"
+          - title: "🧑‍✈️ 07 · Keeping People as Pilots: Human-in-the-Loop Governance"
+            detail: "Design workflows where humans stay in command of key decisions 🧭"
+            tag: "07"
+          - title: "🛡️ 08 · Establishing Safety Boundaries & Approval Gates"
+            detail: "Set clear guardrails, permissions, and sign-off gates before execution 🔒"
+            tag: "08"
+          - title: "🧪 09 · Launching & Testing Your First Small AI Experiment"
+            detail: "Ship a focused pilot and review agents hands-on with frontline teams 👥"
+            tag: "09"
+          - title: "📈 10 · Measuring Real Business Growth & Iterating"
+            detail: "Track ROI, real business outcomes, and continuously refine your agents ✨"
+            tag: "10"
     reveals:
       - id: rev-pacing-bullets
         targetIds: ["pacing-bullets"]
         preset: stagger-children
         trigger: auto-after-enter
         duration: 0.65
-        stagger: 0.1
+        stagger: 0.08
         ease: power3.out
-        presenterCue: "Walk through Ingest -> Align -> Diagnose -> Patch."
+        presenterCue: "🏗️ Walk through Sections 01–05: Foundations & Agent Architecture."
         beatBudgetSec: 30
       - id: rev-pacing-metrics
         targetIds: ["pacing-metrics"]
-        preset: scale-pop
+        preset: stagger-children
         trigger: clicker-next
-        duration: 0.6
+        duration: 0.65
         stagger: 0.08
-        ease: back.out(1.4)
-        presenterCue: "Open the 'Transcript Lab' tab (press T) to demonstrate bulk patching."
-        beatBudgetSec: 25
+        ease: power3.out
+        presenterCue: "🚀 Press N to reveal Sections 06–10: Loops, Governance, Launch & Growth!"
+        beatBudgetSec: 30
     pacing:
       minDurationSec: 35
       targetDurationSec: 55
