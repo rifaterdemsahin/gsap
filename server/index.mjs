@@ -918,15 +918,48 @@ function serveStatic(req, res) {
     return;
   }
 
+  let isFallbackEntryAsset = false;
+
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     const requestedExt = path.extname(safePath).toLowerCase();
-    // Only SPA routes (no file extension) fall back to index.html.
-    if (requestedExt) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Not found');
-      return;
+    // Stale cached HTML may reference a previous entry hash after a deploy.
+    // Serve the current entry asset under the old URL instead of HTML/404.
+    const entryMatch = relativePath.match(
+      /^assets\/index-[^/]+\.(js|css)$/,
+    );
+    let servedFallback = false;
+
+    if (entryMatch) {
+      try {
+        const indexHtml = fs.readFileSync(
+          path.join(distRoot, 'index.html'),
+          'utf-8',
+        );
+        const entry = indexHtml.match(
+          new RegExp(`assets/index-[A-Za-z0-9_-]+\\.${entryMatch[1]}`),
+        );
+        if (entry) {
+          filePath = path.join(distRoot, entry[0]);
+          isFallbackEntryAsset = true;
+          servedFallback = true;
+        }
+      } catch {
+        // index.html missing — fall through to 404/index handling
+      }
     }
-    filePath = path.join(distRoot, 'index.html');
+
+    if (!servedFallback) {
+      // Only SPA routes (no file extension) fall back to index.html.
+      if (requestedExt) {
+        res.writeHead(404, {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+        res.end('Not found');
+        return;
+      }
+      filePath = path.join(distRoot, 'index.html');
+    }
   }
 
   const ext = path.extname(filePath).toLowerCase();
@@ -934,16 +967,27 @@ function serveStatic(req, res) {
   const isHashedAsset =
     relativePath.startsWith('assets/') || relativePath.startsWith('/assets/');
   const isIndexHtml = path.basename(filePath) === 'index.html';
-  const cacheControl = isHashedAsset
-    ? 'public, max-age=31536000, immutable'
-    : isIndexHtml
-      ? 'no-cache'
-      : 'public, max-age=3600';
+  const cacheControl = isFallbackEntryAsset
+    ? 'no-store'
+    : isHashedAsset
+      ? 'public, max-age=31536000, immutable'
+      : isIndexHtml
+        ? 'no-store, no-cache, must-revalidate'
+        : 'public, max-age=3600';
 
-  res.writeHead(200, {
+  const headers = {
     'Content-Type': contentType,
     'Cache-Control': cacheControl,
-  });
+  };
+  if (isIndexHtml) {
+    headers.Pragma = 'no-cache';
+    headers.Expires = '0';
+    // Recover browsers that cached an asset URL with the wrong MIME type
+    // during a bad deploy; the HTML is always fetched fresh.
+    headers['Clear-Site-Data'] = '"cache"';
+  }
+
+  res.writeHead(200, headers);
   fs.createReadStream(filePath).pipe(res);
 }
 
