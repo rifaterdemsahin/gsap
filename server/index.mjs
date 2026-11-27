@@ -903,25 +903,40 @@ async function handleAsk(req, res) {
 
 function serveStatic(req, res) {
   const urlPath = (req.url || '/').split('?')[0];
-  const safePath = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, '');
-  let filePath = path.resolve(DIST_DIR, safePath === '/' ? 'index.html' : safePath);
+  const safePath = path.normalize(urlPath);
+  const relativePath = safePath.replace(/^[/\\]+/, '');
+  const distRoot = path.resolve(DIST_DIR);
+  let filePath = path.resolve(
+    distRoot,
+    relativePath === '' ? 'index.html' : relativePath,
+  );
 
-  // Prevent path traversal outside DIST_DIR
-  if (!filePath.startsWith(DIST_DIR)) {
-    filePath = path.join(DIST_DIR, 'index.html');
+  // Prevent path traversal outside DIST_DIR.
+  if (filePath !== distRoot && !filePath.startsWith(distRoot + path.sep)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Forbidden');
+    return;
   }
 
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    filePath = path.join(DIST_DIR, 'index.html');
+    const requestedExt = path.extname(safePath).toLowerCase();
+    // Only SPA routes (no file extension) fall back to index.html.
+    if (requestedExt) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not found');
+      return;
+    }
+    filePath = path.join(distRoot, 'index.html');
   }
 
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
   const isHashedAsset =
-    safePath.startsWith('/assets/') || safePath.startsWith('assets/');
+    relativePath.startsWith('assets/') || relativePath.startsWith('/assets/');
+  const isIndexHtml = path.basename(filePath) === 'index.html';
   const cacheControl = isHashedAsset
     ? 'public, max-age=31536000, immutable'
-    : filePath.endsWith('index.html')
+    : isIndexHtml
       ? 'no-cache'
       : 'public, max-age=3600';
 
