@@ -155,8 +155,9 @@ export function SettingsDrawer({
             </div>
             <p className="callout-body">
               <code>N</code> / <code>Space</code> (Next) · <code>B</code> (Back) ·{' '}
-              <code>C</code> / <code>.</code> (Curtain) · <code>Q</code> (Q&A Buffer) ·{' '}
-              <code>T</code> (Transcript Lab) · <code>S</code> (Schema) ·{' '}
+              <code>C</code> / <code>.</code> (Curtain) · <code>V</code> (Decks) ·{' '}
+              <code>L</code> (Slides) · <code>M</code> (Media) · <code>Q</code> (Q&A) ·{' '}
+              <code>T</code> (Transcript) · <code>S</code> (Schema) ·{' '}
               <code>G</code> (Settings)
             </p>
           </div>

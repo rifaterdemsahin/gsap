@@ -83,7 +83,7 @@ export function SlideDecksDrawer({
             🚀 Switch between the <strong>Intro Slide Deck</strong>, all{' '}
             <strong>10 Series Session Decks</strong>, and the{' '}
             <strong>Outro Slide Deck</strong> in 1 click (shortcut:{' '}
-            <code>D</code>).
+            <code>V</code> or <code>D</code>).
           </p>
 
           {renderGroup('👋 Intro Slide Deck', introDecks)}

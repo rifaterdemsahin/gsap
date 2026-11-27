@@ -418,7 +418,7 @@ export function App() {
               type="button"
               className="btn"
               onClick={() => setActiveDrawer('decks')}
-              title="Switch Slide Deck — Intro, Sessions 01-10 & Outro (D)"
+              title="Switch Slide Deck — Intro, Sessions 01-10 & Outro (V or D)"
             >
               <BookOpen size={15} /> Decks ({deckCatalog.length || 12})
             </button>

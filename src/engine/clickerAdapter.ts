@@ -51,6 +51,7 @@ const KEY_TO_COMMAND: Record<string, ClickerCommand> = {
   KeyM: 'TOGGLE_MEDIA',
   KeyL: 'TOGGLE_SLIDES',
   KeyD: 'TOGGLE_DECKS',
+  KeyV: 'TOGGLE_DECKS',
 };
 
 function isEditableElement(target: EventTarget | null): boolean {
