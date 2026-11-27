@@ -46,7 +46,8 @@ const KEY_TO_COMMAND: Record<string, ClickerCommand> = {
   // Operator drawer hotkeys
   KeyQ: 'TOGGLE_QA',
   KeyT: 'TOGGLE_TRANSCRIPT',
-  KeyS: 'TOGGLE_SCHEMA',
+  KeyI: 'TOGGLE_SCHEMA',
+  KeyS: 'TOGGLE_SETTINGS',
   KeyG: 'TOGGLE_SETTINGS',
   Comma: 'TOGGLE_SETTINGS',
   KeyM: 'TOGGLE_MEDIA',

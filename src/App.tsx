@@ -526,7 +526,7 @@ export function App() {
                   type="button"
                   className="btn"
                   onClick={() => setActiveDrawer('schema')}
-                  title="Inspect / Hot-Swap YAML or JSON Schema (S)"
+                  title="Inspect / Hot-Swap YAML or JSON Schema (I)"
                 >
                   <Code2 size={15} /> Schema ({activeFormat.toUpperCase()})
                 </button>
@@ -536,7 +536,7 @@ export function App() {
               type="button"
               className="btn"
               onClick={() => setActiveDrawer('settings')}
-              title="Presentation & Stage Visibility Settings (G)"
+              title="Presentation & Stage Visibility Settings (S)"
             >
               <Settings size={15} /> Settings
             </button>
@@ -550,7 +550,7 @@ export function App() {
           type="button"
           className="floating-settings-btn"
           onClick={() => setActiveDrawer('settings')}
-          title="Open Settings (G or ,)"
+          title="Open Settings (S or ,)"
         >
           <Settings size={14} /> Settings
         </button>

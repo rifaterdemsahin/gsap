@@ -100,7 +100,7 @@ export function SettingsDrawer({
               </button>
             </div>
             <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-              💡 Tip: Even when everything is hidden, press <code>G</code> or{' '}
+              💡 Tip: Even when everything is hidden, press <code>S</code> or{' '}
               <code>,</code> (or hover the bottom-right corner) anytime to reopen
               Settings.
             </p>
@@ -157,8 +157,8 @@ export function SettingsDrawer({
               <code>N</code> / <code>Space</code> (Next) · <code>B</code> (Back) ·{' '}
               <code>C</code> / <code>.</code> (Curtain) · <code>X</code> (Big ❓) ·{' '}
               <code>V</code> (Decks) · <code>L</code> (Slides) · <code>M</code> (Media) ·{' '}
-              <code>Q</code> (Q&A) · <code>T</code> (Transcript) · <code>S</code> (Schema) ·{' '}
-              <code>G</code> (Settings)
+              <code>Q</code> (Q&A) · <code>T</code> (Transcript) · <code>I</code> (Schema) ·{' '}
+              <code>S</code> (Settings)
             </p>
           </div>
         </div>
