@@ -17,9 +17,21 @@ export default defineConfig({
     port: 30417,
     host: '127.0.0.1',
     strictPort: false,
+    proxy: {
+      '/api': {
+        target: 'https://kineticdeck-gsap.fly.dev',
+        changeOrigin: true,
+      },
+    },
   },
   preview: {
     port: 30417,
     host: '127.0.0.1',
+    proxy: {
+      '/api': {
+        target: 'https://kineticdeck-gsap.fly.dev',
+        changeOrigin: true,
+      },
+    },
   },
 });
