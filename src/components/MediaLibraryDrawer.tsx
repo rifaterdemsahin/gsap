@@ -9,6 +9,8 @@ import {
   Trash2,
   Link as LinkIcon,
   RefreshCw,
+  Pencil,
+  ClipboardPaste,
 } from 'lucide-react';
 import type { VisualBlock } from '../schema/presentationSchema';
 
@@ -42,6 +44,9 @@ export function MediaLibraryDrawer({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [editingName, setEditingName] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState('');
+  const [renaming, setRenaming] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const fetchMedia = useCallback(async () => {
@@ -77,6 +82,138 @@ export function MediaLibraryDrawer({
     }
   }, [open, fetchMedia]);
 
+  const uploadBlobOrFile = useCallback(async (file: Blob, suggestedName: string) => {
+    setUploading(true);
+    setError(null);
+    try {
+      const dataBase64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const commaIdx = result.indexOf(',');
+          resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+        };
+        reader.onerror = () => reject(new Error('Failed to read image data'));
+        reader.readAsDataURL(file);
+      });
+
+      const res = await fetch('/api/media/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          filename: suggestedName,
+          contentType: file.type || 'image/png',
+          dataBase64,
+        }),
+      });
+
+      const data = (await res.json()) as {
+        ok?: boolean;
+        item?: MediaAsset;
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok || !data.item) {
+        setError(data.error || `Upload failed (HTTP ${res.status})`);
+      } else {
+        setItems((prev) => [data.item!, ...prev]);
+        // Automatically open inline rename so the user can name the uploaded picture immediately!
+        setEditingName(data.item.name);
+        setRenameDraft(data.item.name);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  }, []);
+
+  // Support Ctrl+V / Cmd+V pasting screenshots directly while the drawer is open
+  useEffect(() => {
+    if (!open) return;
+
+    const handlePaste = (event: ClipboardEvent) => {
+      const clipItems = event.clipboardData?.items;
+      if (!clipItems) return;
+
+      for (const clipItem of Array.from(clipItems)) {
+        if (clipItem.type.startsWith('image/')) {
+          const file = clipItem.getAsFile();
+          if (file) {
+            event.preventDefault();
+            const ext = file.type.split('/')[1]?.replace('jpeg', 'jpg') || 'png';
+            const defaultName =
+              file.name && file.name !== 'image.png'
+                ? file.name
+                : `clipboard-image.${ext}`;
+            void uploadBlobOrFile(file, defaultName);
+            return;
+          }
+        }
+      }
+    };
+
+    window.addEventListener('paste', handlePaste);
+    return () => window.removeEventListener('paste', handlePaste);
+  }, [open, uploadBlobOrFile]);
+
+  const handlePasteFromClipboardButton = async () => {
+    setError(null);
+    if (!navigator.clipboard?.read) {
+      setError('Press Cmd+V / Ctrl+V anywhere in this drawer to paste your clipboard image!');
+      return;
+    }
+    try {
+      const clipboardItems = await navigator.clipboard.read();
+      for (const clipItem of clipboardItems) {
+        const imageType = clipItem.types.find((t) => t.startsWith('image/'));
+        if (imageType) {
+          const blob = await clipItem.getType(imageType);
+          const ext = imageType.split('/')[1]?.replace('jpeg', 'jpg') || 'png';
+          await uploadBlobOrFile(blob, `clipboard-image.${ext}`);
+          return;
+        }
+      }
+      setError('No image found in clipboard. Copy or screenshot an image first, then try again!');
+    } catch {
+      setError('Clipboard read permission denied — just press Cmd+V / Ctrl+V directly while this drawer is open!');
+    }
+  };
+
+  const handleRenameSubmit = async (oldName: string) => {
+    const trimmed = renameDraft.trim();
+    if (!trimmed || renaming) return;
+    setRenaming(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/media/rename', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ oldName, newName: trimmed }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        item?: MediaAsset;
+        error?: string;
+      };
+      if (!res.ok || !data.ok || !data.item) {
+        setError(data.error || `Rename failed (HTTP ${res.status})`);
+      } else {
+        setItems((prev) =>
+          prev.map((i) => (i.name === oldName ? data.item! : i)),
+        );
+        setEditingName(null);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setRenaming(false);
+    }
+  };
+
   if (!open) return null;
 
   const copyText = async (text: string, key: string) => {
@@ -94,53 +231,6 @@ export function MediaLibraryDrawer({
     window.setTimeout(() => {
       setCopiedKey((curr) => (curr === key ? null : curr));
     }, 1800);
-  };
-
-  const handleFileSelected = async (file: File | undefined) => {
-    if (!file) return;
-    setUploading(true);
-    setError(null);
-    try {
-      const dataBase64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const result = String(reader.result || '');
-          const commaIdx = result.indexOf(',');
-          resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
-        };
-        reader.onerror = () => reject(new Error('Failed to read file'));
-        reader.readAsDataURL(file);
-      });
-
-      const res = await fetch('/api/media/upload', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          filename: file.name,
-          contentType: file.type || 'image/png',
-          dataBase64,
-        }),
-      });
-
-      const data = (await res.json()) as {
-        ok?: boolean;
-        item?: MediaAsset;
-        error?: string;
-      };
-
-      if (!res.ok || !data.ok || !data.item) {
-        setError(data.error || `Upload failed (HTTP ${res.status})`);
-      } else {
-        setItems((prev) => [data.item!, ...prev]);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-    }
   };
 
   const handleDelete = async (name: string) => {
@@ -163,7 +253,7 @@ export function MediaLibraryDrawer({
   type: image
   src: "${fullUrl}"
   alt: "${asset.name}"
-  caption: "📸 Uploaded via Azure Storage"
+  caption: "📸 ${asset.name}"
   maxHeightPx: 420`;
   };
 
@@ -192,27 +282,41 @@ export function MediaLibraryDrawer({
 
         <div className="drawer-body">
           <div className="block-card" style={{ padding: 16 }}>
-            <div className="block-heading">☁️ Upload Picture to Azure Blob Storage</div>
+            <div className="block-heading">☁️ Upload or Paste Picture (Azure Blob Storage)</div>
             <input
               ref={fileInputRef}
               type="file"
               accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
               style={{ display: 'none' }}
-              onChange={(e) => void handleFileSelected(e.target.files?.[0])}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void uploadBlobOrFile(file, file.name);
+              }}
             />
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={uploading}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Upload size={15} />
-              {uploading ? 'Uploading to Azure Storage...' : '📤 Choose Picture to Upload (PNG / JPG / WEBP / SVG)'}
-            </button>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Upload size={15} />
+                {uploading ? 'Uploading...' : '📤 Upload File'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-amber"
+                disabled={uploading}
+                onClick={() => void handlePasteFromClipboardButton()}
+                title="Paste an image directly from your clipboard (or press Cmd+V / Ctrl+V)"
+              >
+                <ClipboardPaste size={15} /> 📋 Paste from Clipboard
+              </button>
+            </div>
             <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-              💡 Uploaded images are persisted in Azure Blob Storage container{' '}
-              <code>kineticdeck-media</code>. Copy the YAML snippet or URL to
-              reference them anywhere, or insert directly onto the current slide!
+              💡 Tip: Press <code>Cmd+V</code> / <code>Ctrl+V</code> anywhere in
+              this drawer to upload a screenshot directly from your clipboard!
+              After upload, you can immediately rename it and copy its URL or YAML.
             </p>
           </div>
 
@@ -239,7 +343,7 @@ export function MediaLibraryDrawer({
                 textAlign: 'center',
               }}
             >
-              No pictures uploaded yet. Upload your first image above! 📸
+              No pictures uploaded yet. Upload a file or press Cmd+V to paste from clipboard! 📸
             </div>
           )}
 
@@ -248,6 +352,8 @@ export function MediaLibraryDrawer({
               const fullUrl = `${window.location.origin}${asset.url}`;
               const isUrlCopied = copiedKey === `url:${asset.name}`;
               const isYamlCopied = copiedKey === `yaml:${asset.name}`;
+              const isEditing = editingName === asset.name;
+
               return (
                 <div key={asset.name} className="media-card">
                   <img
@@ -256,12 +362,49 @@ export function MediaLibraryDrawer({
                     className="media-thumb"
                     loading="lazy"
                   />
-                  <div className="media-meta">
-                    <span className="media-name" title={asset.name}>
-                      {asset.name}
-                    </span>
-                    <span className="media-size">{formatBytes(asset.size)}</span>
-                  </div>
+
+                  {isEditing ? (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void handleRenameSubmit(asset.name);
+                      }}
+                      style={{ display: 'flex', gap: 6, alignItems: 'center' }}
+                    >
+                      <input
+                        className="text-input"
+                        style={{ padding: '6px 10px', fontSize: 12 }}
+                        value={renameDraft}
+                        onChange={(e) => setRenameDraft(e.target.value)}
+                        placeholder="new-image-name.png"
+                        autoFocus
+                      />
+                      <button
+                        type="submit"
+                        className="btn btn-primary"
+                        style={{ padding: '6px 10px', fontSize: 11.5 }}
+                        disabled={renaming || !renameDraft.trim()}
+                      >
+                        {renaming ? '...' : 'Save'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn"
+                        style={{ padding: '6px 8px', fontSize: 11.5 }}
+                        onClick={() => setEditingName(null)}
+                      >
+                        <X size={12} />
+                      </button>
+                    </form>
+                  ) : (
+                    <div className="media-meta">
+                      <span className="media-name" title={asset.name}>
+                        {asset.name}
+                      </span>
+                      <span className="media-size">{formatBytes(asset.size)}</span>
+                    </div>
+                  )}
+
                   <div className="media-actions">
                     <button
                       type="button"
@@ -286,11 +429,23 @@ export function MediaLibraryDrawer({
                       type="button"
                       className="btn"
                       style={{ padding: '5px 8px', fontSize: 11.5 }}
+                      onClick={() => {
+                        setEditingName(asset.name);
+                        setRenameDraft(asset.name);
+                      }}
+                      title="Rename this image in Azure Blob Storage"
+                    >
+                      <Pencil size={12} /> Rename
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      style={{ padding: '5px 8px', fontSize: 11.5 }}
                       onClick={() => void copyText(fullUrl, `url:${asset.name}`)}
                       title="Copy full image URL"
                     >
                       {isUrlCopied ? <Check size={12} /> : <LinkIcon size={12} />}
-                      {isUrlCopied ? 'Copied!' : 'URL'}
+                      {isUrlCopied ? 'Copied!' : 'Copy URL'}
                     </button>
                     <button
                       type="button"
@@ -302,7 +457,7 @@ export function MediaLibraryDrawer({
                       title="Copy ready-to-paste YAML block reference"
                     >
                       {isYamlCopied ? <Check size={12} /> : <Copy size={12} />}
-                      {isYamlCopied ? 'Copied!' : 'YAML'}
+                      {isYamlCopied ? 'Copied!' : 'Copy YAML'}
                     </button>
                     <button
                       type="button"

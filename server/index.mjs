@@ -315,6 +315,93 @@ async function handleDeleteMediaFile(blobName, res) {
   }
 }
 
+async function handleRenameMediaFile(req, res) {
+  try {
+    const container = await getAzureContainerClient();
+    if (!container) {
+      return sendJson(res, 503, { ok: false, error: 'Azure Storage not configured.' });
+    }
+
+    const body = await readJsonBody(req, 100_000);
+    const oldName = String(body.oldName || '').trim();
+    const rawNewName = String(body.newName || '').trim();
+
+    if (!oldName || !rawNewName) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'Both oldName and newName are required.',
+      });
+    }
+
+    const oldExt = path.extname(oldName).toLowerCase();
+    let safeNew = rawNewName
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 80);
+
+    if (!safeNew) {
+      return sendJson(res, 400, { ok: false, error: 'Invalid new filename.' });
+    }
+
+    if (oldExt && !path.extname(safeNew)) {
+      safeNew += oldExt;
+    }
+
+    if (safeNew === oldName) {
+      const existingProps = await container.getBlockBlobClient(oldName).getProperties();
+      return sendJson(res, 200, {
+        ok: true,
+        item: {
+          name: oldName,
+          url: `/api/media/file/${encodeURIComponent(oldName)}`,
+          contentType: existingProps.contentType || 'application/octet-stream',
+          size: existingProps.contentLength || 0,
+          createdOn: existingProps.createdOn
+            ? existingProps.createdOn.toISOString()
+            : new Date().toISOString(),
+        },
+      });
+    }
+
+    const sourceBlob = container.getBlockBlobClient(oldName);
+    const sourceExists = await sourceBlob.exists();
+    if (!sourceExists) {
+      return sendJson(res, 404, { ok: false, error: 'Source image not found.' });
+    }
+
+    const sourceProps = await sourceBlob.getProperties();
+    const contentType = sourceProps.contentType || 'application/octet-stream';
+    const downloadedBuffer = await sourceBlob.downloadToBuffer();
+
+    const destBlob = container.getBlockBlobClient(safeNew);
+    await destBlob.uploadData(downloadedBuffer, {
+      blobHTTPHeaders: {
+        blobContentType: contentType,
+        blobCacheControl: 'public, max-age=31536000, immutable',
+      },
+    });
+
+    await sourceBlob.deleteIfExists();
+
+    return sendJson(res, 200, {
+      ok: true,
+      item: {
+        name: safeNew,
+        url: `/api/media/file/${encodeURIComponent(safeNew)}`,
+        contentType,
+        size: downloadedBuffer.length,
+        createdOn: new Date().toISOString(),
+      },
+    });
+  } catch (err) {
+    return sendJson(res, 500, {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
 function serveStatic(req, res) {
   const urlPath = (req.url || '/').split('?')[0];
   const safePath = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, '');
@@ -358,6 +445,11 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/api/media/upload' && req.method === 'POST') {
     void handleUploadMedia(req, res);
+    return;
+  }
+
+  if (pathname === '/api/media/rename' && req.method === 'POST') {
+    void handleRenameMediaFile(req, res);
     return;
   }
 
