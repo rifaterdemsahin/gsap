@@ -1,10 +1,10 @@
 schemaVersion: "1.0"
 meta:
   id: kinetic-architecture-keynote
-  version: "1.2.0"
-  title: "Kinetic Presentation Architecture"
-  subtitle: "Decoupled Narrative Schemas, Deterministic GSAP Timelines & Live LLM Show Buffers"
-  author: "Principal Systems Architecture"
+  version: "1.2.1"
+  title: "🎓 Cambridge AI Academy · Kinetic Presentation"
+  subtitle: "Welcome & Networking · Decoupled Narrative Schemas, GSAP Timelines & Live LLM Show Buffers"
+  author: "Cambridge AI Academy"
   totalTargetDurationSec: 300
   defaultWpm: 145
   clickerDebounceMs: 180
@@ -12,7 +12,7 @@ meta:
 slides:
   - id: slide-01-opening
     slug: opening
-    section: "01 · Thesis"
+    section: "01 · Welcome 👋"
     layout: center-stage
     accent: cyan
     transition:
@@ -20,25 +20,25 @@ slides:
       duration: 0.75
       ease: power4.out
     narrative:
-      title: "Presentations as Deterministic State Machines"
-      summary: "Why modern technical keynotes fail when animation code and narrative content are tightly coupled."
-      speakerNotes: "Open strong. Explain that slides should behave like a deterministic runtime: declarative YAML/JSON content drives an isolated GSAP choreography engine."
+      title: "👋 Welcome to Cambridge AI Academy"
+      summary: "🤝 Networking until 18:45 — please meet with someone you have not met yet!"
+      speakerNotes: "Warm welcome to Cambridge AI Academy! Encourage everyone to network until 18:45 and introduce themselves to at least one person they have not met before."
     blocks:
       - id: hero-main
         type: hero
-        eyebrow: "KINETICDECK ENGINE v1.0 · REACT + TS + GSAP"
-        headline: "Decouple Narrative from Motion."
-        subheadline: "A production presentation runtime powered by external YAML/JSON schemas, hardware clicker FSMs, and live LLM-generated Show detours."
+        eyebrow: "🎓 CAMBRIDGE AI ACADEMY · LIVE SESSION"
+        headline: "👋 Welcome!"
+        subheadline: "🤝 Networking until 18:45 — please meet with someone you did not meet yet! ✨"
         badges:
-          - "Zod-Validated Schema"
-          - "GSAP Timeline Orchestrator"
-          - "Dynamic Q&A Buffer"
-          - "Transcript Pacing Loop"
+          - "🎓 Cambridge AI Academy"
+          - "⏰ Networking til 18:45"
+          - "🤝 Meet Someone New"
+          - "🚀 Session Starts Soon"
       - id: opening-callout
         type: callout
         tone: info
-        title: "Hardware Clicker & Keyboard Ready"
-        body: "Press Space, ArrowRight, or PageDown (standard Logitech/Kensington HID clicker codes) to advance progressive reveals and transitions."
+        title: "💬 Icebreaker Prompt · Before 18:45"
+        body: "Find someone new in the room 👋 — ask what they are building with AI and what they are most excited to learn tonight at Cambridge AI Academy! 🧠✨"
     reveals:
       - id: rev-hero
         targetIds: ["hero-main"]
@@ -46,7 +46,7 @@ slides:
         trigger: auto-after-enter
         duration: 0.7
         ease: power3.out
-        presenterCue: "Pause 2s after hero lands; let audience read subtitle."
+        presenterCue: "👋 Leave the Welcome & Networking til 18:45 screen up while attendees mingle!"
         beatBudgetSec: 18
       - id: rev-callout
         targetIds: ["opening-callout"]
@@ -54,7 +54,7 @@ slides:
         trigger: clicker-next
         duration: 0.55
         ease: back.out(1.4)
-        presenterCue: "Click once to demonstrate live clicker-bound progressive reveal."
+        presenterCue: "💬 Press N to reveal the networking icebreaker prompt."
         beatBudgetSec: 20
     pacing:
       minDurationSec: 20
