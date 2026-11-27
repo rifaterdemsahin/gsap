@@ -3,11 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
+import { BlobServiceClient } from '@azure/storage-blob';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DIST_DIR = path.resolve(__dirname, '..', 'dist');
 const PORT = Number(process.env.PORT || 8080);
+const AZURE_CONTAINER = process.env.AZURE_STORAGE_CONTAINER || 'kineticdeck-media';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -20,9 +22,34 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
 };
+
+const ALLOWED_IMAGE_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/gif',
+  'image/svg+xml',
+]);
+
+let cachedContainerClient = null;
+
+async function getAzureContainerClient() {
+  const connStr = process.env.AZURE_STORAGE_CONNECTION_STRING || '';
+  if (!connStr) return null;
+  if (!cachedContainerClient) {
+    const serviceClient = BlobServiceClient.fromConnectionString(connStr);
+    const containerClient = serviceClient.getContainerClient(AZURE_CONTAINER);
+    await containerClient.createIfNotExists();
+    cachedContainerClient = containerClient;
+  }
+  return cachedContainerClient;
+}
 
 function inferSmtpConfig() {
   const user = process.env.SMTP_USER || '';
@@ -42,7 +69,6 @@ function inferSmtpConfig() {
       host = 'smtp.office365.com';
       port = 587;
     } else {
-      // Default to Google Workspace / Gmail SMTP (common for custom domain Workspace accounts)
       host = 'smtp.gmail.com';
       port = 587;
     }
@@ -59,12 +85,12 @@ function sendJson(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
-async function readJsonBody(req) {
+async function readJsonBody(req, maxBytes = 15_000_000) {
   return new Promise((resolve, reject) => {
     let raw = '';
     req.on('data', (chunk) => {
       raw += chunk;
-      if (raw.length > 1_000_000) {
+      if (raw.length > maxBytes) {
         reject(new Error('Payload too large'));
       }
     });
@@ -81,7 +107,7 @@ async function readJsonBody(req) {
 
 async function handleSendEmail(req, res) {
   try {
-    const body = await readJsonBody(req);
+    const body = await readJsonBody(req, 1_000_000);
     const to = Array.isArray(body.to) ? body.to : [body.to].filter(Boolean);
     const subject = String(body.subject || '').trim();
     const text = String(body.text || '').trim();
@@ -136,6 +162,159 @@ async function handleSendEmail(req, res) {
   }
 }
 
+async function handleListMedia(res) {
+  try {
+    const container = await getAzureContainerClient();
+    if (!container) {
+      return sendJson(res, 503, {
+        ok: false,
+        configured: false,
+        error: 'AZURE_STORAGE_CONNECTION_STRING is not configured on this server.',
+        items: [],
+      });
+    }
+
+    const items = [];
+    for await (const blob of container.listBlobsFlat()) {
+      items.push({
+        name: blob.name,
+        url: `/api/media/file/${encodeURIComponent(blob.name)}`,
+        contentType: blob.properties.contentType || 'application/octet-stream',
+        size: blob.properties.contentLength || 0,
+        createdOn: blob.properties.createdOn
+          ? blob.properties.createdOn.toISOString()
+          : null,
+      });
+    }
+
+    items.sort((a, b) => (b.createdOn || '').localeCompare(a.createdOn || ''));
+
+    return sendJson(res, 200, {
+      ok: true,
+      configured: true,
+      container: AZURE_CONTAINER,
+      items,
+    });
+  } catch (err) {
+    return sendJson(res, 500, {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
+async function handleUploadMedia(req, res) {
+  try {
+    const container = await getAzureContainerClient();
+    if (!container) {
+      return sendJson(res, 503, {
+        ok: false,
+        error: 'AZURE_STORAGE_CONNECTION_STRING is not configured on this server.',
+      });
+    }
+
+    const body = await readJsonBody(req, 15_000_000);
+    const rawName = String(body.filename || 'image.png');
+    const contentType = String(body.contentType || 'image/png').toLowerCase();
+    const dataBase64 = String(body.dataBase64 || '');
+
+    if (!ALLOWED_IMAGE_TYPES.has(contentType)) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: `Unsupported image type "${contentType}". Allowed: PNG, JPEG, WEBP, GIF, SVG.`,
+      });
+    }
+
+    if (!dataBase64) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'Missing image dataBase64 payload.',
+      });
+    }
+
+    const buffer = Buffer.from(dataBase64, 'base64');
+    if (buffer.length > 10 * 1024 * 1024) {
+      return sendJson(res, 413, {
+        ok: false,
+        error: 'Image exceeds 10MB limit.',
+      });
+    }
+
+    const safeBase = rawName
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 64) || 'upload.png';
+
+    const blobName = `${Date.now()}-${safeBase}`;
+    const blockBlob = container.getBlockBlobClient(blobName);
+    await blockBlob.uploadData(buffer, {
+      blobHTTPHeaders: {
+        blobContentType: contentType,
+        blobCacheControl: 'public, max-age=31536000, immutable',
+      },
+    });
+
+    return sendJson(res, 201, {
+      ok: true,
+      item: {
+        name: blobName,
+        url: `/api/media/file/${encodeURIComponent(blobName)}`,
+        contentType,
+        size: buffer.length,
+        createdOn: new Date().toISOString(),
+      },
+    });
+  } catch (err) {
+    return sendJson(res, 500, {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
+async function handleServeMediaFile(blobName, res) {
+  try {
+    const container = await getAzureContainerClient();
+    if (!container) {
+      return sendJson(res, 503, { ok: false, error: 'Azure Storage not configured.' });
+    }
+    const blockBlob = container.getBlockBlobClient(blobName);
+    const download = await blockBlob.download(0);
+    const contentType = download.contentType || 'application/octet-stream';
+
+    res.writeHead(200, {
+      'Content-Type': contentType,
+      'Cache-Control': 'public, max-age=31536000, immutable',
+    });
+
+    if (download.readableStreamBody) {
+      download.readableStreamBody.pipe(res);
+    } else {
+      res.end();
+    }
+  } catch {
+    sendJson(res, 404, { ok: false, error: 'Image not found in Azure Storage.' });
+  }
+}
+
+async function handleDeleteMediaFile(blobName, res) {
+  try {
+    const container = await getAzureContainerClient();
+    if (!container) {
+      return sendJson(res, 503, { ok: false, error: 'Azure Storage not configured.' });
+    }
+    const blockBlob = container.getBlockBlobClient(blobName);
+    await blockBlob.deleteIfExists();
+    return sendJson(res, 200, { ok: true, deleted: blobName });
+  } catch (err) {
+    return sendJson(res, 500, {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
 function serveStatic(req, res) {
   const urlPath = (req.url || '/').split('?')[0];
   const safePath = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, '');
@@ -162,12 +341,36 @@ const server = http.createServer((req, res) => {
       service: 'kineticdeck-gsap',
       smtpConfigured: Boolean(smtp.user && smtp.pass),
       smtpHost: smtp.host || null,
+      azureStorageConfigured: Boolean(process.env.AZURE_STORAGE_CONNECTION_STRING),
+      azureContainer: AZURE_CONTAINER,
     });
   }
 
   if (pathname === '/api/send-email' && req.method === 'POST') {
     void handleSendEmail(req, res);
     return;
+  }
+
+  if (pathname === '/api/media' && req.method === 'GET') {
+    void handleListMedia(res);
+    return;
+  }
+
+  if (pathname === '/api/media/upload' && req.method === 'POST') {
+    void handleUploadMedia(req, res);
+    return;
+  }
+
+  if (pathname.startsWith('/api/media/file/')) {
+    const blobName = decodeURIComponent(pathname.slice('/api/media/file/'.length));
+    if (req.method === 'GET') {
+      void handleServeMediaFile(blobName, res);
+      return;
+    }
+    if (req.method === 'DELETE') {
+      void handleDeleteMediaFile(blobName, res);
+      return;
+    }
   }
 
   serveStatic(req, res);

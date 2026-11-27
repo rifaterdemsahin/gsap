@@ -156,6 +156,14 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
       })
       .optional(),
   }),
+  z.object({
+    id: z.string().min(1),
+    type: z.literal('image'),
+    src: z.string().min(1),
+    alt: z.string().default('Presentation image'),
+    caption: z.string().optional(),
+    maxHeightPx: z.number().positive().max(900).default(440),
+  }),
 ]);
 
 export const DynamicShowOriginSchema = z.object({

@@ -13,6 +13,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@azure/storage-blob": "^12.34.0",
     "gsap": "^3.12.7",
     "js-yaml": "^4.1.0",
     "lucide-react": "^0.475.0",

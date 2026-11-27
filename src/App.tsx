@@ -9,6 +9,7 @@ import {
   EyeOff,
   RotateCcw,
   Settings,
+  Image as ImageIcon,
 } from 'lucide-react';
 import type { PresentationDeck } from './schema/presentationSchema';
 import { loadPresentationFromUrl } from './engine/schemaLoader';
@@ -42,8 +43,9 @@ import {
 } from './components/SettingsDrawer';
 import { SendEmailDrawer } from './components/SendEmailDrawer';
 import { BlackoutCurtain } from './components/BlackoutCurtain';
+import { MediaLibraryDrawer } from './components/MediaLibraryDrawer';
 
-type DrawerType = 'none' | 'qa' | 'transcript' | 'schema' | 'settings' | 'email';
+type DrawerType = 'none' | 'qa' | 'transcript' | 'schema' | 'settings' | 'email' | 'media';
 
 const SETTINGS_STORAGE_KEY = 'kineticdeck_ui_settings_v1';
 
@@ -189,6 +191,9 @@ export function App() {
             break;
           case 'TOGGLE_SETTINGS':
             setActiveDrawer((d) => (d === 'settings' ? 'none' : 'settings'));
+            break;
+          case 'TOGGLE_MEDIA':
+            setActiveDrawer((d) => (d === 'media' ? 'none' : 'media'));
             break;
         }
       },
@@ -431,6 +436,14 @@ export function App() {
                 <button
                   type="button"
                   className="btn"
+                  onClick={() => setActiveDrawer('media')}
+                  title="Open Azure Media Library to Upload & Use Pictures (M)"
+                >
+                  <ImageIcon size={15} /> Media
+                </button>
+                <button
+                  type="button"
+                  className="btn"
                   onClick={() => setActiveDrawer('schema')}
                   title="Inspect / Hot-Swap YAML or JSON Schema (S)"
                 >
@@ -518,6 +531,14 @@ export function App() {
 
       <SendEmailDrawer
         open={activeDrawer === 'email'}
+        onClose={() => setActiveDrawer('none')}
+      />
+
+      <MediaLibraryDrawer
+        open={activeDrawer === 'media'}
+        onInsertBlockToSlide={(block) =>
+          dispatch({ type: 'INSERT_BLOCK_ON_CURRENT_SLIDE', block })
+        }
         onClose={() => setActiveDrawer('none')}
       />
     </div>

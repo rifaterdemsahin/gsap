@@ -56,7 +56,12 @@ export type PresentationAction =
   | { type: 'ENTER_DYNAMIC_SHOW'; showSlide: SlideNode; nowMs?: number }
   | { type: 'EXIT_DYNAMIC_SHOW'; nowMs?: number }
   | { type: 'RESET'; nowMs?: number }
-  | { type: 'REPLACE_DECK'; deck: PresentationDeck; nowMs?: number };
+  | { type: 'REPLACE_DECK'; deck: PresentationDeck; nowMs?: number }
+  | {
+      type: 'INSERT_BLOCK_ON_CURRENT_SLIDE';
+      block: SlideNode['blocks'][number];
+      nowMs?: number;
+    };
 
 let eventCounter = 0;
 
@@ -165,6 +170,18 @@ export function presentationReducer(
   switch (action.type) {
     case 'REPLACE_DECK': {
       return createInitialPresentationState(action.deck, nowMs);
+    }
+
+    case 'INSERT_BLOCK_ON_CURRENT_SLIDE': {
+      const updatedSlides = state.deck.slides.map((slide, idx) =>
+        idx === state.slideIndex
+          ? { ...slide, blocks: [...slide.blocks, action.block] }
+          : slide,
+      );
+      return {
+        ...state,
+        deck: { ...state.deck, slides: updatedSlides },
+      };
     }
 
     case 'RESET': {

@@ -158,6 +158,21 @@ function renderVisualBlock(
           )}
         </div>
       );
+
+    case 'image':
+      return (
+        <figure key={block.id} data-block-id={block.id} className="image-block-card">
+          <img
+            src={block.src}
+            alt={block.alt}
+            className="image-block-img"
+            style={{ maxHeight: block.maxHeightPx }}
+          />
+          {block.caption && (
+            <figcaption className="image-block-caption">{block.caption}</figcaption>
+          )}
+        </figure>
+      );
   }
 }
 
