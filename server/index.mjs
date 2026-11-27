@@ -904,7 +904,12 @@ async function handleAsk(req, res) {
 function serveStatic(req, res) {
   const urlPath = (req.url || '/').split('?')[0];
   const safePath = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, '');
-  let filePath = path.join(DIST_DIR, safePath === '/' ? 'index.html' : safePath);
+  let filePath = path.resolve(DIST_DIR, safePath === '/' ? 'index.html' : safePath);
+
+  // Prevent path traversal outside DIST_DIR
+  if (!filePath.startsWith(DIST_DIR)) {
+    filePath = path.join(DIST_DIR, 'index.html');
+  }
 
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     filePath = path.join(DIST_DIR, 'index.html');
@@ -912,8 +917,18 @@ function serveStatic(req, res) {
 
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+  const isHashedAsset =
+    safePath.startsWith('/assets/') || safePath.startsWith('assets/');
+  const cacheControl = isHashedAsset
+    ? 'public, max-age=31536000, immutable'
+    : filePath.endsWith('index.html')
+      ? 'no-cache'
+      : 'public, max-age=3600';
 
-  res.writeHead(200, { 'Content-Type': contentType });
+  res.writeHead(200, {
+    'Content-Type': contentType,
+    'Cache-Control': cacheControl,
+  });
   fs.createReadStream(filePath).pipe(res);
 }
 
