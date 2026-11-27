@@ -1,0 +1,410 @@
+schemaVersion: "1.0"
+meta:
+  id: kinetic-architecture-keynote
+  version: "1.2.0"
+  title: "Kinetic Presentation Architecture"
+  subtitle: "Decoupled Narrative Schemas, Deterministic GSAP Timelines & Live LLM Show Buffers"
+  author: "Principal Systems Architecture"
+  totalTargetDurationSec: 300
+  defaultWpm: 145
+  clickerDebounceMs: 180
+
+slides:
+  - id: slide-01-opening
+    slug: opening
+    section: "01 · Thesis"
+    layout: center-stage
+    accent: cyan
+    transition:
+      preset: zoom-depth
+      duration: 0.75
+      ease: power4.out
+    narrative:
+      title: "Presentations as Deterministic State Machines"
+      summary: "Why modern technical keynotes fail when animation code and narrative content are tightly coupled."
+      speakerNotes: "Open strong. Explain that slides should behave like a deterministic runtime: declarative YAML/JSON content drives an isolated GSAP choreography engine."
+    blocks:
+      - id: hero-main
+        type: hero
+        eyebrow: "KINETICDECK ENGINE v1.0 · REACT + TS + GSAP"
+        headline: "Decouple Narrative from Motion."
+        subheadline: "A production presentation runtime powered by external YAML/JSON schemas, hardware clicker FSMs, and live LLM-generated Show detours."
+        badges:
+          - "Zod-Validated Schema"
+          - "GSAP Timeline Orchestrator"
+          - "Dynamic Q&A Buffer"
+          - "Transcript Pacing Loop"
+      - id: opening-callout
+        type: callout
+        tone: info
+        title: "Hardware Clicker & Keyboard Ready"
+        body: "Press Space, ArrowRight, or PageDown (standard Logitech/Kensington HID clicker codes) to advance progressive reveals and transitions."
+    reveals:
+      - id: rev-hero
+        targetIds: ["hero-main"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.7
+        ease: power3.out
+        presenterCue: "Pause 2s after hero lands; let audience read subtitle."
+        beatBudgetSec: 18
+      - id: rev-callout
+        targetIds: ["opening-callout"]
+        preset: scale-pop
+        trigger: clicker-next
+        duration: 0.55
+        ease: back.out(1.4)
+        presenterCue: "Click once to demonstrate live clicker-bound progressive reveal."
+        beatBudgetSec: 20
+    pacing:
+      minDurationSec: 20
+      targetDurationSec: 38
+      maxDurationSec: 55
+      targetWpm: 140
+      cuePhrases:
+        - "deterministic state machine"
+        - "decouple narrative from motion"
+
+  - id: slide-02-architecture
+    slug: decoupled-architecture
+    section: "02 · Core Loop"
+    layout: top-down
+    accent: violet
+    transition:
+      preset: slide-left
+      duration: 0.65
+      ease: power3.out
+    narrative:
+      title: "Strict Content / Choreography Separation"
+      summary: "Content lives in validated YAML/JSON; GSAP timelines are synthesized purely from declarative reveal tokens."
+      speakerNotes: "Walk left-to-right across the architecture pipeline. Emphasize that writers never touch GSAP code and engineers never hardcode slide copy."
+    blocks:
+      - id: arch-pipeline
+        type: architecture-flow
+        heading: "Runtime Execution Pipeline"
+        nodes:
+          - id: n-schema
+            label: "YAML / JSON Schema"
+            role: "Narrative, blocks, reveal tokens & pacing"
+            emphasis: true
+          - id: n-fsm
+            label: "Deterministic FSM"
+            role: "Clicker events, checkpoints & detours"
+            emphasis: true
+          - id: n-gsap
+            label: "GSAP Orchestrator"
+            role: "Reversible timelines & interrupt handling"
+            emphasis: false
+          - id: n-telemetry
+            label: "Telemetry Stream"
+            role: "Beat timestamps for transcript alignment"
+            emphasis: false
+      - id: arch-bullets
+        type: bullet-list
+        heading: "Architectural Guarantees"
+        items:
+          - title: "Zero Imperative Animation in Content"
+            detail: "Authors declare semantic presets like stagger-children or highlight-pulse, validated via Zod before mount."
+            tag: "SCHEMA"
+          - title: "Interrupt-Safe Clicker Debouncing"
+            detail: "Hardware double-clicks fast-forward active GSAP timelines cleanly instead of corrupting DOM state."
+            tag: "HID INPUT"
+          - title: "Reversible Timeline Playback"
+            detail: "Stepping backward with PageUp reverses the exact GSAP timeline segment for effortless Q&A backtracking."
+            tag: "GSAP"
+    reveals:
+      - id: rev-pipeline
+        targetIds: ["arch-pipeline"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.12
+        ease: power3.out
+        presenterCue: "Trace the 4 pipeline stages from Schema to Telemetry."
+        beatBudgetSec: 25
+      - id: rev-bullets
+        targetIds: ["arch-bullets"]
+        preset: slide-in-right
+        trigger: clicker-next
+        duration: 0.6
+        stagger: 0.1
+        ease: power3.out
+        presenterCue: "Highlight interrupt-safe clicker handling."
+        beatBudgetSec: 30
+    pacing:
+      minDurationSec: 35
+      targetDurationSec: 55
+      maxDurationSec: 75
+      targetWpm: 145
+      cuePhrases:
+        - "strict separation"
+        - "interrupt-safe"
+        - "reversible timeline"
+
+  - id: slide-03-clicker-fsm
+    slug: clicker-fsm
+    section: "03 · Hardware & State"
+    layout: split-columns
+    accent: emerald
+    transition:
+      preset: slide-left
+      duration: 0.6
+      ease: power3.out
+    narrative:
+      title: "Clicker Hardware Binding & FSM Integrity"
+      summary: "Normalizing Logitech, Kensington, and keyboard HID signals into pure state machine transitions."
+      speakerNotes: "Show how hardware clickers are just keyboard HID devices emitting PageDown, PageUp, Period, and F5. Our adapter debounces and normalizes them into typed FSM actions."
+    blocks:
+      - id: fsm-code
+        type: code-snippet
+        filename: "src/engine/presentationMachine.ts"
+        language: typescript
+        code: |
+          // Non-destructive Detour Stack inside the FSM
+          case 'ENTER_DYNAMIC_SHOW':
+            return {
+              ...state,
+              phase: 'DYNAMIC_SHOW_BUFFER',
+              returnCheckpoint: {
+                slideIndex: state.slideIndex,
+                revealIndex: state.revealIndex,
+              },
+              activeDetour: action.showSlide,
+              detourRevealIndex: -1,
+            };
+        caption: "Detours preserve exact slide + reveal checkpoints so exiting never corrupts main deck state."
+      - id: fsm-metrics
+        type: metric-grid
+        heading: "Runtime SLA Targets"
+        metrics:
+          - label: "Clicker Debounce"
+            value: "180ms"
+            delta: "Zero phantom skips"
+            accent: emerald
+          - label: "Timeline FPS"
+            value: "60fps"
+            delta: "GPU transforms only"
+            accent: cyan
+          - label: "State Recovery"
+            value: "100%"
+            delta: "Checkpoint stack"
+            accent: violet
+          - label: "Schema Validation"
+            value: "<2ms"
+            delta: "Zod pre-flight"
+            accent: amber
+    reveals:
+      - id: rev-code
+        targetIds: ["fsm-code"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "Point out returnCheckpoint preservation."
+        beatBudgetSec: 25
+      - id: rev-metrics
+        targetIds: ["fsm-metrics"]
+        preset: stagger-children
+        trigger: clicker-next
+        duration: 0.65
+        stagger: 0.1
+        ease: back.out(1.4)
+        presenterCue: "Call out 180ms debounce and 60fps GPU-only transforms."
+        beatBudgetSec: 25
+    pacing:
+      minDurationSec: 30
+      targetDurationSec: 50
+      maxDurationSec: 70
+      targetWpm: 150
+      cuePhrases:
+        - "return checkpoint"
+        - "hardware clicker"
+        - "debounce"
+
+  - id: slide-04-dynamic-buffer
+    slug: dynamic-show-buffer
+    section: "04 · Live LLM Detours"
+    layout: top-down
+    accent: amber
+    transition:
+      preset: morph-cut
+      duration: 0.6
+      ease: expo.out
+    narrative:
+      title: "Dynamic Buffer: On-the-Fly LLM 'Show' Segments"
+      summary: "Ingesting audience questions asynchronously and synthesizing schema-compliant animated detours without breaking the FSM."
+      speakerNotes: "Open the Q&A Buffer drawer right here during the talk! Submit an audience question live, watch the LLM synthesize a valid SlideNode, and click 'Inject Show' to detour seamlessly."
+    blocks:
+      - id: buffer-flow
+        type: architecture-flow
+        heading: "Asynchronous Question-to-Show Lifecycle"
+        nodes:
+          - id: b-ingest
+            label: "1. Ingest Queue"
+            role: "Moderator / Audience Q&A intake"
+            emphasis: false
+          - id: b-synth
+            label: "2. LLM Synthesizer"
+            role: "Grounded in current slide + deck context"
+            emphasis: true
+          - id: b-validate
+            label: "3. Zod Gatekeeper"
+            role: "Guarantees valid blocks & GSAP triggers"
+            emphasis: true
+          - id: b-detour
+            label: "4. FSM Detour Push"
+            role: "Injects Show, then resumes checkpoint"
+            emphasis: false
+      - id: buffer-callout
+        type: callout
+        tone: dynamic
+        title: "Try It Live Right Now"
+        body: "Click 'Q&A Buffer' in the bottom control bar (or press Q) to submit an audience question, generate a novel animated 'Show' segment, and push it onto the live stage without losing your place."
+    reveals:
+      - id: rev-buffer-flow
+        targetIds: ["buffer-flow"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.7
+        stagger: 0.12
+        ease: power3.out
+        presenterCue: "Explain why Zod validation is mandatory for LLM-generated slides."
+        beatBudgetSec: 30
+      - id: rev-buffer-callout
+        targetIds: ["buffer-callout"]
+        preset: highlight-pulse
+        trigger: clicker-next
+        duration: 0.6
+        ease: power2.out
+        presenterCue: "Invite a live question from the room and trigger the buffer!"
+        beatBudgetSec: 35
+    pacing:
+      minDurationSec: 40
+      targetDurationSec: 65
+      maxDurationSec: 100
+      targetWpm: 140
+      cuePhrases:
+        - "dynamic buffer"
+        - "zod gatekeeper"
+        - "detour push"
+
+  - id: slide-05-transcript-feedback
+    slug: transcript-pacing-loop
+    section: "05 · Post-Delivery Loop"
+    layout: split-columns
+    accent: rose
+    transition:
+      preset: slide-up
+      duration: 0.65
+      ease: power3.out
+    narrative:
+      title: "Post-Delivery Transcript Parsing & Bulk Pacing Updates"
+      summary: "Closing the loop: aligning VTT/SRT transcripts against slide telemetry to auto-tune pacing constraints."
+      speakerNotes: "After the talk, export the telemetry JSON and drop in the Zoom/Whisper VTT transcript. Our engine computes WPM, drift, and stall zones, then emits a bulk YAML/JSON patch."
+    blocks:
+      - id: pacing-bullets
+        type: bullet-list
+        heading: "Automated Post-Talk Telemetry Pipeline"
+        items:
+          - title: "Multi-Format Transcript Ingestion"
+            detail: "Parses WebVTT, SRT, and Whisper JSON timestamps into normalized utterance spans."
+            tag: "INGEST"
+          - title: "Telemetry + Cue Phrase Alignment"
+            detail: "Maps spoken words to exact SlideNode windows using clicker telemetry and fuzzy cue-phrase anchors."
+            tag: "ALIGN"
+          - title: "Drift & WPM Anomaly Detection"
+            detail: "Flags rushed beats (>175 WPM), stalled slides (>maxDurationSec), and unplanned Q&A detours."
+            tag: "DIAGNOSE"
+          - title: "Bulk Schema Patch Generation"
+            detail: "Produces a reviewable diff to bulk-update targetDurationSec, beatBudgetSec, and targetWpm in YAML/JSON."
+            tag: "PATCH"
+      - id: pacing-metrics
+        type: metric-grid
+        heading: "Sample Post-Talk Calibration"
+        metrics:
+          - label: "Measured WPM"
+            value: "152"
+            delta: "+7 vs target"
+            accent: cyan
+          - label: "Overrun Slides"
+            value: "2"
+            delta: "Auto-budgeted"
+            accent: rose
+          - label: "Detour Time"
+            value: "48s"
+            delta: "Excluded from base"
+            accent: amber
+          - label: "Patch Readiness"
+            value: "1-Click"
+            delta: "YAML / JSON export"
+            accent: emerald
+    reveals:
+      - id: rev-pacing-bullets
+        targetIds: ["pacing-bullets"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.1
+        ease: power3.out
+        presenterCue: "Walk through Ingest -> Align -> Diagnose -> Patch."
+        beatBudgetSec: 30
+      - id: rev-pacing-metrics
+        targetIds: ["pacing-metrics"]
+        preset: scale-pop
+        trigger: clicker-next
+        duration: 0.6
+        stagger: 0.08
+        ease: back.out(1.4)
+        presenterCue: "Open the 'Transcript Lab' tab (press T) to demonstrate bulk patching."
+        beatBudgetSec: 25
+    pacing:
+      minDurationSec: 35
+      targetDurationSec: 55
+      maxDurationSec: 80
+      targetWpm: 145
+      cuePhrases:
+        - "transcript parsing"
+        - "bulk-update"
+        - "telemetry alignment"
+
+  - id: slide-06-closing
+    slug: closing
+    section: "06 · Ready to Ship"
+    layout: center-stage
+    accent: cyan
+    transition:
+      preset: zoom-depth
+      duration: 0.7
+      ease: power4.out
+    narrative:
+      title: "Ship Declarative, Live-Adaptive Keynotes"
+      summary: "Fork the YAML schema, wire your LLM endpoint, and let post-delivery telemetry continuously sharpen your pacing."
+      speakerNotes: "Wrap up with a concise recap. Remind the audience that they can inspect the live YAML schema, trigger a dynamic LLM show, or run the transcript lab right in this browser."
+    blocks:
+      - id: closing-hero
+        type: hero
+        eyebrow: "PRODUCTION TEMPLATE · OPEN ARCHITECTURE"
+        headline: "Content in Schema. Motion in GSAP. Intelligence in Buffer."
+        subheadline: "Every slide transition, audience detour, and post-talk pacing update operates as one verifiable engineering system."
+        badges:
+          - "Press Q · Dynamic Q&A Buffer"
+          - "Press T · Transcript Pacing Lab"
+          - "Press S · Live Schema Inspector"
+          - "Press B · Blackout Curtain"
+    reveals:
+      - id: rev-closing
+        targetIds: ["closing-hero"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.75
+        ease: power4.out
+        presenterCue: "Hold for applause and open floor for final Q&A."
+        beatBudgetSec: 35
+    pacing:
+      minDurationSec: 20
+      targetDurationSec: 37
+      maxDurationSec: 60
+      targetWpm: 135
+      cuePhrases:
+        - "content in schema"
+        - "motion in gsap"

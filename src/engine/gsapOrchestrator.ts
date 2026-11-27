@@ -1,0 +1,309 @@
+import gsap from 'gsap';
+import type {
+  RevealTrigger,
+  SlideNode,
+} from '../schema/presentationSchema';
+
+/**
+ * GSAP Choreography Orchestrator
+ *
+ * Strictly decoupled from presentation content. Consumes declarative
+ * transition and reveal tokens from the YAML/JSON schema and compiles
+ * them into GPU-accelerated, interrupt-safe GSAP timelines.
+ */
+export class GsapOrchestrator {
+  private activeTimeline: gsap.core.Timeline | null = null;
+  private ctx: gsap.Context | null = null;
+
+  /**
+   * Binds a GSAP context to the current slide stage container so all tweens
+   * are cleanly reverted on slide unmount or React StrictMode re-mount.
+   */
+  public bindContainer(container: HTMLElement): void {
+    this.dispose();
+    this.ctx = gsap.context(() => {}, container);
+  }
+
+  /**
+   * Interrupt-safe fast-forward: if the presenter clicks mid-animation,
+   * snap the in-flight timeline to completion rather than leaving orphaned opacity states.
+   */
+  public fastForwardActive(): void {
+    if (this.activeTimeline && this.activeTimeline.isActive()) {
+      this.activeTimeline.progress(1);
+    }
+  }
+
+  /**
+   * Pre-hides all reveal target blocks on a newly mounted slide based on
+   * which reveal index is currently active (supports jumping forward or backward).
+   */
+  public syncInitialRevealVisibility(
+    container: HTMLElement,
+    reveals: RevealTrigger[],
+    activeRevealIndex: number,
+  ): void {
+    const run = () => {
+      reveals.forEach((reveal, index) => {
+        const targets = this.resolveTargets(container, reveal.targetIds);
+        if (targets.length === 0) return;
+
+        if (index <= activeRevealIndex) {
+          gsap.set(targets, {
+            autoAlpha: 1,
+            x: 0,
+            y: 0,
+            scale: 1,
+            clearProps: 'filter',
+          });
+        } else {
+          gsap.set(targets, {
+            autoAlpha: 0,
+            y: reveal.preset === 'fade-up' ? 28 : 0,
+            x: reveal.preset === 'slide-in-right' ? 36 : 0,
+            scale: reveal.preset === 'scale-pop' ? 0.92 : 1,
+          });
+        }
+      });
+    };
+
+    if (this.ctx) {
+      this.ctx.add(run);
+    } else {
+      run();
+    }
+  }
+
+  /**
+   * Executes the slide-level entrance transition.
+   */
+  public playSlideEntrance(
+    container: HTMLElement,
+    transition: SlideNode['transition'],
+    direction: 1 | -1,
+  ): gsap.core.Timeline {
+    this.fastForwardActive();
+
+    const tl = gsap.timeline({
+      defaults: {
+        duration: transition.duration,
+        ease: transition.ease,
+      },
+    });
+
+    const execute = () => {
+      switch (transition.preset) {
+        case 'fade':
+          tl.fromTo(container, { autoAlpha: 0 }, { autoAlpha: 1 });
+          break;
+
+        case 'slide-left':
+          tl.fromTo(
+            container,
+            { autoAlpha: 0, x: direction * 72 },
+            { autoAlpha: 1, x: 0 },
+          );
+          break;
+
+        case 'slide-up':
+          tl.fromTo(
+            container,
+            { autoAlpha: 0, y: direction * 54 },
+            { autoAlpha: 1, y: 0 },
+          );
+          break;
+
+        case 'zoom-depth':
+          tl.fromTo(
+            container,
+            { autoAlpha: 0, scale: direction > 0 ? 0.94 : 1.06 },
+            { autoAlpha: 1, scale: 1 },
+          );
+          break;
+
+        case 'morph-cut':
+          tl.fromTo(
+            container,
+            { autoAlpha: 0, scale: 0.97, filter: 'blur(6px)' },
+            { autoAlpha: 1, scale: 1, filter: 'blur(0px)' },
+          );
+          break;
+      }
+    };
+
+    if (this.ctx) {
+      this.ctx.add(execute);
+    } else {
+      execute();
+    }
+
+    this.activeTimeline = tl;
+    return tl;
+  }
+
+  /**
+   * Plays a single declarative progressive reveal trigger on the current slide.
+   */
+  public playRevealStep(
+    container: HTMLElement,
+    reveal: RevealTrigger,
+  ): gsap.core.Timeline {
+    this.fastForwardActive();
+
+    const targets = this.resolveTargets(container, reveal.targetIds);
+    const tl = gsap.timeline({
+      defaults: {
+        duration: reveal.duration,
+        ease: reveal.ease,
+        delay: reveal.delay,
+      },
+    });
+
+    if (targets.length === 0) {
+      return tl;
+    }
+
+    const execute = () => {
+      switch (reveal.preset) {
+        case 'fade-up':
+          tl.fromTo(
+            targets,
+            { autoAlpha: 0, y: 28 },
+            { autoAlpha: 1, y: 0, stagger: reveal.stagger },
+          );
+          break;
+
+        case 'stagger-children': {
+          // Reveal parent wrapper immediately, then stagger `[data-stagger-item]` children
+          gsap.set(targets, { autoAlpha: 1, x: 0, y: 0, scale: 1 });
+          const children = targets.flatMap((el) =>
+            Array.from(el.querySelectorAll<HTMLElement>('[data-stagger-item]')),
+          );
+          const animTargets = children.length > 0 ? children : targets;
+          tl.fromTo(
+            animTargets,
+            { autoAlpha: 0, y: 22, scale: 0.97 },
+            { autoAlpha: 1, y: 0, scale: 1, stagger: reveal.stagger || 0.1 },
+          );
+          break;
+        }
+
+        case 'scale-pop':
+          tl.fromTo(
+            targets,
+            { autoAlpha: 0, scale: 0.88, y: 12 },
+            { autoAlpha: 1, scale: 1, y: 0, stagger: reveal.stagger },
+          );
+          break;
+
+        case 'slide-in-right':
+          tl.fromTo(
+            targets,
+            { autoAlpha: 0, x: 42 },
+            { autoAlpha: 1, x: 0, stagger: reveal.stagger },
+          );
+          break;
+
+        case 'highlight-pulse':
+          tl.fromTo(
+            targets,
+            { autoAlpha: 0, scale: 0.96 },
+            { autoAlpha: 1, scale: 1 },
+          ).to(targets, {
+            boxShadow: '0 0 0 2px rgba(245, 158, 11, 0.7), 0 0 32px rgba(245, 158, 11, 0.25)',
+            duration: 0.35,
+            yoyo: true,
+            repeat: 1,
+          });
+          break;
+
+        case 'focus-dim-others': {
+          const allBlocks = Array.from(
+            container.querySelectorAll<HTMLElement>('[data-block-id]'),
+          );
+          const targetSet = new Set(targets);
+          const others = allBlocks.filter((el) => !targetSet.has(el));
+          tl.to(others, { opacity: 0.35, duration: 0.35 }, 0).fromTo(
+            targets,
+            { autoAlpha: 0, scale: 0.96 },
+            { autoAlpha: 1, scale: 1, opacity: 1 },
+            0,
+          );
+          break;
+        }
+
+        case 'counter-roll':
+          tl.fromTo(
+            targets,
+            { autoAlpha: 0, y: 18, scale: 0.95 },
+            { autoAlpha: 1, y: 0, scale: 1, stagger: reveal.stagger },
+          );
+          break;
+      }
+    };
+
+    if (this.ctx) {
+      this.ctx.add(execute);
+    } else {
+      execute();
+    }
+
+    this.activeTimeline = tl;
+    return tl;
+  }
+
+  /**
+   * Smoothly hides a reveal step when stepping backward with PageUp/ArrowLeft.
+   */
+  public reverseRevealStep(
+    container: HTMLElement,
+    reveal: RevealTrigger,
+  ): gsap.core.Timeline {
+    this.fastForwardActive();
+    const targets = this.resolveTargets(container, reveal.targetIds);
+    const tl = gsap.timeline();
+
+    if (targets.length === 0) return tl;
+
+    const execute = () => {
+      tl.to(targets, {
+        autoAlpha: 0,
+        y: 16,
+        duration: Math.min(0.32, reveal.duration * 0.6),
+        ease: 'power2.in',
+      });
+    };
+
+    if (this.ctx) {
+      this.ctx.add(execute);
+    } else {
+      execute();
+    }
+
+    this.activeTimeline = tl;
+    return tl;
+  }
+
+  public dispose(): void {
+    if (this.activeTimeline) {
+      this.activeTimeline.kill();
+      this.activeTimeline = null;
+    }
+    if (this.ctx) {
+      this.ctx.revert();
+      this.ctx = null;
+    }
+  }
+
+  private resolveTargets(
+    container: HTMLElement,
+    targetIds: string[],
+  ): HTMLElement[] {
+    const resolved: HTMLElement[] = [];
+    for (const id of targetIds) {
+      const el = container.querySelector<HTMLElement>(`[data-block-id="${id}"]`);
+      if (el) resolved.push(el);
+    }
+    return resolved;
+  }
+}

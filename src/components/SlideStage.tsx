@@ -1,0 +1,229 @@
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { Sparkles, CornerDownLeft } from 'lucide-react';
+import type { SlideNode, VisualBlock } from '../schema/presentationSchema';
+import { GsapOrchestrator } from '../engine/gsapOrchestrator';
+
+interface SlideStageProps {
+  slide: SlideNode;
+  revealIndex: number;
+  direction: 1 | -1;
+  navigationEpoch: number;
+  isDynamicShow: boolean;
+  onExitDetour?: () => void;
+}
+
+function renderVisualBlock(block: VisualBlock) {
+  switch (block.type) {
+    case 'hero':
+      return (
+        <div key={block.id} data-block-id={block.id} className="block-hero">
+          {block.eyebrow && <span className="hero-eyebrow">{block.eyebrow}</span>}
+          <h1 className="hero-headline">{block.headline}</h1>
+          {block.subheadline && (
+            <p className="hero-subheadline">{block.subheadline}</p>
+          )}
+          {block.badges.length > 0 && (
+            <div className="hero-badges">
+              {block.badges.map((badge) => (
+                <span key={badge} data-stagger-item className="hero-badge">
+                  {badge}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+
+    case 'architecture-flow':
+      return (
+        <div key={block.id} data-block-id={block.id} className="block-card">
+          {block.heading && <div className="block-heading">{block.heading}</div>}
+          <div className="flow-grid">
+            {block.nodes.map((node) => (
+              <div
+                key={node.id}
+                data-stagger-item
+                className={`flow-node ${node.emphasis ? 'emphasis' : ''}`}
+              >
+                <div className="flow-node-title">{node.label}</div>
+                <div className="flow-node-role">{node.role}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+
+    case 'bullet-list':
+      return (
+        <div key={block.id} data-block-id={block.id} className="block-card">
+          {block.heading && <div className="block-heading">{block.heading}</div>}
+          <div className="bullet-items">
+            {block.items.map((item) => (
+              <div key={item.title} data-stagger-item className="bullet-item">
+                <div className="bullet-top">
+                  <span className="bullet-title">{item.title}</span>
+                  {item.tag && <span className="bullet-tag">{item.tag}</span>}
+                </div>
+                <p className="bullet-detail">{item.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+
+    case 'metric-grid':
+      return (
+        <div key={block.id} data-block-id={block.id} className="block-card">
+          {block.heading && <div className="block-heading">{block.heading}</div>}
+          <div className="metrics-grid">
+            {block.metrics.map((metric) => (
+              <div key={metric.label} data-stagger-item className="metric-card">
+                <span className="metric-label">{metric.label}</span>
+                <span className="metric-value">{metric.value}</span>
+                {metric.delta && (
+                  <span className="metric-delta">{metric.delta}</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+
+    case 'code-snippet':
+      return (
+        <div key={block.id} data-block-id={block.id} className="code-card">
+          <div className="code-header">
+            <span>{block.filename}</span>
+            <span>{block.language}</span>
+          </div>
+          <pre className="code-pre">
+            <code>{block.code}</code>
+          </pre>
+          {block.caption && <div className="code-caption">{block.caption}</div>}
+        </div>
+      );
+
+    case 'callout':
+      return (
+        <div
+          key={block.id}
+          data-block-id={block.id}
+          className={`callout-card tone-${block.tone}`}
+        >
+          <div className="callout-title">{block.title}</div>
+          <p className="callout-body">{block.body}</p>
+        </div>
+      );
+  }
+}
+
+export function SlideStage({
+  slide,
+  revealIndex,
+  direction,
+  navigationEpoch,
+  isDynamicShow,
+  onExitDetour,
+}: SlideStageProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const orchestratorRef = useRef<GsapOrchestrator | null>(null);
+  const prevRevealRef = useRef<number>(-1);
+  const prevEpochRef = useRef<number>(0);
+
+  if (!orchestratorRef.current) {
+    orchestratorRef.current = new GsapOrchestrator();
+  }
+
+  // Slide entrance + initial reveal synchronization
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    const orchestrator = orchestratorRef.current;
+    if (!el || !orchestrator) return;
+
+    orchestrator.bindContainer(el);
+    orchestrator.syncInitialRevealVisibility(el, slide.reveals, revealIndex);
+    orchestrator.playSlideEntrance(el, slide.transition, direction);
+
+    // If auto-reveals fired on mount, animate the active reveal smoothly
+    if (revealIndex >= 0 && slide.reveals[revealIndex]) {
+      orchestrator.playRevealStep(el, slide.reveals[revealIndex]);
+    }
+
+    prevRevealRef.current = revealIndex;
+    prevEpochRef.current = navigationEpoch;
+
+    return () => {
+      orchestrator.dispose();
+    };
+    // Intentionally keyed on navigationEpoch so progressive reveals don't re-trigger slide entrance
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigationEpoch, slide.id]);
+
+  // Progressive reveal forward / reverse choreography within the current slide
+  useEffect(() => {
+    const el = containerRef.current;
+    const orchestrator = orchestratorRef.current;
+    if (!el || !orchestrator) return;
+
+    // Skip if this render was the initial slide mount already handled in useLayoutEffect
+    if (prevEpochRef.current !== navigationEpoch) {
+      return;
+    }
+
+    const prev = prevRevealRef.current;
+    if (revealIndex > prev) {
+      for (let i = prev + 1; i <= revealIndex; i += 1) {
+        const step = slide.reveals[i];
+        if (step) orchestrator.playRevealStep(el, step);
+      }
+    } else if (revealIndex < prev) {
+      for (let i = prev; i > revealIndex; i -= 1) {
+        const step = slide.reveals[i];
+        if (step) orchestrator.reverseRevealStep(el, step);
+      }
+    }
+
+    prevRevealRef.current = revealIndex;
+  }, [revealIndex, navigationEpoch, slide.reveals]);
+
+  const showHeader = !slide.blocks.some((b) => b.type === 'hero');
+
+  return (
+    <div
+      ref={containerRef}
+      className={`slide-container layout-${slide.layout}`}
+    >
+      {isDynamicShow && (
+        <div className="detour-banner">
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <Sparkles size={16} />
+            <strong>LIVE DYNAMIC SHOW DETOUR</strong> — Grounded on slide{' '}
+            <code>{slide.dynamicOrigin?.groundedSlideId}</code> (
+            {slide.dynamicOrigin?.provider})
+          </span>
+          {onExitDetour && (
+            <button
+              type="button"
+              className="btn btn-amber"
+              onClick={onExitDetour}
+            >
+              <CornerDownLeft size={14} /> Return to Main Deck
+            </button>
+          )}
+        </div>
+      )}
+
+      {showHeader && (
+        <header className="slide-header">
+          <span className="slide-section-tag">{slide.section}</span>
+          <h2 className="slide-title">{slide.narrative.title}</h2>
+          <p className="slide-summary">{slide.narrative.summary}</p>
+        </header>
+      )}
+
+      <div className="slide-blocks">
+        {slide.blocks.map((block) => renderVisualBlock(block))}
+      </div>
+    </div>
+  );
+}

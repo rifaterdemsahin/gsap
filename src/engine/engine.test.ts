@@ -1,0 +1,138 @@
+import { describe, expect, it } from 'vitest';
+import {
+  parsePresentationSource,
+  serializePresentationDeck,
+} from './schemaLoader';
+import {
+  createInitialPresentationState,
+  getActiveRevealIndex,
+  getActiveSlide,
+  presentationReducer,
+} from './presentationMachine';
+import { DynamicShowBuffer } from './dynamicBuffer';
+import { buildLocalContextualShow } from '../services/llmShowGenerator';
+import {
+  analyzeTranscriptAndGeneratePatch,
+  parseTranscript,
+  SAMPLE_DELIVERY_VTT,
+} from './transcriptPacingEngine';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const keynoteYaml = fs.readFileSync(
+  path.resolve(process.cwd(), 'public/presentations/architecture-keynote.yaml'),
+  'utf-8',
+);
+
+const quickJson = fs.readFileSync(
+  path.resolve(process.cwd(), 'public/presentations/quick-demo.json'),
+  'utf-8',
+);
+
+describe('Schema Loader (YAML + JSON strict validation)', () => {
+  it('parses and validates the external YAML keynote schema', () => {
+    const result = parsePresentationSource(keynoteYaml, 'yaml');
+    expect(result.format).toBe('yaml');
+    expect(result.deck.slides.length).toBe(6);
+    expect(result.deck.meta.id).toBe('kinetic-architecture-keynote');
+  });
+
+  it('parses and validates the external JSON deck schema', () => {
+    const result = parsePresentationSource(quickJson, 'json');
+    expect(result.format).toBe('json');
+    expect(result.deck.slides.length).toBe(2);
+  });
+
+  it('rejects reveal triggers referencing non-existent block IDs', () => {
+    const broken = keynoteYaml.replace('targetIds: ["hero-main"]', 'targetIds: ["missing-block"]');
+    expect(() => parsePresentationSource(broken, 'yaml')).toThrow(
+      /referential integrity/i,
+    );
+  });
+});
+
+describe('Presentation Finite State Machine & Non-Destructive Detours', () => {
+  it('advances progressive reveals, transitions slides, and cleanly returns from dynamic LLM detours', () => {
+    const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
+    let state = createInitialPresentationState(deck, 1000);
+
+    // Slide 0 auto-triggers reveal 0
+    expect(state.slideIndex).toBe(0);
+    expect(state.revealIndex).toBe(0);
+
+    // Click NEXT -> triggers reveal 1 on slide 0
+    state = presentationReducer(state, { type: 'NEXT', nowMs: 5000 });
+    expect(state.slideIndex).toBe(0);
+    expect(state.revealIndex).toBe(1);
+
+    // Inject a dynamic LLM Show detour mid-presentation
+    const showSlide = buildLocalContextualShow({
+      question: {
+        id: 'q-test-1',
+        questionText: 'How do you guarantee 60fps latency under load?',
+        askedBy: 'Staff Engineer',
+        receivedAtIso: new Date().toISOString(),
+        priority: 'high',
+      },
+      currentSlide: getActiveSlide(state),
+      deck,
+    });
+
+    state = presentationReducer(state, {
+      type: 'ENTER_DYNAMIC_SHOW',
+      showSlide,
+      nowMs: 8000,
+    });
+
+    expect(state.phase).toBe('DYNAMIC_SHOW_BUFFER');
+    expect(getActiveSlide(state).id).toBe('dynamic-show-q-test-1');
+    expect(state.returnCheckpoint).toEqual({ slideIndex: 0, revealIndex: 1 });
+    expect(getActiveRevealIndex(state)).toBe(0);
+
+    // Advance inside dynamic show -> reveal 1
+    state = presentationReducer(state, { type: 'NEXT', nowMs: 12000 });
+    expect(state.phase).toBe('DYNAMIC_SHOW_BUFFER');
+    expect(getActiveRevealIndex(state)).toBe(1);
+
+    // Advance past final reveal of dynamic show -> restores exact main deck checkpoint!
+    state = presentationReducer(state, { type: 'NEXT', nowMs: 16000 });
+    expect(state.phase).toBe('PRESENTING');
+    expect(state.slideIndex).toBe(0);
+    expect(state.revealIndex).toBe(1);
+    expect(state.returnCheckpoint).toBeNull();
+  });
+});
+
+describe('Dynamic Show Buffer Queue', () => {
+  it('enqueues priority questions and tracks status transitions', () => {
+    const buffer = new DynamicShowBuffer(10);
+    const q1 = buffer.enqueue('First question', 'Alice', 'normal');
+    const q2 = buffer.enqueue('Urgent security question', 'Bob', 'high');
+
+    expect(buffer.getItems()[0].question.id).toBe(q2.question.id);
+    expect(buffer.getItems()[1].question.id).toBe(q1.question.id);
+
+    buffer.updateStatus(q2.question.id, { status: 'ready' });
+    expect(buffer.getReadyItems().length).toBe(1);
+  });
+});
+
+describe('Post-Delivery Transcript Parsing & Bulk Pacing Patch', () => {
+  it('parses WebVTT utterances and computes bulk pacing patches', () => {
+    const utterances = parseTranscript(SAMPLE_DELIVERY_VTT);
+    expect(utterances.length).toBe(7);
+    expect(utterances[0].speaker).toBe('Speaker');
+
+    const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
+    const report = analyzeTranscriptAndGeneratePatch(deck, SAMPLE_DELIVERY_VTT);
+
+    expect(report.totalUtterances).toBe(7);
+    expect(report.slideMetrics.length).toBe(6);
+    expect(report.patchOperations.length).toBeGreaterThan(0);
+
+    // Verify patched deck round-trips cleanly back to YAML
+    const serializedYaml = serializePresentationDeck(report.updatedDeck, 'yaml');
+    const reparsed = parsePresentationSource(serializedYaml, 'yaml');
+    expect(reparsed.deck.slides.length).toBe(6);
+  });
+});
