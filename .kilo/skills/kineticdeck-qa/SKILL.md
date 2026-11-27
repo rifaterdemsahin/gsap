@@ -35,9 +35,11 @@ Verify, in order:
 4. **Jump** — use the Slide Navigator; previously-revealed blocks must appear instantly, future ones hidden.
 5. **Blackout** — `C` / `.` toggles the curtain; toggling back resumes the exact slide and reveal.
 6. **Dynamic Show** — `Q` opens the buffer, generate a `Show`, enter it, then exit with `Escape`. You must return to the same slide AND reveal index (`returnCheckpoint`).
-7. **Transcript Lab** — `T` opens; pasting a sample VTT/SRT produces a diagnosis without console errors.
-8. **Schema Inspector** — `S` shows the active deck and any validation issues.
-9. **Rapid input** — mash `N` 10× fast. No half-faded blocks, no stuck timeline, no console errors.
+7. **Audience answers** — scan the slide QR (or open the `?mode=audience` link), submit a name + answer, then press `R`; the answer card must cascade in within one 8s poll. Confirm no answer JSON is publicly reachable (private container).
+8. **Break slide** — press `C` then `W`; the blackout lifts and a 05:00 countdown card appears with "only 5 minutes". `W`/`Escape` returns to the same slide.
+9. **Transcript Lab** — `T` opens; pasting a sample VTT/SRT produces a diagnosis without console errors.
+10. **Schema Inspector** — `S` shows the active deck and any validation issues.
+11. **Rapid input** — mash `N` 10× fast. No half-faded blocks, no stuck timeline, no console errors.
 
 If any step fails, stop and fix the root cause before shipping.
 

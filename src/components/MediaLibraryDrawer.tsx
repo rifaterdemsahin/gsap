@@ -417,6 +417,7 @@ export function MediaLibraryDrawer({
                           alt: asset.name,
                           caption: `📸 ${asset.name}`,
                           maxHeightPx: 420,
+                          align: 'center',
                         });
                         onClose();
                       }}

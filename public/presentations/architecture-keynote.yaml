@@ -23,6 +23,11 @@ slides:
       title: "👋 Welcome to Cambridge AI Academy"
       summary: "🤝 Networking until 18:45 — please meet with someone you have not met yet!"
       speakerNotes: "Warm welcome to Cambridge AI Academy! Encourage everyone to network until 18:45 and introduce themselves to at least one person they have not met before."
+    audienceQuestion:
+      id: q-opening-intent
+      prompt: "🤖 What's one task you'd love AI to take off your plate this week?"
+      placeholder: "e.g. Summarising emails, drafting lesson plans, researching suppliers…"
+      maxLength: 400
     blocks:
       - id: hero-main
         type: hero
@@ -83,6 +88,11 @@ slides:
       title: "🎤 Introductions — Meet the Room!"
       summary: "🤝 Please introduce yourself to everyone: who you are, why you are here, and what you want to learn tonight! ✨"
       speakerNotes: "Invite attendees around the room to briefly introduce themselves: who they are, why they joined Cambridge AI Academy, and what they want to learn."
+    audienceQuestion:
+      id: q-intro-learner
+      prompt: "🙋 Introduce yourself in one line — who are you, and what do you want to learn tonight?"
+      placeholder: "e.g. Sam, marketing lead — I want to automate campaign reporting."
+      maxLength: 350
     blocks:
       - id: arch-pipeline
         type: architecture-flow
@@ -134,6 +144,7 @@ slides:
         alt: "Cambridge AI Academy hosts and community links"
         caption: "🔗 Meet the hosts — connect on LinkedIn & join the community"
         maxHeightPx: 240
+        align: center
     reveals:
       - id: rev-pipeline
         targetIds: ["arch-pipeline"]
@@ -155,9 +166,9 @@ slides:
         beatBudgetSec: 30
       - id: rev-arch-image
         targetIds: ["arch-image"]
-        preset: ken-burns
+        preset: fade-in-out
         trigger: clicker-next
-        duration: 1.2
+        duration: 0.8
         ease: power3.out
         presenterCue: "🖼️ Show the hosts preview — point people to LinkedIn and the community links."
         beatBudgetSec: 20
@@ -184,6 +195,11 @@ slides:
       title: "🎥 All Session Videos Are on Delivery Pilot (Skool)!"
       summary: "🚀 Join our Skool community at skool.com/delivery-pilot-8938 to watch all recorded videos, grab every presentation link, and keep building together! 🧠✨"
       speakerNotes: "Point everyone to Delivery Pilot on Skool (https://www.skool.com/delivery-pilot-8938). Remind them that all recorded session videos and resources are uploaded there."
+    audienceQuestion:
+      id: q-skool-resource
+      prompt: "🎥 Which Skool resource would help you most: recordings, templates, or community Q&A?"
+      placeholder: "e.g. Templates for agent prompts — I want to reuse what works."
+      maxLength: 300
     blocks:
       - id: fsm-code
         type: callout
@@ -220,6 +236,7 @@ slides:
         alt: "Delivery Pilot Skool community preview"
         caption: "🎥 Delivery Pilot on Skool — videos, templates & community in one place"
         maxHeightPx: 260
+        align: center
     reveals:
       - id: rev-code
         targetIds: ["fsm-code"]
@@ -269,6 +286,11 @@ slides:
       title: "📈 R.A.I.S.E. — Rapid AI Increases Skills Expectations"
       summary: "⚡ As AI accelerates every workflow, the baseline bar rises fast — understanding R.A.I.S.E. helps you stay ahead and thrive! 🧠✨"
       speakerNotes: "Walk through R.A.I.S.E.: Rapid AI Increases Skills Expectations. Emphasize that AI raises the bar for what great work looks like, and tonight's hands-on practice helps everyone level up."
+    audienceQuestion:
+      id: q-raise-gap
+      prompt: "📈 Where do you feel the biggest AI skills gap in your team today?"
+      placeholder: "e.g. Knowing which tasks are safe to automate…"
+      maxLength: 400
     blocks:
       - id: buffer-flow
         type: architecture-flow
@@ -336,6 +358,11 @@ slides:
       title: "🎓 Our 10-Section AI Agents Series Roadmap"
       summary: "🚀 From bots & bottlenecks to multi-agent teams, human-in-the-loop governance, and measurable business growth! 🧠✨"
       speakerNotes: "Walk through the 10-section series roadmap from left (Foundations & Agent Architecture, 01–05) to right (Loops, Governance, Launch & Growth, 06–10)."
+    audienceQuestion:
+      id: q-roadmap-pick
+      prompt: "🗺️ Which section of the 10-part series are you most excited about, and why?"
+      placeholder: "e.g. Multi-agent teams — I want agents to run our onboarding pipeline."
+      maxLength: 400
     blocks:
       - id: pacing-bullets
         type: bullet-list
@@ -417,6 +444,11 @@ slides:
       title: "🌍 The Evolution of IT: From Staring at Screens to AI Building AI"
       summary: "🚀 Information technology has shifted from humans manually operating screens to autonomous intelligence building the next generation of AI! 🧠✨"
       speakerNotes: "Walk through the historic shift: first people stared into screens, then people built software, then people partnered with AI, and now intelligent AI systems are building AI themselves!"
+    audienceQuestion:
+      id: q-evolution-handover
+      prompt: "🤖 What is the first workflow you would hand over to an AI agent — and what would you keep human?"
+      placeholder: "e.g. Hand over weekly reporting; keep client strategy human."
+      maxLength: 500
     blocks:
       - id: closing-hero
         type: hero

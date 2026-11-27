@@ -16,6 +16,11 @@ import {
   parseTranscript,
   SAMPLE_DELIVERY_VTT,
 } from './transcriptPacingEngine';
+import {
+  buildAudienceAnswerUrl,
+  normalizeAudienceAnswer,
+  readAudienceMode,
+} from './audienceQuestion';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -50,18 +55,23 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
     const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
 
     const introSlide = deck.slides[1];
+    const introImage = introSlide.blocks.find(
+      (block) => block.id === 'arch-image',
+    );
+    expect(introImage?.type).toBe('image');
+    if (introImage?.type === 'image') {
+      expect(introImage.align).toBe('center');
+    }
     expect(
-      introSlide.blocks.some(
-        (block) => block.id === 'arch-image' && block.type === 'image',
-      ),
-    ).toBe(true);
-    expect(
-      introSlide.reveals.some((reveal) => reveal.preset === 'ken-burns'),
+      introSlide.reveals.some((reveal) => reveal.preset === 'fade-in-out'),
     ).toBe(true);
 
     const skoolSlide = deck.slides[2];
     const image = skoolSlide.blocks.find((block) => block.type === 'image');
     expect(image?.id).toBe('fsm-image');
+    if (image?.type === 'image') {
+      expect(image.align).toBe('center');
+    }
     expect(
       skoolSlide.reveals.some((reveal) => reveal.preset === 'ken-burns'),
     ).toBe(true);
@@ -94,6 +104,44 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
       const result = parsePresentationSource(raw, 'yaml');
       expect(result.deck.slides.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('Audience Questions & Answer Links', () => {
+  it('ties a ready audience question to every keynote slide', () => {
+    const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
+    for (const slide of deck.slides) {
+      expect(slide.audienceQuestion?.prompt.length).toBeGreaterThan(10);
+      expect(slide.audienceQuestion?.id.startsWith('q-')).toBe(true);
+    }
+  });
+
+  it('builds and parses a shareable audience answer URL', () => {
+    const url = buildAudienceAnswerUrl({
+      origin: 'https://kineticdeck-gsap.fly.dev',
+      pathname: '/',
+      deckUrl: 'https://kineticdeck-gsap.fly.dev/presentations/architecture-keynote.yaml',
+      slideId: 'slide-01-opening',
+    });
+
+    expect(url).toContain('mode=audience');
+    const parsed = readAudienceMode(new URL(url).search);
+    expect(parsed).toEqual({
+      deckUrl:
+        'https://kineticdeck-gsap.fly.dev/presentations/architecture-keynote.yaml',
+      slideId: 'slide-01-opening',
+    });
+    expect(readAudienceMode('?mode=presenter')).toBeNull();
+  });
+
+  it('validates audience name and answer submissions', () => {
+    expect(normalizeAudienceAnswer({ name: '  Ada  Lovelace ', answer: '  Yes!  ' }))
+      .toEqual({ ok: true, value: { name: 'Ada Lovelace', answer: 'Yes!' } });
+    expect(normalizeAudienceAnswer({ name: '   ', answer: 'Hi' }).ok).toBe(false);
+    expect(normalizeAudienceAnswer({ name: 'Ada', answer: '   ' }).ok).toBe(false);
+    expect(
+      normalizeAudienceAnswer({ name: 'Ada', answer: 'x'.repeat(11) }, 10).ok,
+    ).toBe(false);
   });
 });
 

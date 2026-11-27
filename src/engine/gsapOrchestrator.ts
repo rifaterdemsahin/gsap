@@ -60,7 +60,12 @@ export class GsapOrchestrator {
         } else {
           gsap.set(targets, {
             autoAlpha: 0,
-            y: reveal.preset === 'fade-up' ? 28 : 0,
+            y:
+              reveal.preset === 'fade-up'
+                ? 28
+                : reveal.preset === 'fade-in-out'
+                  ? 12
+                  : 0,
             x: reveal.preset === 'slide-in-right' ? 36 : 0,
             scale:
               reveal.preset === 'scale-pop'
@@ -253,6 +258,20 @@ export class GsapOrchestrator {
             { autoAlpha: 1, scale: 1, y: 0, filter: 'blur(0px)' },
           );
           break;
+
+        case 'fade-in-out':
+          tl.fromTo(
+            targets,
+            { autoAlpha: 0, y: 12 },
+            { autoAlpha: 1, y: 0 },
+          ).to(targets, {
+            autoAlpha: 0.4,
+            duration: 0.7,
+            ease: 'sine.inOut',
+            yoyo: true,
+            repeat: 3,
+          });
+          break;
       }
     };
 
@@ -296,6 +315,112 @@ export class GsapOrchestrator {
 
     this.activeTimeline = tl;
     return tl;
+  }
+
+  /**
+   * Cinematic entrance for the 5-minute break overlay.
+   */
+  public playBreakEntrance(container: HTMLElement): void {
+    const items = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-break-item]'),
+    );
+
+    this.activeTimeline?.kill();
+    const tl = gsap.timeline();
+    const execute = () => {
+      tl.fromTo(
+        container,
+        { autoAlpha: 0, y: 40, scale: 0.94 },
+        { autoAlpha: 1, y: 0, scale: 1, duration: 0.6, ease: 'back.out(1.4)' },
+      );
+      if (items.length > 0) {
+        tl.fromTo(
+          items,
+          { autoAlpha: 0, y: 16 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            stagger: 0.08,
+            duration: 0.4,
+            ease: 'power3.out',
+          },
+          0.2,
+        );
+      }
+    };
+
+    if (this.ctx) {
+      this.ctx.add(execute);
+    } else {
+      execute();
+    }
+
+    this.activeTimeline = tl;
+  }
+
+  /**
+   * Reveals the slide's audience-question panel after the slide entrance.
+   */
+  public playAudienceQuestion(container: HTMLElement, delay = 0.25): void {
+    const target = container.querySelector<HTMLElement>(
+      '[data-audience-question]',
+    );
+    if (!target) return;
+
+    const tl = gsap.timeline({ delay });
+    const execute = () => {
+      tl.fromTo(
+        target,
+        { autoAlpha: 0, y: 18 },
+        { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out' },
+      );
+    };
+
+    if (this.ctx) {
+      this.ctx.add(execute);
+    } else {
+      execute();
+    }
+  }
+
+  /**
+   * Presenter reveal: cascades audience answers into view with depth.
+   */
+  public playAnswerCascade(container: HTMLElement): void {
+    const targets = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-answer-card]'),
+    );
+    if (targets.length === 0) return;
+
+    this.activeTimeline?.kill();
+    const tl = gsap.timeline();
+    const execute = () => {
+      gsap.set(targets, {
+        autoAlpha: 0,
+        y: 26,
+        scale: 0.97,
+        rotateX: -14,
+        transformPerspective: 900,
+        transformOrigin: '50% 0%',
+      });
+      tl.to(targets, {
+        autoAlpha: 1,
+        y: 0,
+        scale: 1,
+        rotateX: 0,
+        duration: 0.5,
+        stagger: 0.08,
+        ease: 'power3.out',
+      });
+    };
+
+    if (this.ctx) {
+      this.ctx.add(execute);
+    } else {
+      execute();
+    }
+
+    this.activeTimeline = tl;
   }
 
   /**

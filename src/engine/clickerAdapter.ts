@@ -11,6 +11,8 @@ export type ClickerCommand =
   | 'TOGGLE_SLIDES'
   | 'TOGGLE_DECKS'
   | 'TOGGLE_QUESTION_SPOTLIGHT'
+  | 'TOGGLE_RESPONSES'
+  | 'TOGGLE_BREAK'
   | 'TOGGLE_ADMIN';
 
 export interface ClickerSignal {
@@ -56,6 +58,7 @@ const KEY_TO_COMMAND: Record<string, ClickerCommand> = {
   KeyD: 'TOGGLE_DECKS',
   KeyV: 'TOGGLE_DECKS',
   KeyX: 'TOGGLE_QUESTION_SPOTLIGHT',
+  KeyR: 'TOGGLE_RESPONSES',
   KeyA: 'TOGGLE_ADMIN',
 };
 

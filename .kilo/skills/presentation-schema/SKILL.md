@@ -74,7 +74,7 @@ Every block requires a unique `id`. Reveals reference these IDs.
 | `architecture-flow` | `nodes[]` (min 2) with `id`, `label`, `role` | `heading`, `emphasis`, `icon: github`, `qrCode` |
 | `code-snippet` | `filename`, `code` | `language`, `caption` |
 | `callout` | `title`, `body` | `tone` (`info`/`insight`/`warning`/`dynamic`), `qrCode` |
-| `image` | `src` | `alt`, `caption`, `maxHeightPx` (≤ 900) |
+| `image` | `src` | `alt`, `caption`, `maxHeightPx` (≤ 900), `align` (`left` / `center` / `right`) |
 
 QR config: `{ payload, label?, caption? }`. `actionButton.action` currently supports `open-send-email`.
 
@@ -89,7 +89,8 @@ reveals:
     preset: fade-up                # fade-up | stagger-children | scale-pop |
                                    # slide-in-right | highlight-pulse |
                                    # focus-dim-others | counter-roll |
-                                   # ken-burns (best for image blocks)
+                                   # ken-burns (best for image blocks) |
+                                   # fade-in-out (fade in + gentle pulse)
     trigger: auto-after-enter      # clicker-next | auto-after-enter |
                                    # auto-after-previous | voice-cue
     duration: 0.65
@@ -106,6 +107,20 @@ Rules:
 - Auto triggers only chain from the top: first reveal `auto-after-enter`, subsequent ones `auto-after-previous` while the chain is unbroken.
 - `stagger-children` looks for `[data-stagger-item]` inside the target; if absent it staggers the target itself.
 - Use `presenterCue` to tell the speaker what to say/do for that beat.
+
+### Audience question
+
+```yaml
+audienceQuestion:
+  id: q-opening-intent
+  prompt: "🤖 What's one task you'd love AI to take off your plate this week?"
+  placeholder: "e.g. Summarising emails…"
+  maxLength: 400
+```
+
+- Optional per slide. SlideStage renders a QR + copy link panel so the audience can answer from their phone.
+- Answers POST to `/api/answers` and are stored in Azure Blob Storage under `answers/<deckId>/<slideId>/`.
+- Press `R` in the presenter to open the answers drawer; cards cascade in with GSAP and poll every 8s.
 
 ### Pacing budget
 

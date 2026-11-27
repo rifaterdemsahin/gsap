@@ -13,6 +13,8 @@ import {
   Layers,
   BookOpen,
   ShieldCheck,
+  MessageSquareText,
+  Coffee,
 } from 'lucide-react';
 import type { PresentationDeck } from './schema/presentationSchema';
 import { loadPresentationFromUrl } from './engine/schemaLoader';
@@ -54,6 +56,8 @@ import {
 } from './components/SlideDecksDrawer';
 import { QuestionSpotlightOverlay } from './components/QuestionSpotlightOverlay';
 import { AdminDrawer } from './components/AdminDrawer';
+import { AudienceAnswersDrawer } from './components/AudienceAnswersDrawer';
+import { BreakCountdownOverlay } from './components/BreakCountdownOverlay';
 
 type DrawerType =
   | 'none'
@@ -66,6 +70,7 @@ type DrawerType =
   | 'slides'
   | 'decks'
   | 'spotlight'
+  | 'responses'
   | 'admin';
 
 const SETTINGS_STORAGE_KEY = 'kineticdeck_ui_settings_v1';
@@ -123,6 +128,20 @@ export function App() {
   const [lastSignal, setLastSignal] = useState<ClickerSignal | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [breakActive, setBreakActive] = useState(false);
+
+  const toggleBreak = useCallback(() => {
+    setActiveDrawer('none');
+    if (breakActive) {
+      setBreakActive(false);
+      return;
+    }
+    // C then W should reveal the break slide instead of staying blacked out.
+    if (state?.phase === 'BLACKOUT') {
+      dispatch({ type: 'TOGGLE_BLACKOUT' });
+    }
+    setBreakActive(true);
+  }, [breakActive, state?.phase]);
 
   const handleUpdateUiSettings = useCallback((next: UiSettings) => {
     setUiSettings(next);
@@ -204,7 +223,9 @@ export function App() {
             dispatch({ type: 'TOGGLE_BLACKOUT' });
             break;
           case 'EXIT_OVERLAY':
-            if (activeDrawer !== 'none') {
+            if (breakActive) {
+              setBreakActive(false);
+            } else if (activeDrawer !== 'none') {
               setActiveDrawer('none');
             } else if (state.phase === 'DYNAMIC_SHOW_BUFFER') {
               dispatch({ type: 'EXIT_DYNAMIC_SHOW' });
@@ -236,13 +257,19 @@ export function App() {
           case 'TOGGLE_QUESTION_SPOTLIGHT':
             setActiveDrawer((d) => (d === 'spotlight' ? 'none' : 'spotlight'));
             break;
+          case 'TOGGLE_RESPONSES':
+            setActiveDrawer((d) => (d === 'responses' ? 'none' : 'responses'));
+            break;
+          case 'TOGGLE_BREAK':
+            toggleBreak();
+            break;
           case 'TOGGLE_ADMIN':
             setActiveDrawer((d) => (d === 'admin' ? 'none' : 'admin'));
             break;
         }
       },
     });
-  }, [state, activeDrawer]);
+  }, [state, activeDrawer, breakActive, toggleBreak]);
 
   const handleSubmitQuestion = useCallback(
     async (
@@ -418,6 +445,7 @@ export function App() {
           slide={activeSlide}
           slideIndex={state.slideIndex}
           deckSourcePath={deckSourcePath}
+          deckUrl={activeDeckUrl}
           revealIndex={activeRevealIndex}
           direction={state.direction}
           navigationEpoch={state.navigationEpoch}
@@ -479,6 +507,14 @@ export function App() {
             <button
               type="button"
               className="btn"
+              onClick={toggleBreak}
+              title="Show the 5-minute break slide (W — works right after C)"
+            >
+              <Coffee size={15} /> Break
+            </button>
+            <button
+              type="button"
+              className="btn"
               onClick={() => dispatch({ type: 'RESET' })}
               title="Restart Presentation"
             >
@@ -503,6 +539,14 @@ export function App() {
           <div className="hud-controls">
             {uiSettings.showOperatorTools && (
               <>
+                <button
+                  type="button"
+                  className="btn btn-emerald"
+                  onClick={() => setActiveDrawer('responses')}
+                  title="Reveal audience answers for the current slide question (R)"
+                >
+                  <MessageSquareText size={15} /> Answers
+                </button>
                 <button
                   type="button"
                   className="btn btn-amber"
@@ -574,6 +618,11 @@ export function App() {
       <BlackoutCurtain
         active={state.phase === 'BLACKOUT'}
         onDismiss={() => dispatch({ type: 'TOGGLE_BLACKOUT' })}
+      />
+
+      <BreakCountdownOverlay
+        active={breakActive}
+        onDismiss={() => setBreakActive(false)}
       />
 
       {/* Operator Drawers */}
@@ -657,6 +706,14 @@ export function App() {
         open={activeDrawer === 'spotlight'}
         currentSlideTitle={activeSlide.narrative.title}
         onAskAndShow={handleSpotlightAskAndShow}
+        onClose={() => setActiveDrawer('none')}
+      />
+
+      <AudienceAnswersDrawer
+        open={activeDrawer === 'responses'}
+        deckId={state.deck.meta.id}
+        deckTitle={state.deck.meta.title}
+        slide={state.deck.slides[state.slideIndex]}
         onClose={() => setActiveDrawer('none')}
       />
 

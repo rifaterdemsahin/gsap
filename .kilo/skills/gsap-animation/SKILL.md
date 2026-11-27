@@ -41,6 +41,7 @@ All motion for this project is declarative and isolated. This skill explains how
 - `focus-dim-others` — dims every other `[data-block-id]` to `0.35` opacity while focusing targets.
 - `counter-roll` — `y: 18 → 0`, scale + stagger (semantic counter reveal).
 - `ken-burns` — image reveal: `scale: 1.06 → 1`, `blur(2px) → 0`, slight `y` settle. Use with `duration: 1.0–1.4` for a cinematic still.
+- `fade-in-out` — fades in, then breathes between `1` and `0.4` opacity 4× and settles visible. Use for images that should stay noticeable without looping forever.
 
 ### Ease tokens (`EaseTokenSchema`)
 `power2.out`, `power3.out`, `power4.out`, `expo.out`, `back.out(1.4)`, `elastic.out(1, 0.75)`, `none`.

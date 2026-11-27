@@ -3,11 +3,13 @@ import { Sparkles, CornerDownLeft, Copy, Check, MapPin } from 'lucide-react';
 import type { SlideNode, VisualBlock } from '../schema/presentationSchema';
 import { GsapOrchestrator } from '../engine/gsapOrchestrator';
 import { QrCodeBadge } from './QrCodeBadge';
+import { AudienceQuestionPanel } from './AudienceQuestionPanel';
 
 interface SlideStageProps {
   slide: SlideNode;
   slideIndex: number;
   deckSourcePath: string;
+  deckUrl: string;
   revealIndex: number;
   direction: 1 | -1;
   navigationEpoch: number;
@@ -223,7 +225,11 @@ function renderVisualBlock(
 
     case 'image':
       return (
-        <figure key={block.id} data-block-id={block.id} className="image-block-card">
+        <figure
+          key={block.id}
+          data-block-id={block.id}
+          className={`image-block-card align-${block.align}`}
+        >
           <img
             src={block.src}
             alt={block.alt}
@@ -242,6 +248,7 @@ export function SlideStage({
   slide,
   slideIndex,
   deckSourcePath,
+  deckUrl,
   revealIndex,
   direction,
   navigationEpoch,
@@ -403,6 +410,10 @@ export function SlideStage({
         .some((reveal) => revealTouchesHero(reveal.targetIds, waveHeroIds));
     if (heroRevealed) {
       orchestrator.playHandWave(el, 0.35);
+    }
+
+    if (slide.audienceQuestion) {
+      orchestrator.playAudienceQuestion(el, 0.3);
     }
 
     prevRevealRef.current = revealIndex;
@@ -572,6 +583,14 @@ export function SlideStage({
           );
         })}
       </div>
+
+      {slide.audienceQuestion && !isDynamicShow && (
+        <AudienceQuestionPanel
+          question={slide.audienceQuestion}
+          slideId={slide.id}
+          deckUrl={deckUrl}
+        />
+      )}
     </div>
   );
 }

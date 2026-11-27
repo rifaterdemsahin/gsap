@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 import { BlobServiceClient } from '@azure/storage-blob';
+import { randomUUID } from 'node:crypto';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -37,6 +38,8 @@ for (const envFile of ['.env.local', '.env']) {
 
 const PORT = Number(process.env.PORT || 8080);
 const AZURE_CONTAINER = process.env.AZURE_STORAGE_CONTAINER || 'kineticdeck-media';
+const ANSWERS_CONTAINER =
+  process.env.AZURE_ANSWERS_CONTAINER || 'kineticdeck-answers';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -65,6 +68,7 @@ const ALLOWED_IMAGE_TYPES = new Set([
 ]);
 
 let cachedContainerClient = null;
+let cachedAnswersContainerClient = null;
 
 async function getAzureContainerClient() {
   const connStr = process.env.AZURE_STORAGE_CONNECTION_STRING || '';
@@ -76,6 +80,22 @@ async function getAzureContainerClient() {
     cachedContainerClient = containerClient;
   }
   return cachedContainerClient;
+}
+
+/**
+ * Audience answers live in a separate PRIVATE container so names and
+ * free-text responses are never exposed through public blob URLs.
+ */
+async function getAzureAnswersContainerClient() {
+  const connStr = process.env.AZURE_STORAGE_CONNECTION_STRING || '';
+  if (!connStr) return null;
+  if (!cachedAnswersContainerClient) {
+    const serviceClient = BlobServiceClient.fromConnectionString(connStr);
+    const containerClient = serviceClient.getContainerClient(ANSWERS_CONTAINER);
+    await containerClient.createIfNotExists();
+    cachedAnswersContainerClient = containerClient;
+  }
+  return cachedAnswersContainerClient;
 }
 
 function inferSmtpConfig() {
@@ -431,6 +451,192 @@ async function handleRenameMediaFile(req, res) {
   }
 }
 
+const ANSWERS_PREFIX = 'answers/';
+const ANSWER_RATE_LIMIT_MS = 3000;
+const answerRateLimit = new Map();
+
+function getClientIp(req) {
+  const forwarded = String(req.headers['x-forwarded-for'] || '');
+  return (
+    forwarded.split(',')[0].trim() ||
+    req.socket?.remoteAddress ||
+    'unknown'
+  );
+}
+
+function isAnswerRateLimited(req) {
+  const ip = getClientIp(req);
+  const now = Date.now();
+  const last = answerRateLimit.get(ip) || 0;
+  if (now - last < ANSWER_RATE_LIMIT_MS) return true;
+
+  answerRateLimit.set(ip, now);
+  if (answerRateLimit.size > 2000) {
+    for (const [key, timestamp] of answerRateLimit) {
+      if (now - timestamp > 60_000) answerRateLimit.delete(key);
+    }
+  }
+  return false;
+}
+
+function sanitizeSegment(value, fallback) {
+  const safe = String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
+  return safe || fallback;
+}
+
+async function handleSubmitAnswer(req, res) {
+  try {
+    const body = await readJsonBody(req, 100_000);
+    const deckId = String(body.deckId || '').trim();
+    const deckTitle = String(body.deckTitle || '').trim();
+    const slideId = String(body.slideId || '').trim();
+    const slideTitle = String(body.slideTitle || '').trim();
+    const questionId = String(body.questionId || '').trim();
+    const question = String(body.question || '').trim();
+    const name = String(body.name || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const answer = String(body.answer || '').trim();
+
+    if (!deckId || !slideId || !questionId || !question || !name || !answer) {
+      return sendJson(res, 400, {
+        ok: false,
+        error:
+          'Missing required fields: deckId, slideId, questionId, question, name, answer.',
+      });
+    }
+    if (name.length > 80) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'Name must be 80 characters or fewer.',
+      });
+    }
+    if (answer.length > 2000) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'Answer must be 2000 characters or fewer.',
+      });
+    }
+
+    if (isAnswerRateLimited(req)) {
+      return sendJson(res, 429, {
+        ok: false,
+        error: 'Please wait a few seconds before sending another answer.',
+      });
+    }
+
+    const container = await getAzureAnswersContainerClient();
+    if (!container) {
+      return sendJson(res, 503, {
+        ok: false,
+        configured: false,
+        error:
+          'AZURE_STORAGE_CONNECTION_STRING is not configured, so audience answers cannot be saved.',
+      });
+    }
+
+    const now = new Date();
+    const record = {
+      id: randomUUID(),
+      deckId,
+      deckTitle: deckTitle.slice(0, 200),
+      slideId,
+      slideTitle: slideTitle.slice(0, 200),
+      questionId,
+      question: question.slice(0, 600),
+      name,
+      answer,
+      createdAtIso: now.toISOString(),
+      userAgent: String(req.headers['user-agent'] || '').slice(0, 200),
+    };
+
+    const blobName = `${ANSWERS_PREFIX}${sanitizeSegment(deckId, 'deck')}/${sanitizeSegment(slideId, 'slide')}/${now.getTime()}-${record.id.slice(0, 8)}.json`;
+    const blockBlob = container.getBlockBlobClient(blobName);
+    await blockBlob.uploadData(Buffer.from(JSON.stringify(record), 'utf-8'), {
+      blobHTTPHeaders: {
+        blobContentType: 'application/json; charset=utf-8',
+        blobCacheControl: 'no-store',
+      },
+    });
+
+    return sendJson(res, 201, { ok: true, answer: record });
+  } catch (err) {
+    return sendJson(res, 500, {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
+async function handleListAnswers(req, res) {
+  try {
+    const container = await getAzureAnswersContainerClient();
+    if (!container) {
+      return sendJson(res, 503, {
+        ok: false,
+        configured: false,
+        error:
+          'AZURE_STORAGE_CONNECTION_STRING is not configured, so audience answers cannot be read.',
+        answers: [],
+      });
+    }
+
+    const url = new URL(req.url || '/', 'http://localhost');
+    const deckId = String(url.searchParams.get('deckId') || '').trim();
+    const slideId = String(url.searchParams.get('slideId') || '').trim();
+
+    if (!deckId) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'deckId query parameter is required.',
+        answers: [],
+      });
+    }
+
+    const prefix = slideId
+      ? `${ANSWERS_PREFIX}${sanitizeSegment(deckId, 'deck')}/${sanitizeSegment(slideId, 'slide')}/`
+      : `${ANSWERS_PREFIX}${sanitizeSegment(deckId, 'deck')}/`;
+
+    const answers = [];
+    for await (const blob of container.listBlobsFlat({ prefix })) {
+      if (!blob.name.endsWith('.json')) continue;
+      try {
+        const buffer = await container
+          .getBlockBlobClient(blob.name)
+          .downloadToBuffer();
+        const record = JSON.parse(buffer.toString('utf-8'));
+        if (record && record.name && record.answer) {
+          answers.push(record);
+        }
+      } catch {
+        // Skip malformed answer blobs rather than failing the whole panel.
+      }
+      if (answers.length >= 500) break;
+    }
+
+    answers.sort((a, b) =>
+      String(b.createdAtIso || '').localeCompare(String(a.createdAtIso || '')),
+    );
+
+    return sendJson(res, 200, {
+      ok: true,
+      configured: true,
+      prefix,
+      answers,
+    });
+  } catch (err) {
+    return sendJson(res, 500, {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+      answers: [],
+    });
+  }
+}
+
 function serveStatic(req, res) {
   const urlPath = (req.url || '/').split('?')[0];
   const safePath = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, '');
@@ -459,7 +665,19 @@ const server = http.createServer((req, res) => {
       smtpHost: smtp.host || null,
       azureStorageConfigured: Boolean(process.env.AZURE_STORAGE_CONNECTION_STRING),
       azureContainer: AZURE_CONTAINER,
+      azureAnswersContainer: ANSWERS_CONTAINER,
+      audienceAnswersPrefix: ANSWERS_PREFIX,
     });
+  }
+
+  if (pathname === '/api/answers' && req.method === 'POST') {
+    void handleSubmitAnswer(req, res);
+    return;
+  }
+
+  if (pathname === '/api/answers' && req.method === 'GET') {
+    void handleListAnswers(req, res);
+    return;
   }
 
   if (pathname === '/api/send-email' && req.method === 'POST') {

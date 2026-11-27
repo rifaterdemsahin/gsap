@@ -25,6 +25,7 @@ export const RevealPresetSchema = z.enum([
   'focus-dim-others',
   'counter-roll',
   'ken-burns',
+  'fade-in-out',
 ]);
 
 export const EaseTokenSchema = z.enum([
@@ -168,6 +169,7 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
     alt: z.string().default('Presentation image'),
     caption: z.string().optional(),
     maxHeightPx: z.number().positive().max(900).default(440),
+    align: z.enum(['left', 'center', 'right']).default('left'),
   }),
 ]);
 
@@ -200,6 +202,15 @@ export const SlideNodeSchema = z.object({
     summary: z.string(),
     speakerNotes: z.string(),
   }),
+  /** Optional ready-made audience question tied to this slide. */
+  audienceQuestion: z
+    .object({
+      id: z.string().min(1),
+      prompt: z.string().min(1),
+      placeholder: z.string().default('Type your answer…'),
+      maxLength: z.number().int().positive().max(2000).default(600),
+    })
+    .optional(),
   blocks: z.array(VisualBlockSchema).min(1),
   /** Ordered progressive reveal triggers executed via clicker or auto cues. */
   reveals: z.array(RevealTriggerSchema).default([]),

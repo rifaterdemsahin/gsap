@@ -31,6 +31,14 @@ A production-ready template for an interactive, animation-driven presentation we
    - Full architectural specification in [docs/TRANSCRIPT_PACING_SPEC.md](docs/TRANSCRIPT_PACING_SPEC.md).
    - Working implementation in `src/engine/transcriptPacingEngine.ts` + live **Transcript Lab** drawer (`Press T`): ingests WebVTT, SRT, or Whisper JSON transcripts, aligns against telemetry/cue phrases, isolates Q&A detour time, diagnoses rushed/overrun slides, and generates a bulk YAML/JSON schema patch.
 
+5. **🗳️ Slide-Linked Audience Questions**
+   - Any slide can declare an `audienceQuestion` in YAML; the stage renders the prompt with a QR code and copyable link (`?mode=audience&deck=…&slide=…`).
+   - Audience members enter their name + answer on the phone page; submissions POST to `/api/answers` and are stored in a **private** Azure Blob container (`kineticdeck-answers`).
+   - Press `R` for the presenter answers drawer: answers cascade in with a GSAP reveal, poll every 8s, and support manual replay.
+
+6. **☕ Five-Minute Break Slide**
+   - Press `C` for blackout, then `W` for the break slide: a GSAP-animated card with a 5:00 countdown ring, finish time, and "only 5 minutes" messaging. `W` or `Escape` returns to the exact slide.
+
 ---
 
 ## ⚡ Quick Start
@@ -49,6 +57,8 @@ npm run dev        # 🚀 Starts dev server on http://127.0.0.1:30417
 | `N` / `PageDown` / `ArrowRight` / `Space` / `Enter` | Advance progressive reveal or transition to next slide |
 | `B` / `PageUp` / `ArrowLeft` / `Backspace` | Reverse progressive reveal or step back |
 | `C` / `Period (.)` | Toggle animated GSAP stage blackout curtain |
+| `W` | Show/close the 5-minute break slide (after `C` it lifts the blackout and starts the countdown) |
+| `R` | Reveal/close audience answers for the current slide question |
 | `Q` | Open/close Dynamic Q&A Show Buffer |
 | `T` | Open/close Post-Delivery Transcript & Pacing Lab |
 | `S` | Open/close Live YAML/JSON Schema Inspector |
