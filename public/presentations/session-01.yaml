@@ -1,101 +1,328 @@
 schemaVersion: "1.0"
 meta:
   id: session-01-bots-and-agents
-  version: "1.0.0"
+  version: "2.0.0"
   title: "🤖 01 · What Is a Bot & an Agent — New Ways of Working"
-  subtitle: "Cambridge AI Academy · Session 01"
-  author: "Cambridge AI Academy"
-  totalTargetDurationSec: 180
-  defaultWpm: 145
+  subtitle: "Cambridge AI Academy · Session 01 (Calibrated from Live Transcript)"
+  author: "Rifat Erdem Sahin · Cambridge AI Academy"
+  totalTargetDurationSec: 3300
+  defaultWpm: 130
   clickerDebounceMs: 180
 
 slides:
-  - id: s01-hero
-    slug: bots-vs-agents-hero
-    section: "Session 01 · Foundations 🤖"
+  - id: s01-01-opening
+    slug: tell-show-do-apply
+    section: "Session 01 · Kickoff 🤖"
     layout: center-stage
     accent: cyan
     transition: { preset: zoom-depth, duration: 0.7, ease: power4.out }
     narrative:
       title: "🤖 What Is a Bot & an Agent — New Ways of Working"
-      summary: "How work shifts when software moves from rigid rules to goal-driven autonomous reasoning."
-      speakerNotes: "Introduce the core distinction between traditional bots (if-this-then-that) and modern AI agents (goal -> plan -> tool -> verify)."
+      summary: "Welcome to Session 1! We follow 'Tell → Show → Do → Apply' at a calm, clear pace — with a 5-minute break at 55 minutes! ☕✨"
+      speakerNotes: "Start slow and clear! Remind everyone of the 'Riki Tiki Tambo' story: terms like AI Agents, Harnesses, and RAG feel unfamiliar on Day 1, then become effortless with repetition."
     blocks:
-      - id: s01-b1
+      - id: s01-hero
         type: hero
-        eyebrow: "🎓 SESSION 01 · CAMBRIDGE AI ACADEMY"
-        headline: "🤖 Bots Follow Rules. Agents Pursue Goals."
-        subheadline: "Discover the new ways of working where humans delegate outcomes — not just single clicks! ⚡✨"
+        eyebrow: "🎓 SESSION 01 · TELL → SHOW → DO → APPLY"
+        headline: "✈️ AI Integrates. People Pilot the Delivery."
+        subheadline: "Move from manually staring at screens in the dinosaur era to piloting an always-on AI workforce! 🤖🧠✨"
         badges:
-          - "🤖 Traditional Bots"
-          - "🧠 Autonomous Agents"
-          - "⚡ New Ways of Working"
-          - "🧑‍✈️ Humans as Pilots"
+          - "🗣️ Tell → 👀 Show → 🛠️ Do → 🚀 Apply"
+          - "🐢 Calm, Clear Pace"
+          - "☕ 5-Min Break at 55m"
+          - "🎥 Recorded on Delivery Pilot Skool"
+      - id: s01-icebreaker
+        type: callout
+        tone: info
+        title: "📱 Live Warm-Up: Make AI Do the Work!"
+        body: "Don't manually type long URLs or passwords — point your phone camera at the screen with ChatGPT or Gemini, or scan the QR code! Let AI read and act for you. ⚡✨"
     reveals:
       - id: s01-r1
-        targetIds: ["s01-b1"]
+        targetIds: ["s01-hero"]
         preset: fade-up
         trigger: auto-after-enter
         duration: 0.7
         ease: power3.out
-        presenterCue: "🤖 Contrast rule-based bots vs goal-driven AI agents."
-    pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 70, targetWpm: 145, cuePhrases: ["bots follow rules", "agents pursue goals"] }
+        presenterCue: "🐢 Keep a relaxed pace! Share the 'Riki Tiki Tambo' analogy for new AI jargon."
+      - id: s01-r2
+        targetIds: ["s01-icebreaker"]
+        preset: scale-pop
+        trigger: clicker-next
+        duration: 0.55
+        ease: back.out(1.4)
+        presenterCue: "📱 Press N to show the live camera / QR warm-up."
+    pacing: { minDurationSec: 180, targetDurationSec: 300, maxDurationSec: 420, targetWpm: 130, cuePhrases: ["tell show do apply", "ai integrates people pilot the delivery"] }
 
-  - id: s01-compare
-    slug: bot-vs-agent-loop
-    section: "Session 01 · Mental Model 🧠"
+  - id: s01-02-parallel-shift
+    slug: sequential-vs-parallel
+    section: "Session 01 · New Ways of Working ⚡"
     layout: top-down
     accent: violet
-    transition: { preset: slide-left, duration: 0.6, ease: power3.out }
+    transition: { preset: slide-left, duration: 0.65, ease: power3.out }
     narrative:
-      title: "⚡ From Manual Tasks to Agentic Workflows"
-      summary: "A bot waits for a rigid trigger; an agent observes context, plans steps, uses tools, and checks its own work."
-      speakerNotes: "Walk through the 4 stages of an agent loop and explain how daily roles evolve."
+      title: "⚡ From Sequential Screens to Parallel Execution & Sprites"
+      summary: "In the dinosaur era we solved A → B → C → D one-by-one. Today AI executes in parallel — like a human body breathing, seeing & moving at once! 🧠"
+      speakerNotes: "Explain Integration (old manual coding) vs Delivery (shipping live value). Introduce CLI (Command Line Interface) and Sprites / 'The Doctor' (self-healing software)."
     blocks:
-      - id: s01-flow
+      - id: s01-parallel-flow
         type: architecture-flow
-        heading: "🔄 The Modern AI Agent Loop"
+        heading: "🔄 How Work Evolved: Riders → Drivers → Pilots"
         nodes:
-          - id: n1
-            label: "🎯 1. Goal"
-            role: "Human sets clear outcome & constraints"
-            emphasis: true
-          - id: n2
-            label: "🧠 2. Plan"
-            role: "Agent breaks the goal into dynamic steps"
-            emphasis: true
-          - id: n3
-            label: "🛠️ 3. Act"
-            role: "Calls tools, APIs, docs & apps safely"
-            emphasis: false
-          - id: n4
-            label: "✅ 4. Verify"
-            role: "Checks quality & loops until done"
-            emphasis: false
-      - id: s01-bullets
-        type: bullet-list
-        heading: "🌟 New Ways of Working"
-        items:
-          - title: "📝 Delegate Outcomes, Not Keystrokes"
-            detail: "Shift from doing repetitive micro-steps to reviewing high-leverage deliverables 🚀"
-            tag: "SHIFT"
-          - title: "⚡ 10× Prototyping Velocity"
-            detail: "Test ideas in minutes instead of weeks with AI teammates beside you 🛠️"
-            tag: "SPEED"
+          - { id: p1, label: "🦕 Sequential Era", role: "Staring at screens, solving A → B → C → D one step at a time ⌨️", emphasis: false }
+          - { id: p2, label: "⚡ Parallel Tool Calling", role: "AI runs multiple tasks simultaneously — like a human body! 🫀👀", emphasis: true }
+          - { id: p3, label: "💻 CLI Agents", role: "Command Line Interface tools (Claude Code, Codex, Gemini) build & ship 🛠️", emphasis: true }
+          - { id: p4, label: "🩺 Sprite ('The Doctor')", role: "Self-healing software: 'If you break, fix yourself on the go!' ✨", emphasis: true }
+      - id: s01-delivery-callout
+        type: callout
+        tone: insight
+        title: "✈️ Why 'Delivery Pilot'?"
+        body: "Integration = manually stitching code (AI does this now). Delivery = shipping real business value. Pilot = learning and steering on the fly! 🚀"
     reveals:
-      - id: s01-r2
-        targetIds: ["s01-flow"]
+      - id: s01-r3
+        targetIds: ["s01-parallel-flow"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.12
+        ease: power3.out
+        presenterCue: "⚡ Contrast sequential A->B->C->D with parallel human-body execution."
+      - id: s01-r4
+        targetIds: ["s01-delivery-callout"]
+        preset: highlight-pulse
+        trigger: clicker-next
+        duration: 0.55
+        ease: power2.out
+        presenterCue: "✈️ Unpack Integration vs Delivery vs Pilot."
+    pacing: { minDurationSec: 240, targetDurationSec: 360, maxDurationSec: 480, targetWpm: 130, cuePhrases: ["parallel tool calling", "sprite", "delivery pilot"] }
+
+  - id: s01-03-model-vs-harness
+    slug: brain-vs-harness
+    section: "Session 01 · The 8 AI Layers 🧱"
+    layout: split-columns
+    accent: emerald
+    transition: { preset: slide-left, duration: 0.65, ease: power3.out }
+    narrative:
+      title: "🧠 Model (The Engine) vs ✈️ AI Harness (The Plane)"
+      summary: "A model like ChatGPT, Claude, or Gemini is pure intelligence — the Harness gives it hands, feet, computers, security & electricity to run for hours! ⚡"
+      speakerNotes: "Use the Horse & Harness analogy (control!) and Plane analogy (Model = Engine, Harness = Plane, Bots = Passengers, You = Pilot). Highlight why chat UIs stop after 10-15 seconds while harnesses run for 5-50 hours!"
+    blocks:
+      - id: s01-layers-list
+        type: bullet-list
+        heading: "🧱 Core Layers of an AI Business System"
+        items:
+          - title: "🧠 1. Model Layer (The Brain / Engine)"
+            detail: "ChatGPT, Claude, Gemini, DeepSeek (10× cheaper distilled models) & Omni models (text + image + audio + video) ⚡"
+            tag: "BRAIN"
+          - title: "✈️ 2. AI Harness (The Plane & Control)"
+            detail: "Gives AI computers, memory, security & electricity to run 5–50 hours in the background — even with your laptop closed! 💻🔒"
+            tag: "HARNESS"
+          - title: "📚 3. Business Tools, RAG Knowledge & DevOps"
+            detail: "Connects company memory (RAG), GitHub repos (quadrupling 4 → 16 → 64!), security & continuous deployment 🛠️"
+            tag: "STACK"
+      - id: s01-analogy-metrics
+        type: metric-grid
+        heading: "✈️ The Aviation Mental Model"
+        metrics:
+          - { label: "🧠 The Model", value: "Engine", delta: "Pure intelligence (LLM)", accent: cyan }
+          - { label: "🛡️ The Harness", value: "Plane", delta: "Compute, tools & borders", accent: emerald }
+          - { label: "🤖 The Bots", value: "Crew", delta: "Autonomous workers inside", accent: violet }
+          - { label: "🧑‍✈️ You", value: "Pilot", delta: "Direction, taste & control", accent: amber }
+    reveals:
+      - id: s01-r5
+        targetIds: ["s01-layers-list"]
         preset: stagger-children
         trigger: auto-after-enter
         duration: 0.65
         stagger: 0.1
         ease: power3.out
-        presenterCue: "🔄 Trace Goal -> Plan -> Act -> Verify."
-      - id: s01-r3
-        targetIds: ["s01-bullets"]
-        preset: slide-in-right
+        presenterCue: "🐴 Ask the room: Why does a horse wear a harness? Control & direction!"
+      - id: s01-r6
+        targetIds: ["s01-analogy-metrics"]
+        preset: scale-pop
         trigger: clicker-next
         duration: 0.6
+        stagger: 0.08
+        ease: back.out(1.4)
+        presenterCue: "✈️ Press N to reveal Engine / Plane / Crew / Pilot."
+    pacing: { minDurationSec: 300, targetDurationSec: 450, maxDurationSec: 600, targetWpm: 130, cuePhrases: ["ai harness", "model is the engine", "rag"] }
+
+  - id: s01-04-agent-vs-bot-vs-robot
+    slug: agent-bot-robot
+    section: "Session 01 · Core Distinction 🤖"
+    layout: top-down
+    accent: amber
+    transition: { preset: morph-cut, duration: 0.65, ease: expo.out }
+    narrative:
+      title: "🤖 Robot vs 🎯 Agent vs 🌐 Bot — What's the Difference?"
+      summary: "Know when you're using a single-domain Agent (like Google Flow video creation) vs an always-on multi-domain Bot running in the background! 🔥"
+      speakerNotes: "Use the real Session 1 examples: Kitchen Robot (physical world), Google Flow Agent (dragon flying over Hills Road Sixth Form College — single domain, asks to approve 12 credits), and Multi-Domain Bots (Chief of Staff, Real Estate CB1, SEO 8-bot squad)."
+    blocks:
+      - id: s01-distinction-flow
+        type: architecture-flow
+        heading: "🔍 Three Distinct Worlds"
+        nodes:
+          - { id: d1, label: "🦾 Robot (Physical)", role: "Lives in the real world — like a kitchen robot making soup or ice cream 🍲", emphasis: false }
+          - { id: d2, label: "🎯 Agent (Single Domain)", role: "Specialist in 1 vertical (e.g., Google Flow dragon video over Hills Road — approves credits, can't do laundry!) 🎬", emphasis: true }
+          - { id: d3, label: "🤖 Bot (Multi-Domain)", role: "Digital employee in a harness with Computer Use — works 24/7 while your phone & laptop are closed! 🌙⚡", emphasis: true }
+          - { id: d4, label: "👔 Chief of Staff", role: "Macro-bot using 'Divide & Conquer' — @mention 4 AI employees into a daily group chat! 💬", emphasis: true }
+      - id: s01-real-examples
+        type: callout
+        tone: dynamic
+        title: "🏢 Real-World Bot Squads From Tonight"
+        body: "🔍 SEO Agency (8 bots: Keyword Radar, Technical Monitor, Content Brief, Performance)  •  🏠 Cambridge CB1 Real Estate (Prospecting, Neighborhood Guide, Listings)  •  🛂 Passport & Insurance Renewal Bots!"
+    reveals:
+      - id: s01-r7
+        targetIds: ["s01-distinction-flow"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.12
         ease: power3.out
-        presenterCue: "🌟 Press N to reveal the new ways of working."
-    pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["agent loop", "delegate outcomes"] }
+        presenterCue: "🐉 Share the Google Flow 'Dragon flying over Hills Road Sixth Form College' example!"
+      - id: s01-r8
+        targetIds: ["s01-real-examples"]
+        preset: highlight-pulse
+        trigger: clicker-next
+        duration: 0.6
+        ease: power2.out
+        presenterCue: "🏢 Press N to show the SEO Agency & Cambridge CB1 Real Estate bot squads."
+    pacing: { minDurationSec: 300, targetDurationSec: 450, maxDurationSec: 600, targetWpm: 130, cuePhrases: ["kitchen robot", "dragon", "chief of staff"] }
+
+  - id: s01-05-harness-journey
+    slug: harness-evolution-cpg
+    section: "Session 01 · Economics & Specs 💰"
+    layout: split-columns
+    accent: rose
+    transition: { preset: slide-left, duration: 0.65, ease: power3.out }
+    narrative:
+      title: "💰 Cost Per Goal (CPG), Harness Evolution & Bot Specs"
+      summary: "Businesses don't care which model ran — they care about reaching the Goal at a sustainable Cost Per Goal, with portable Bot Specs! 📊"
+      speakerNotes: "Walk through the real harness journey (OpenClaw gateway-first -> Hermes agent-first -> GrokBot computer use -> OpenMouse/Rakaso -> own Delivery Pilot harness). Emphasize: Start simple (£30), prove the goal, then optimize cost (DeepSeek + own infra = 10x cheaper brain + 10x cheaper ops!)."
+    blocks:
+      - id: s01-harness-journey
+        type: bullet-list
+        heading: "🗺️ The Real Harness Journey & Portable Bot Specs"
+        items:
+          - title: "🔌 Gateway-First → Agent-First → Computer Use"
+            detail: "Moving from single WhatsApp/Telegram channels to multi-agent platforms with real Computer Use 💻🚀"
+            tag: "EVOLUTION"
+          - title: "📜 Every Bot Needs a Portable 'Bot Spec'"
+            detail: "Define Goal, SOP steps, channels, persona & recurrence (1-time, daily, yearly) so you can move bots across any harness! 🧳"
+            tag: "BOT SPEC"
+          - title: "💡 Start With the Goal, Optimize Cost Later"
+            detail: "Prove business value first — then distill & self-host (e.g., DeepSeek via DeepInfra) for 10× cheaper brain + 10× cheaper ops! 💰"
+            tag: "STRATEGY"
+      - id: s01-cpg-metrics
+        type: metric-grid
+        heading: "📊 Cost Per Goal (CPG) Reality"
+        metrics:
+          - { label: "🎯 Core Metric", value: "CPG", delta: "Cost Per Goal, not hype", accent: rose }
+          - { label: "🧠 Distilled Models", value: "10×", delta: "Cheaper brain (DeepSeek)", accent: cyan }
+          - { label: "⚙️ Own Infra / Ops", value: "10×", delta: "Cheaper long-running ops", accent: emerald }
+          - { label: "🤖 Scale Example", value: "300 Bots", delta: "Requires strict cost caps", accent: amber }
+    reveals:
+      - id: s01-r9
+        targetIds: ["s01-harness-journey"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.1
+        ease: power3.out
+        presenterCue: "📜 Emphasize portable Bot Specs so you're never locked into one vendor."
+      - id: s01-r10
+        targetIds: ["s01-cpg-metrics"]
+        preset: scale-pop
+        trigger: clicker-next
+        duration: 0.6
+        stagger: 0.08
+        ease: back.out(1.4)
+        presenterCue: "💰 Press N to highlight Cost Per Goal (CPG) & 10× optimization."
+    pacing: { minDurationSec: 300, targetDurationSec: 450, maxDurationSec: 600, targetWpm: 130, cuePhrases: ["cost per goal", "bot spec", "deepseek"] }
+
+  - id: s01-06-sat-framework
+    slug: secure-adapt-train
+    section: "Session 01 · Your 3 Jobs 🛡️"
+    layout: top-down
+    accent: emerald
+    transition: { preset: slide-up, duration: 0.65, ease: power3.out }
+    narrative:
+      title: "🛡️ S.A.T. — Your 3 Jobs as a Delivery Pilot"
+      summary: "You don't write the bot stack from scratch. Your job is to Secure it, Adapt it to feedback, and Train it with your taste & data! 🧑‍✈️✨"
+      speakerNotes: "Give concrete domain examples: Real Estate security = never leak seller data to buyers; Adaptation = CB1 only, not CB2 (or slowing down presentation pace!); Training = 'Taste the food — if it doesn't taste right, refine it!'"
+    blocks:
+      - id: s01-sat-flow
+        type: architecture-flow
+        heading: "🧭 The S.A.T. Pilot Playbook"
+        nodes:
+          - { id: sat1, label: "🔒 S · Secure", role: "Domain-specific borders: protect seller leads, SEO keywords, aesthetics & scoped passwords 🛡️", emphasis: true }
+          - { id: sat2, label: "🔄 A · Adapt", role: "Listen to live feedback & tighten scope continuously ('CB1 only, not CB2!' · 'No TikToks!') 🎯", emphasis: true }
+          - { id: sat3, label: "🎓 T · Train", role: "Feed proprietary data & 'taste the food' — reject bad outputs and teach your standards! 🍽️✨", emphasis: true }
+      - id: s01-taste-callout
+        type: callout
+        tone: insight
+        title: "🍽️ 'Taste the Food' — The Pilot's Superpower"
+        body: "AI drafts the video, email, or lead list. You taste the output: 'This audio is off. This lead doesn't fit CB1.' Your judgment and taste train the bot to get sharper every single week! 🧠🔥"
+    reveals:
+      - id: s01-r11
+        targetIds: ["s01-sat-flow"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.65
+        stagger: 0.12
+        ease: power3.out
+        presenterCue: "🛡️ Walk through S (Secure), A (Adapt), T (Train) with real domain examples."
+      - id: s01-r12
+        targetIds: ["s01-taste-callout"]
+        preset: highlight-pulse
+        trigger: clicker-next
+        duration: 0.6
+        ease: power2.out
+        presenterCue: "🍽️ Press N to highlight the 'Taste the Food' training loop."
+    pacing: { minDurationSec: 240, targetDurationSec: 390, maxDurationSec: 540, targetWpm: 130, cuePhrases: ["secure adapt train", "taste the food"] }
+
+  - id: s01-07-courage-and-cohorts
+    slug: courage-and-sunday-cohorts
+    section: "Session 01 · Courage & Next Steps 🦁"
+    layout: center-stage
+    accent: cyan
+    transition: { preset: zoom-depth, duration: 0.75, ease: power4.out }
+    narrative:
+      title: "🦁 If You Take Only One Thing Tonight: Courage!"
+      summary: "An Airbus has flown on autopilot for 40 years — yet we still need the Pilot. This is a new game; play with the new cards! ✈️✨"
+      speakerNotes: "Deliver the closing message with heart: Fear stops people from saying 'Build me my own bot.' Have the courage to pilot! Invite everyone to the free Sunday 1:30 PM online Delivery Pilot Skool cohorts and certification tracks."
+    blocks:
+      - id: s01-courage-hero
+        type: hero
+        eyebrow: "✈️ THE AIRBUS PRINCIPLE · NEW CARDS ARE DEALT"
+        headline: "🦁 Take One Thing Tonight: Courage."
+        subheadline: "Don't fear the bots — become the Pilot who directs them. Join us every Sunday at 1:30 PM online on Delivery Pilot Skool! 🎓🚀"
+        badges:
+          - "🦁 Courage Over Fear"
+          - "📅 Free Sunday 1:30 PM Online Cohorts"
+          - "🏆 Associate → Developer → Architect Certs"
+          - "🎥 Full Recordings & Transcripts on Skool"
+      - id: s01-skool-qr
+        type: callout
+        tone: info
+        title: "🎥 Join Delivery Pilot Skool — Recordings, Transcripts & Sunday 1:30 PM Cohorts"
+        body: "🔗 https://www.skool.com/delivery-pilot-8938  •  Watch all hands-on sessions, grab transcripts, ask questions in open chat, and prepare for AI certifications! ✨🎓"
+        qrCode:
+          payload: "https://www.skool.com/delivery-pilot-8938"
+          label: "🎥 Delivery Pilot Skool"
+          caption: "Sundays 1:30 PM"
+    reveals:
+      - id: s01-r13
+        targetIds: ["s01-courage-hero"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.75
+        ease: power4.out
+        presenterCue: "🦁 Deliver the Airbus autopilot + Courage closing message!"
+      - id: s01-r14
+        targetIds: ["s01-skool-qr"]
+        preset: scale-pop
+        trigger: clicker-next
+        duration: 0.6
+        ease: back.out(1.4)
+        presenterCue: "🎥 Press N to display the Delivery Pilot Skool QR code for Sunday 1:30 PM cohorts."
+    pacing: { minDurationSec: 180, targetDurationSec: 300, maxDurationSec: 420, targetWpm: 125, cuePhrases: ["courage", "sunday", "airbus"] }
