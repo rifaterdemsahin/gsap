@@ -149,6 +149,22 @@ body,
   position: relative;
 }
 
+.slide-fit {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.slide-fit-scale {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
 .slide-container {
   width: 100%;
   max-width: 1140px;
@@ -194,20 +210,22 @@ body,
   line-height: 1.5;
 }
 
+/* Centered wrapping grid: cards sit side by side instead of one long column. */
 .slide-blocks {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 18px;
   width: 100%;
 }
 
-/* All layouts share one centered vertical stack — sections sit on top of each other. */
 .slide-container.layout-split-columns .slide-blocks {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 18px;
 }
 
 .slide-container.layout-split-columns .slide-blocks {
@@ -239,6 +257,18 @@ body,
   width: 100%;
   max-width: 1000px;
   margin-inline: auto;
+}
+
+/* Diagrams and narrative blocks span the row; cards share the center row. */
+.slide-blocks .block-wrapper {
+  flex: 1 1 440px;
+}
+
+.slide-blocks .block-wrapper[data-block-type='hero'],
+.slide-blocks .block-wrapper[data-block-type='callout'],
+.slide-blocks .block-wrapper[data-block-type='architecture-flow'],
+.slide-blocks .block-wrapper[data-block-type='code-snippet'] {
+  flex-basis: 100%;
 }
 
 .block-actions {
@@ -1256,7 +1286,8 @@ body,
     padding: 16px;
   }
 
-  .block-wrapper {
+  .slide-blocks .block-wrapper {
+    flex-basis: 100%;
     max-width: 100%;
   }
 }

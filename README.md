@@ -15,6 +15,7 @@ A production-ready template for an interactive, animation-driven presentation we
 
 1. **📜 Strict Content / Animation Separation**
    - Presentation narrative, visual blocks, reveal tokens, and pacing budgets live exclusively in external YAML or JSON schemas (`public/presentations/architecture-keynote.yaml`, `public/presentations/quick-demo.json`).
+   - Slides render as a **centered wrapping card grid** (diagrams/callouts span the row; cards share the center row) and auto-scale to fit the stage — no step is pushed below the fold.
    - Schemas are strictly validated at load time via Zod (`src/schema/presentationSchema.ts`) including referential integrity checks between `reveals[].targetIds` and `blocks[].id`.
    - Animation choreography is completely isolated inside `src/engine/gsapOrchestrator.ts` using scoped `gsap.context()` timelines and interrupt-safe fast-forwarding.
 

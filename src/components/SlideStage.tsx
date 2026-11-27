@@ -264,6 +264,8 @@ export function SlideStage({
   onBlockAction,
 }: SlideStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const fitRef = useRef<HTMLDivElement | null>(null);
+  const scaleRef = useRef<HTMLDivElement | null>(null);
   const orchestratorRef = useRef<GsapOrchestrator | null>(null);
   const prevRevealRef = useRef<number>(-1);
   const prevEpochRef = useRef<number>(0);
@@ -476,13 +478,48 @@ export function SlideStage({
     orchestrator.playAudienceQuestion(el, 0);
   }, [audienceQuestionVisible, slide.audienceQuestion, slide.id]);
 
+  // Scale the whole slide to fit the stage so every step stays centered.
+  useLayoutEffect(() => {
+    const fitEl = fitRef.current;
+    const scaleEl = scaleRef.current;
+    const parent = fitEl?.parentElement;
+    if (!fitEl || !scaleEl || !parent) return;
+
+    const applyFit = () => {
+      scaleEl.style.transform = 'none';
+      fitEl.style.height = 'auto';
+      const natural = scaleEl.scrollHeight;
+      const styles = window.getComputedStyle(parent);
+      const available =
+        parent.clientHeight -
+        parseFloat(styles.paddingTop || '0') -
+        parseFloat(styles.paddingBottom || '0');
+      const scale = Math.min(1, available / Math.max(1, natural));
+      scaleEl.style.transformOrigin = 'top center';
+      scaleEl.style.transform = `scale(${scale})`;
+      fitEl.style.height = `${Math.ceil(natural * scale)}px`;
+    };
+
+    applyFit();
+    const observer = new ResizeObserver(applyFit);
+    observer.observe(parent);
+    observer.observe(scaleEl);
+    window.addEventListener('resize', applyFit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', applyFit);
+    };
+  }, [slide.id, navigationEpoch, revealIndex, audienceQuestionVisible]);
+
   const showHeader = !slide.blocks.some((b) => b.type === 'hero');
 
   return (
-    <div
-      ref={containerRef}
-      className={`slide-container layout-${slide.layout}`}
-    >
+    <div className="slide-fit" ref={fitRef}>
+      <div className="slide-fit-scale" ref={scaleRef}>
+        <div
+          ref={containerRef}
+          className={`slide-container layout-${slide.layout}`}
+        >
       {isDynamicShow && (
         <div className="detour-banner">
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
@@ -560,7 +597,11 @@ export function SlideStage({
           const isLocCopied = copiedKey === `loc:${block.id}`;
           const isJsonCopied = copiedKey === `json:${block.id}`;
           return (
-            <div key={block.id} className="block-wrapper">
+            <div
+              key={block.id}
+              className="block-wrapper"
+              data-block-type={block.type}
+            >
               {showCopyButtons && (
                 <div className="block-actions">
                   <button
@@ -602,6 +643,8 @@ export function SlideStage({
           deckUrl={deckUrl}
         />
       )}
+        </div>
+      </div>
     </div>
   );
 }
