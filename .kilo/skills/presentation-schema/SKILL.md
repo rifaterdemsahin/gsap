@@ -73,7 +73,7 @@ Every block requires a unique `id`. Reveals reference these IDs.
 | `metric-grid` | `metrics[]` with `label`, `value` | `heading`, `delta`, `accent` |
 | `architecture-flow` | `nodes[]` (min 2) with `id`, `label`, `role` | `heading`, `emphasis`, `icon: github`, `qrCode` |
 | `code-snippet` | `filename`, `code` | `language`, `caption` |
-| `callout` | `title`, `body` | `tone` (`info`/`insight`/`warning`/`dynamic`), `qrCode`, `countdown` (`label`, `seconds`, `startedLabel`) |
+| `callout` | `title`, `body` | `tone` (`info`/`insight`/`warning`/`dynamic`), `qrCode`, `countdown` (`label`, `seconds`, `startedLabel`), `link` (`url`, `label`, `copyLabel`) |
 | `image` | `src` | `alt`, `caption`, `maxHeightPx` (≤ 900), `align` (`left` / `center` / `right`) |
 
 QR config: `{ payload, label?, caption? }`. `actionButton.action` currently supports `open-send-email`.

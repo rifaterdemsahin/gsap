@@ -34,6 +34,7 @@ A production-ready template for an interactive, animation-driven presentation we
 5. **🗳️ Slide-Linked Audience Questions**
    - Any slide can declare an `audienceQuestion` in YAML. Use the HUD **Question** button to reveal (or hide) the prompt + QR code and copyable link (`?mode=audience&deck=…&slide=…`) on demand.
    - Audience members enter their name + answer on the phone page; submissions POST to `/api/answers` and are stored in a **private** Azure Blob container (`kineticdeck-answers`).
+   - The interactive-training slide shows the board as a QR plus a **clickable, copy-ready link** (`callout.link`).
    - Press `R` for the presenter answers drawer: answers cascade in with a GSAP reveal, poll every 8s, and support manual replay.
 
 6. **☕ Five-Minute Break Slide**

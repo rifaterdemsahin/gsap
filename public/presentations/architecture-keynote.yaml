@@ -558,6 +558,10 @@ slides:
         tone: dynamic
         title: "🗳️ Answer Board — Register Here"
         body: "📱 Scan the QR code (or open the answer-board link on your phone), enter your name and answer, and submit. We will reveal everyone's responses live on the presenter screen! ✨"
+        link:
+          url: "https://kineticdeck-gsap.fly.dev/?mode=audience&deck=https%3A%2F%2Fkineticdeck-gsap.fly.dev%2Fpresentations%2Farchitecture-keynote.yaml&slide=slide-06-closing"
+          label: "🗳️ Open answer board"
+          copyLabel: "Copy link"
         qrCode:
           payload: "https://kineticdeck-gsap.fly.dev/?mode=audience&deck=https%3A%2F%2Fkineticdeck-gsap.fly.dev%2Fpresentations%2Farchitecture-keynote.yaml&slide=slide-06-closing"
           label: "🗳️ Answer board"

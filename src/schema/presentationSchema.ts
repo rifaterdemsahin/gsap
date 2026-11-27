@@ -168,6 +168,13 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
         startedLabel: z.string().default('We are starting now!'),
       })
       .optional(),
+    link: z
+      .object({
+        url: z.string().url(),
+        label: z.string().default('Open link'),
+        copyLabel: z.string().default('Copy link'),
+      })
+      .optional(),
   }),
   z.object({
     id: z.string().min(1),

@@ -58,6 +58,8 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
     if (callout?.type === 'callout') {
       expect(callout.qrCode?.payload).toContain('mode=audience');
       expect(callout.qrCode?.payload).toContain('slide=slide-06-closing');
+      expect(callout.link?.url).toBe(callout.qrCode?.payload);
+      expect(callout.link?.copyLabel).toBe('Copy link');
     }
   });
 
