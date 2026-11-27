@@ -135,6 +135,13 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
     tone: z.enum(['info', 'insight', 'warning', 'dynamic']).default('insight'),
     title: z.string(),
     body: z.string(),
+    qrCode: z
+      .object({
+        payload: z.string().min(1),
+        label: z.string().optional(),
+        caption: z.string().optional(),
+      })
+      .optional(),
   }),
 ]);
 

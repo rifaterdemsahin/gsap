@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Sparkles, CornerDownLeft, Copy, Check, MapPin } from 'lucide-react';
 import type { SlideNode, VisualBlock } from '../schema/presentationSchema';
 import { GsapOrchestrator } from '../engine/gsapOrchestrator';
+import { QrCodeBadge } from './QrCodeBadge';
 
 interface SlideStageProps {
   slide: SlideNode;
@@ -113,8 +114,17 @@ function renderVisualBlock(block: VisualBlock) {
           data-block-id={block.id}
           className={`callout-card tone-${block.tone}`}
         >
-          <div className="callout-title">{block.title}</div>
-          <p className="callout-body">{block.body}</p>
+          <div className="callout-content">
+            <div className="callout-title">{block.title}</div>
+            <p className="callout-body">{block.body}</p>
+          </div>
+          {block.qrCode && (
+            <QrCodeBadge
+              payload={block.qrCode.payload}
+              label={block.qrCode.label}
+              caption={block.qrCode.caption}
+            />
+          )}
         </div>
       );
   }

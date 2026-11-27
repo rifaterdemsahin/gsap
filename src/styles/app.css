@@ -505,14 +505,61 @@ body,
 
 /* Callout */
 .callout-card {
-  padding: 16px 20px;
+  padding: 18px 22px;
   border-radius: 14px;
   border: 1px solid rgba(34, 211, 238, 0.3);
   background: rgba(34, 211, 238, 0.08);
   text-align: left;
   display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.callout-content {
+  display: flex;
   flex-direction: column;
   gap: 6px;
+  flex: 1;
+}
+
+.callout-qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #07090f;
+  flex-shrink: 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.callout-qr-svg {
+  width: 124px;
+  height: 124px;
+  display: block;
+}
+
+.callout-qr-svg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.callout-qr-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.callout-qr-caption {
+  font-size: 10px;
+  color: #475569;
+  font-family: var(--font-mono);
 }
 
 .callout-card.tone-dynamic {

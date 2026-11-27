@@ -1,7 +1,7 @@
 schemaVersion: "1.0"
 meta:
   id: kinetic-architecture-keynote
-  version: "1.2.2"
+  version: "1.2.3"
   title: "🎓 Cambridge AI Academy · Kinetic Presentation"
   subtitle: "Welcome & Networking · Decoupled Narrative Schemas, GSAP Timelines & Live LLM Show Buffers"
   author: "Cambridge AI Academy"
@@ -38,7 +38,11 @@ slides:
         type: callout
         tone: info
         title: "🚀 We Are Starting Now!"
-        body: "📱 Please join using the QR code on the table or on the screen! ✨🎓"
+        body: "📱 Please join using the QR code on the table or on the screen! ✨🎓  •  📶 Network: HRSFC Wi-Fi  •  🔑 Password: Hills@Road1974"
+        qrCode:
+          payload: "WIFI:T:WPA;S:HRSFC Wi-Fi;P:Hills@Road1974;;"
+          label: "📶 HRSFC Wi-Fi"
+          caption: "Scan to join"
     reveals:
       - id: rev-hero
         targetIds: ["hero-main"]
