@@ -12,6 +12,7 @@ import {
   Image as ImageIcon,
   Layers,
   BookOpen,
+  ShieldCheck,
 } from 'lucide-react';
 import type { PresentationDeck } from './schema/presentationSchema';
 import { loadPresentationFromUrl } from './engine/schemaLoader';
@@ -52,6 +53,7 @@ import {
   type DeckCatalogEntry,
 } from './components/SlideDecksDrawer';
 import { QuestionSpotlightOverlay } from './components/QuestionSpotlightOverlay';
+import { AdminDrawer } from './components/AdminDrawer';
 
 type DrawerType =
   | 'none'
@@ -63,7 +65,8 @@ type DrawerType =
   | 'media'
   | 'slides'
   | 'decks'
-  | 'spotlight';
+  | 'spotlight'
+  | 'admin';
 
 const SETTINGS_STORAGE_KEY = 'kineticdeck_ui_settings_v1';
 
@@ -232,6 +235,9 @@ export function App() {
             break;
           case 'TOGGLE_QUESTION_SPOTLIGHT':
             setActiveDrawer((d) => (d === 'spotlight' ? 'none' : 'spotlight'));
+            break;
+          case 'TOGGLE_ADMIN':
+            setActiveDrawer((d) => (d === 'admin' ? 'none' : 'admin'));
             break;
         }
       },
@@ -535,6 +541,14 @@ export function App() {
             <button
               type="button"
               className="btn"
+              onClick={() => setActiveDrawer('admin')}
+              title="Admin: View TODO.md, Completed Tasks, Known Gaps & System Health (A)"
+            >
+              <ShieldCheck size={15} /> Admin
+            </button>
+            <button
+              type="button"
+              className="btn"
               onClick={() => setActiveDrawer('settings')}
               title="Presentation & Stage Visibility Settings (S)"
             >
@@ -643,6 +657,11 @@ export function App() {
         open={activeDrawer === 'spotlight'}
         currentSlideTitle={activeSlide.narrative.title}
         onAskAndShow={handleSpotlightAskAndShow}
+        onClose={() => setActiveDrawer('none')}
+      />
+
+      <AdminDrawer
+        open={activeDrawer === 'admin'}
         onClose={() => setActiveDrawer('none')}
       />
     </div>
