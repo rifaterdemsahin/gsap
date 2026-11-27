@@ -18,6 +18,8 @@ Every slide in KineticDeck is data. Copy and layout live in YAML/JSON under `pub
 
 When adding a new deck, register it in `decks.json` with `id`, `code`, `category`, `title`, `subtitle`, `url`, and `accent`.
 
+**Layout contract:** blocks render in a centered wrapping card grid. `hero`, `callout`, `architecture-flow`, and `code-snippet` span the full row; `bullet-list`, `metric-grid`, and `image` share a centered row (2-up on wide screens, stacked under 900px). The slide auto-scales to fit the stage so no block is pushed below the fold.
+
 ---
 
 ## 🏗️ Top-Level Shape
