@@ -1,7 +1,7 @@
 schemaVersion: "1.0"
 meta:
   id: kinetic-architecture-keynote
-  version: "1.2.7"
+  version: "1.2.8"
   title: "🎓 Cambridge AI Academy · Kinetic Presentation"
   subtitle: "Welcome & Networking · Decoupled Narrative Schemas, GSAP Timelines & Live LLM Show Buffers"
   author: "Cambridge AI Academy"
@@ -228,8 +228,8 @@ slides:
         - "debounce"
 
   - id: slide-04-dynamic-buffer
-    slug: dynamic-show-buffer
-    section: "04 · Live LLM Detours"
+    slug: raise-framework
+    section: "04 · R.A.I.S.E. Framework 🚀"
     layout: top-down
     accent: amber
     transition:
@@ -237,35 +237,35 @@ slides:
       duration: 0.6
       ease: expo.out
     narrative:
-      title: "Dynamic Buffer: On-the-Fly LLM 'Show' Segments"
-      summary: "Ingesting audience questions asynchronously and synthesizing schema-compliant animated detours without breaking the FSM."
-      speakerNotes: "Open the Q&A Buffer drawer right here during the talk! Submit an audience question live, watch the LLM synthesize a valid SlideNode, and click 'Inject Show' to detour seamlessly."
+      title: "📈 R.A.I.S.E. — Rapid AI Increases Skills Expectations"
+      summary: "⚡ As AI accelerates every workflow, the baseline bar rises fast — understanding R.A.I.S.E. helps you stay ahead and thrive! 🧠✨"
+      speakerNotes: "Walk through R.A.I.S.E.: Rapid AI Increases Skills Expectations. Emphasize that AI raises the bar for what great work looks like, and tonight's hands-on practice helps everyone level up."
     blocks:
       - id: buffer-flow
         type: architecture-flow
-        heading: "Asynchronous Question-to-Show Lifecycle"
+        heading: "🔥 Breaking Down R.A.I.S.E."
         nodes:
           - id: b-ingest
-            label: "1. Ingest Queue"
-            role: "Moderator / Audience Q&A intake"
-            emphasis: false
+            label: "⚡ R · Rapid"
+            role: "AI leaps happen in months, not years — adaptability is the #1 superpower 🏃‍♂️💨"
+            emphasis: true
           - id: b-synth
-            label: "2. LLM Synthesizer"
-            role: "Grounded in current slide + deck context"
+            label: "🤖 AI · Artificial Intelligence"
+            role: "Agents, copilots & LLMs are now everyday force multipliers on every project 🛠️"
             emphasis: true
           - id: b-validate
-            label: "3. Zod Gatekeeper"
-            role: "Guarantees valid blocks & GSAP triggers"
-            emphasis: true
-          - id: b-detour
-            label: "4. FSM Detour Push"
-            role: "Injects Show, then resumes checkpoint"
+            label: "📈 I · Increases"
+            role: "Speed, scope & quality expectations all climb together across every industry 📊"
             emphasis: false
+          - id: b-detour
+            label: "🎯 SE · Skills Expectations"
+            role: "Teams now expect AI fluency, critical judgment & rapid prototyping skills 🧠✨"
+            emphasis: true
       - id: buffer-callout
         type: callout
         tone: dynamic
-        title: "Try It Live Right Now"
-        body: "Click 'Q&A Buffer' in the bottom control bar (or press Q) to submit an audience question, generate a novel animated 'Show' segment, and push it onto the live stage without losing your place."
+        title: "💡 The R.A.I.S.E. Takeaway"
+        body: "🚀 Rapid AI raises the bar for everyone — the winners are builders who pair human judgment with AI speed! Press Q anytime if you have a live question for our dynamic Q&A buffer. 🎓🔥"
     reveals:
       - id: rev-buffer-flow
         targetIds: ["buffer-flow"]
@@ -274,7 +274,7 @@ slides:
         duration: 0.7
         stagger: 0.12
         ease: power3.out
-        presenterCue: "Explain why Zod validation is mandatory for LLM-generated slides."
+        presenterCue: "📈 Unpack each letter of R.A.I.S.E.: Rapid AI Increases Skills Expectations."
         beatBudgetSec: 30
       - id: rev-buffer-callout
         targetIds: ["buffer-callout"]
@@ -282,7 +282,7 @@ slides:
         trigger: clicker-next
         duration: 0.6
         ease: power2.out
-        presenterCue: "Invite a live question from the room and trigger the buffer!"
+        presenterCue: "💡 Press N to reveal the R.A.I.S.E. takeaway & invite questions!"
         beatBudgetSec: 35
     pacing:
       minDurationSec: 40
