@@ -2,6 +2,8 @@
 
 This file defines mandatory conventions and operational rules for AI agents and engineers working on the **KineticDeck** repository.
 
+> 📤 **Always Push to GitHub — Non-Negotiable**: Every completed change (code, docs, config, skills, or schema) MUST be committed with an emoji-rich message and pushed to `origin/main` before you report done. Never leave work only in the local working tree.
+
 ---
 
 ## ✨ Communication & Style Rules

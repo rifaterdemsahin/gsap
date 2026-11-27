@@ -86,8 +86,9 @@ Before commit, inspect `git diff` and check:
 ## 7. 🌿 Delivery Discipline
 
 - Commit only after tests + build pass.
-- Use an emoji-rich message per `AGENTS.md` (e.g. `✨ feat: add blur-in reveal preset`).
-- Push to `origin/main` after verification, per repo policy.
+- Use an emoji-rich message per `AGENTS.md` (e.g., `✨ feat: add blur-in reveal preset`).
+- **Always push to `origin/main` before reporting done** — including docs, config, and skill-only changes. Confirm with `git status` that the branch is clean and not ahead of the remote.
+- Deploy with `fly deploy` when the change affects the running app; doc-only changes still must be pushed.
 - Do not force-push or rewrite history unless explicitly asked.
 
 ## 8. 🤖 Delegation
