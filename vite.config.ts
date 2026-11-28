@@ -7,7 +7,17 @@ const buildIso = buildDate.toISOString();
 
 export default defineConfig({
   base: './',
-  plugins: [react()],
+  plugins: [
+    react({
+      babel: {
+        configFile: false,
+        babelrc: false,
+        targets: {
+          browsers: ['last 2 chrome versions', 'last 2 safari versions', 'last 2 edge versions'],
+        },
+      },
+    }),
+  ],
   define: {
     __APP_VERSION__: JSON.stringify('1.0.0'),
     __LAST_UPDATED__: JSON.stringify(buildTimestamp),
