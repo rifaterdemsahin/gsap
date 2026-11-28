@@ -506,7 +506,7 @@ slides:
         beatBudgetSec: 25
       - id: rev-evolution
         targetIds: ["evolution-flow"]
-        preset: stagger-children
+        preset: focus-dim-others
         trigger: clicker-next
         duration: 0.7
         stagger: 0.12
@@ -515,10 +515,10 @@ slides:
         beatBudgetSec: 30
       - id: rev-evolution-visual
         targetIds: ["evolution-visual"]
-        preset: scale-pop
+        preset: focus-dim-others
         trigger: clicker-next
-        duration: 0.65
-        ease: back.out(1.4)
+        duration: 0.75
+        ease: power3.out
         presenterCue: "📸 Press N to reveal the Azure-hosted visual snapshot!"
         beatBudgetSec: 20
     pacing:

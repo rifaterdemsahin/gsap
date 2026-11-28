@@ -412,8 +412,12 @@ export function SlideStage({
     );
     orchestrator.playSlideEntrance(el, slide.transition, direction);
 
-    // If auto-reveals fired on mount, animate the active reveal smoothly
-    if (revealIndex >= 0 && slide.reveals[revealIndex]) {
+    // If entering a slide at step 0 via auto-reveals on initial mount, animate that active reveal
+    const isSequential =
+      slide.layout === 'center-stage' ||
+      slide.reveals.some((r) => r.preset === 'focus-dim-others');
+
+    if (!isSequential && revealIndex >= 0 && slide.reveals[revealIndex]) {
       orchestrator.playRevealStep(el, slide.reveals[revealIndex]);
     }
 
