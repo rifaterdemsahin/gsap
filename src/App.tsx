@@ -66,6 +66,7 @@ import { DrawingBoardOverlay } from './components/DrawingBoardOverlay';
 import { NetworkingOverlay } from './components/NetworkingOverlay';
 import { PresentationReviewDrawer } from './components/PresentationReviewDrawer';
 import { QuickReviewBar } from './components/QuickReviewBar';
+import { Tooltip } from './components/Tooltip';
 import {
   clearDeckReviews,
   formatReviewsForAiAgent,
@@ -576,86 +577,145 @@ export function App() {
       {uiSettings.showBottomHud && (
         <footer className="bottom-hud">
           <div className="hud-controls">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => dispatch({ type: 'PREV' })}
-              title="Previous Step / Slide (B / PageUp / ArrowLeft)"
+            <Tooltip
+              label="Previous Step / Slide"
+              shortcut="B / ←"
+              description="Step back to previous reveal beat or previous slide"
             >
-              <ChevronLeft size={16} /> Prev
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => dispatch({ type: 'NEXT' })}
-              title="Next Reveal / Slide (N / PageDown / Space / ArrowRight)"
+              <button
+                type="button"
+                className="btn"
+                onClick={() => dispatch({ type: 'PREV' })}
+              >
+                <ChevronLeft size={16} /> Prev
+              </button>
+            </Tooltip>
+
+            <Tooltip
+              label="Next Reveal / Slide"
+              shortcut="N / Space / →"
+              description="Trigger next progressive reveal or advance to next slide"
             >
-              Next <ChevronRight size={16} />
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setActiveDrawer('decks')}
-              title="Switch Slide Deck — Intro, Sessions 01-10 & Outro (V or D)"
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => dispatch({ type: 'NEXT' })}
+              >
+                Next <ChevronRight size={16} />
+              </button>
+            </Tooltip>
+
+            <Tooltip
+              label="Switch Slide Deck"
+              shortcut="V / D"
+              description="Switch between Intro, Sessions 01–10 & Outro decks"
             >
-              <BookOpen size={15} /> Decks ({deckCatalog.length || 12})
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setActiveDrawer('slides')}
-              title="Jump to any slide in current deck (L)"
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setActiveDrawer('decks')}
+              >
+                <BookOpen size={15} /> Decks ({deckCatalog.length || 12})
+              </button>
+            </Tooltip>
+
+            <Tooltip
+              label="Slide Navigator"
+              shortcut="L"
+              description="Jump directly to any slide in the active presentation"
             >
-              <Layers size={15} /> Slides ({state.slideIndex + 1}/{totalSlides})
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => dispatch({ type: 'TOGGLE_BLACKOUT' })}
-              title="Animated Blackout Curtain (C or Period '.')"
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setActiveDrawer('slides')}
+              >
+                <Layers size={15} /> Slides ({state.slideIndex + 1}/{totalSlides})
+              </button>
+            </Tooltip>
+
+            <Tooltip
+              label="Blackout Curtain"
+              shortcut="C / ."
+              description="Theatrical blackout to pull full audience focus to the speaker"
             >
-              <EyeOff size={15} />
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={toggleBreak}
-              title="Show the 5-minute break slide (W — works right after C)"
+              <button
+                type="button"
+                className="btn"
+                onClick={() => dispatch({ type: 'TOGGLE_BLACKOUT' })}
+              >
+                <EyeOff size={15} />
+              </button>
+            </Tooltip>
+
+            <Tooltip
+              label="5-Minute Break"
+              shortcut="W"
+              description="Launch 5-minute break countdown timer with relaxing visual pulse"
             >
-              <Coffee size={15} /> Break
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={toggleNetworking}
-              title="Motivate the room to network — session ends 21:30 BST (H)"
+              <button
+                type="button"
+                className="btn"
+                onClick={toggleBreak}
+              >
+                <Coffee size={15} /> Break
+              </button>
+            </Tooltip>
+
+            <Tooltip
+              label="Networking Overlay"
+              shortcut="H"
+              description="Display networking prompt and countdown to session close at 21:30 BST"
             >
-              <Handshake size={15} /> Network
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={toggleAudienceQuestion}
-              title="Show/hide the audience question & QR code for this slide"
+              <button
+                type="button"
+                className="btn"
+                onClick={toggleNetworking}
+              >
+                <Handshake size={15} /> Network
+              </button>
+            </Tooltip>
+
+            <Tooltip
+              label="Audience Question QR"
+              shortcut="Q"
+              description="Toggle live question prompt and instant phone scanner QR code"
             >
-              <QrCode size={15} /> {audienceQuestionOpen ? 'Hide Q' : 'Question'}
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setDrawingOpen(true)}
-              title="Open the Excalidraw drawing board (/ — press / again to return)"
+              <button
+                type="button"
+                className="btn"
+                onClick={toggleAudienceQuestion}
+              >
+                <QrCode size={15} /> {audienceQuestionOpen ? 'Hide Q' : 'Question'}
+              </button>
+            </Tooltip>
+
+            <Tooltip
+              label="Drawing Board"
+              shortcut="/"
+              description="Open interactive Excalidraw whiteboarding canvas to sketch live"
             >
-              <PenTool size={15} /> Draw
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => dispatch({ type: 'RESET' })}
-              title="Restart Presentation"
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setDrawingOpen(true)}
+              >
+                <PenTool size={15} /> Draw
+              </button>
+            </Tooltip>
+
+            <Tooltip
+              label="Restart Deck"
+              shortcut="Home / Reset"
+              description="Return to Slide 1 and reset all progressive reveals"
             >
-              <RotateCcw size={15} />
-            </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => dispatch({ type: 'RESET' })}
+              >
+                <RotateCcw size={15} />
+              </button>
+            </Tooltip>
           </div>
 
           {uiSettings.showPresenterCue && (
@@ -675,88 +735,140 @@ export function App() {
           <div className="hud-controls">
             {uiSettings.showOperatorTools && (
               <>
-                <button
-                  type="button"
-                  className="btn btn-amber"
-                  onClick={() => setActiveDrawer('review')}
-                  title="Review slides & collect bulk feedback for AI (F)"
+                <Tooltip
+                  label="Review Presentation"
+                  shortcut="F"
+                  description="Rate slides & log bulk feedback for AI agent auto-refactoring"
                 >
-                  <Star size={15} fill="#f59e0b" color="#f59e0b" /> Review (F)
-                  {deckReviewedCount > 0 ? ` (${deckReviewedCount})` : ''}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-emerald"
-                  onClick={() => setActiveDrawer('responses')}
-                  title="Reveal audience answers for the current slide question (R)"
+                  <button
+                    type="button"
+                    className="btn btn-amber"
+                    onClick={() => setActiveDrawer('review')}
+                  >
+                    <Star size={15} fill="#f59e0b" color="#f59e0b" /> Review (F)
+                    {deckReviewedCount > 0 ? ` (${deckReviewedCount})` : ''}
+                  </button>
+                </Tooltip>
+
+                <Tooltip
+                  label="Audience Answers"
+                  shortcut="R"
+                  description="Reveal and spotlight audience answers submitted from phones"
                 >
-                  <MessageSquareText size={15} /> Answers
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-amber"
-                  onClick={() => setActiveDrawer('qa')}
-                  title="Audience question → Gemini text answer + infographic (Q)"
+                  <button
+                    type="button"
+                    className="btn btn-emerald"
+                    onClick={() => setActiveDrawer('responses')}
+                  >
+                    <MessageSquareText size={15} /> Answers
+                  </button>
+                </Tooltip>
+
+                <Tooltip
+                  label="Ask AI (Dynamic Show)"
+                  shortcut="Q"
+                  description="Transform attendee questions into dynamic LLM detours & infographics"
                 >
-                  <Sparkles size={15} /> Ask AI
-                  {readyCount > 0 ? ` (${readyCount})` : ''}
-                </button>
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => setActiveDrawer('transcript')}
-                  title="Open Post-Delivery Transcript Lab (T)"
+                  <button
+                    type="button"
+                    className="btn btn-amber"
+                    onClick={() => setActiveDrawer('qa')}
+                  >
+                    <Sparkles size={15} /> Ask AI
+                    {readyCount > 0 ? ` (${readyCount})` : ''}
+                  </button>
+                </Tooltip>
+
+                <Tooltip
+                  label="Transcript Lab"
+                  shortcut="T"
+                  description="Upload speech transcript (VTT/SRT) and auto-patch slide pacing"
                 >
-                  <FileText size={15} /> Transcript Lab
-                </button>
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => setActiveDrawer('media')}
-                  title="Open Azure Media Library to Upload & Use Pictures (M)"
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => setActiveDrawer('transcript')}
+                  >
+                    <FileText size={15} /> Transcript Lab
+                  </button>
+                </Tooltip>
+
+                <Tooltip
+                  label="Media Library"
+                  shortcut="M"
+                  description="Upload images to Azure Blob Storage & insert directly into slides"
                 >
-                  <ImageIcon size={15} /> Media
-                </button>
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => setActiveDrawer('schema')}
-                  title="Inspect / Hot-Swap YAML or JSON Schema (I)"
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => setActiveDrawer('media')}
+                  >
+                    <ImageIcon size={15} /> Media
+                  </button>
+                </Tooltip>
+
+                <Tooltip
+                  label="Schema Inspector"
+                  shortcut="I"
+                  description="Inspect or live-edit presentation YAML/JSON schema with instant reload"
                 >
-                  <Code2 size={15} /> Schema ({activeFormat.toUpperCase()})
-                </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => setActiveDrawer('schema')}
+                  >
+                    <Code2 size={15} /> Schema ({activeFormat.toUpperCase()})
+                  </button>
+                </Tooltip>
               </>
             )}
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setActiveDrawer('admin')}
-              title="Admin: View TODO.md, Completed Tasks, Known Gaps & System Health (A)"
+
+            <Tooltip
+              label="System Admin"
+              shortcut="A"
+              description="Inspect architecture health, TODO roadmap, and engineering status"
             >
-              <ShieldCheck size={15} /> Admin
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setActiveDrawer('settings')}
-              title="Presentation & Stage Visibility Settings (S)"
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setActiveDrawer('admin')}
+              >
+                <ShieldCheck size={15} /> Admin
+              </button>
+            </Tooltip>
+
+            <Tooltip
+              label="Stage Settings"
+              shortcut="S / ,"
+              description="Customize top bar, bottom HUD, copy buttons, and layout toggles"
             >
-              <Settings size={15} /> Settings
-            </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setActiveDrawer('settings')}
+              >
+                <Settings size={15} /> Settings
+              </button>
+            </Tooltip>
           </div>
         </footer>
       )}
 
       {/* Stealth Floating Settings Button when Bottom HUD is hidden */}
       {!uiSettings.showBottomHud && (
-        <button
-          type="button"
-          className="floating-settings-btn"
-          onClick={() => setActiveDrawer('settings')}
-          title="Open Settings (S or ,)"
+        <Tooltip
+          label="Stage Settings"
+          shortcut="S / ,"
+          description="Open HUD, stage visibility, and theme settings drawer"
         >
-          <Settings size={14} /> Settings
-        </button>
+          <button
+            type="button"
+            className="floating-settings-btn"
+            onClick={() => setActiveDrawer('settings')}
+          >
+            <Settings size={14} /> Settings
+          </button>
+        </Tooltip>
       )}
 
       {/* Animated GSAP Blackout Curtain Overlay (Shortcut: C or .) */}

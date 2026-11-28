@@ -6,6 +6,7 @@ import { QrCodeBadge } from './QrCodeBadge';
 import { AudienceQuestionPanel } from './AudienceQuestionPanel';
 import { StartCountdown } from './StartCountdown';
 import { CalloutLink } from './CalloutLink';
+import { Tooltip } from './Tooltip';
 
 interface SlideStageProps {
   slide: SlideNode;
@@ -544,44 +545,57 @@ export function SlideStage({
         <div className="block-wrapper">
           {showCopyButtons && (
             <div className="block-actions">
-              <button
-                type="button"
-                className={`block-copy-btn loc-btn ${copiedKey === 'loc:slide-header' ? 'copied' : ''}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  void handleCopyHeaderLocation();
-                }}
-                title="Copy slide header file path, schema path & screen coordinates"
+              <Tooltip
+                label="Copy Header Coordinates"
+                shortcut="Click"
+                description="Copy file path, schema line & screen X/Y coordinates"
+                placement="bottom"
               >
-                {copiedKey === 'loc:slide-header' ? (
-                  <Check size={12} />
-                ) : (
-                  <MapPin size={12} />
-                )}
-                <span>
-                  {copiedKey === 'loc:slide-header' ? 'Loc Copied!' : 'Location'}
-                </span>
-              </button>
-              <button
-                type="button"
-                className={`block-copy-btn ${copiedKey === 'json:slide-header' ? 'copied' : ''}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  void handleCopyHeader();
-                }}
-                title="Copy slide header narrative JSON + location"
+                <button
+                  type="button"
+                  className={`block-copy-btn loc-btn ${copiedKey === 'loc:slide-header' ? 'copied' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void handleCopyHeaderLocation();
+                  }}
+                >
+                  {copiedKey === 'loc:slide-header' ? (
+                    <Check size={12} />
+                  ) : (
+                    <MapPin size={12} />
+                  )}
+                  <span>
+                    {copiedKey === 'loc:slide-header' ? 'Loc Copied!' : 'Location'}
+                  </span>
+                </button>
+              </Tooltip>
+
+              <Tooltip
+                label="Copy Header Schema"
+                shortcut="Click"
+                description="Copy narrative title & summary JSON snippet"
+                placement="bottom"
               >
-                {copiedKey === 'json:slide-header' ? (
-                  <Check size={12} />
-                ) : (
-                  <Copy size={12} />
-                )}
-                <span>
-                  {copiedKey === 'json:slide-header'
-                    ? 'Copied header'
-                    : 'slide-header'}
-                </span>
-              </button>
+                <button
+                  type="button"
+                  className={`block-copy-btn ${copiedKey === 'json:slide-header' ? 'copied' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void handleCopyHeader();
+                  }}
+                >
+                  {copiedKey === 'json:slide-header' ? (
+                    <Check size={12} />
+                  ) : (
+                    <Copy size={12} />
+                  )}
+                  <span>
+                    {copiedKey === 'json:slide-header'
+                      ? 'Copied header'
+                      : 'slide-header'}
+                  </span>
+                </button>
+              </Tooltip>
             </div>
           )}
           <header className="slide-header">
@@ -604,30 +618,43 @@ export function SlideStage({
             >
               {showCopyButtons && (
                 <div className="block-actions">
-                  <button
-                    type="button"
-                    className={`block-copy-btn loc-btn ${isLocCopied ? 'copied' : ''}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      void handleCopyLocation(block, blockIndex);
-                    }}
-                    title={`Copy exact file path, schema path & screen coordinates of "${block.id}"`}
+                  <Tooltip
+                    label={`Copy ${block.id} Coordinates`}
+                    shortcut="Click"
+                    description={`Copy file path, YAML line & screen coordinates for "${block.id}"`}
+                    placement="bottom"
                   >
-                    {isLocCopied ? <Check size={12} /> : <MapPin size={12} />}
-                    <span>{isLocCopied ? 'Loc Copied!' : 'Location'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`block-copy-btn ${isJsonCopied ? 'copied' : ''}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      void handleCopyBlock(block, blockIndex);
-                    }}
-                    title={`Copy element "${block.id}" (${block.type}) JSON + location`}
+                    <button
+                      type="button"
+                      className={`block-copy-btn loc-btn ${isLocCopied ? 'copied' : ''}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void handleCopyLocation(block, blockIndex);
+                      }}
+                    >
+                      {isLocCopied ? <Check size={12} /> : <MapPin size={12} />}
+                      <span>{isLocCopied ? 'Loc Copied!' : 'Location'}</span>
+                    </button>
+                  </Tooltip>
+
+                  <Tooltip
+                    label={`Copy ${block.id} JSON`}
+                    shortcut="Click"
+                    description={`Copy block schema JSON & type definition for "${block.type}"`}
+                    placement="bottom"
                   >
-                    {isJsonCopied ? <Check size={12} /> : <Copy size={12} />}
-                    <span>{isJsonCopied ? `Copied ${block.id}` : block.id}</span>
-                  </button>
+                    <button
+                      type="button"
+                      className={`block-copy-btn ${isJsonCopied ? 'copied' : ''}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void handleCopyBlock(block, blockIndex);
+                      }}
+                    >
+                      {isJsonCopied ? <Check size={12} /> : <Copy size={12} />}
+                      <span>{isJsonCopied ? `Copied ${block.id}` : block.id}</span>
+                    </button>
+                  </Tooltip>
                 </div>
               )}
               {renderVisualBlock(block, onBlockAction)}

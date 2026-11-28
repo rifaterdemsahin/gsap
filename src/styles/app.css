@@ -750,6 +750,105 @@ body,
   background: rgba(251, 191, 36, 0.25);
 }
 
+/* Tooltip Wrapper & High-Clarity Action Popovers */
+.tooltip-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.action-tooltip {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #090e1a;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.7), 0 0 15px rgba(34, 211, 238, 0.15);
+  padding: 8px 12px;
+  border-radius: 8px;
+  z-index: 9999;
+  pointer-events: none;
+  min-width: 170px;
+  max-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  animation: tooltipFadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.action-tooltip.tooltip-top {
+  bottom: calc(100% + 9px);
+}
+
+.action-tooltip.tooltip-bottom {
+  top: calc(100% + 9px);
+}
+
+.action-tooltip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+}
+
+.action-tooltip.tooltip-top::after {
+  top: 100%;
+  border-top-color: #090e1a;
+}
+
+.action-tooltip.tooltip-bottom::after {
+  bottom: 100%;
+  border-bottom-color: #090e1a;
+}
+
+.tooltip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tooltip-title {
+  font-family: var(--font-display, var(--font-sans));
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+}
+
+.tooltip-kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(34, 211, 238, 0.15);
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  color: var(--accent-cyan);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  text-transform: uppercase;
+}
+
+.tooltip-desc {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
 .hud-cue {
   flex: 1;
   min-width: 240px;
