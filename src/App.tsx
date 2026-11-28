@@ -19,6 +19,7 @@ import {
   PenTool,
   Handshake,
   Star,
+  History,
 } from 'lucide-react';
 import type { PresentationDeck } from './schema/presentationSchema';
 import { loadPresentationFromUrl } from './engine/schemaLoader';
@@ -65,6 +66,7 @@ import { BreakCountdownOverlay } from './components/BreakCountdownOverlay';
 import { DrawingBoardOverlay } from './components/DrawingBoardOverlay';
 import { NetworkingOverlay } from './components/NetworkingOverlay';
 import { PresentationReviewDrawer } from './components/PresentationReviewDrawer';
+import { ChangelogDrawer } from './components/ChangelogDrawer';
 import { QuickReviewBar } from './components/QuickReviewBar';
 import { Tooltip } from './components/Tooltip';
 import {
@@ -90,7 +92,8 @@ type DrawerType =
   | 'spotlight'
   | 'responses'
   | 'admin'
-  | 'review';
+  | 'review'
+  | 'changelog';
 
 const SETTINGS_STORAGE_KEY = 'kineticdeck_ui_settings_v1';
 
@@ -520,6 +523,22 @@ export function App() {
               Deck v{state.deck.meta.version} · Updated{' '}
               {formatRelativeAge(__LAST_UPDATED_ISO__, nowMs)}
             </span>
+
+            <Tooltip
+              label="Changes Log"
+              shortcut="Click"
+              description="Open changelog and jump directly to updated slides"
+            >
+              <button
+                type="button"
+                className="badge btn-changelog-pill"
+                onClick={() => setActiveDrawer('changelog')}
+                style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5 }}
+              >
+                <History size={12} color="#38bdf8" />
+                <span>changes_log</span>
+              </button>
+            </Tooltip>
           </div>
 
           <div className="fsm-badges">
@@ -1017,6 +1036,15 @@ export function App() {
         onSaveReview={handleSaveReview}
         onClearDeckReviews={handleClearDeckReviews}
         onSelectSlide={(idx) => dispatch({ type: 'GOTO_SLIDE', slideIndex: idx })}
+        onClose={() => setActiveDrawer('none')}
+      />
+
+      {/* Changes Log Drawer & Jump Links */}
+      <ChangelogDrawer
+        open={activeDrawer === 'changelog'}
+        entries={typeof __CHANGELOG_ENTRIES__ !== 'undefined' ? __CHANGELOG_ENTRIES__ : []}
+        slides={state.deck.slides}
+        onSelectSlide={(slideIndex) => dispatch({ type: 'GOTO_SLIDE', slideIndex })}
         onClose={() => setActiveDrawer('none')}
       />
     </div>
