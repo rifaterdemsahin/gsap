@@ -44,36 +44,61 @@ export class GsapOrchestrator {
     reveals: RevealTrigger[],
     activeRevealIndex: number,
   ): void {
+    const isStepByStepSlide = reveals.some(
+      (r) => r.preset === 'focus-dim-others',
+    );
+
     const run = () => {
       reveals.forEach((reveal, index) => {
         const targets = this.resolveTargets(container, reveal.targetIds);
         if (targets.length === 0) return;
 
-        if (index <= activeRevealIndex) {
-          gsap.set(targets, {
-            autoAlpha: 1,
-            x: 0,
-            y: 0,
-            scale: 1,
-            clearProps: 'filter',
-          });
+        if (isStepByStepSlide) {
+          // On step-by-step sequential slides, ONLY the active step is visible
+          if (index === activeRevealIndex) {
+            gsap.set(targets, {
+              autoAlpha: 1,
+              x: 0,
+              y: 0,
+              scale: 1,
+              pointerEvents: 'auto',
+              clearProps: 'filter',
+            });
+          } else {
+            gsap.set(targets, {
+              autoAlpha: 0,
+              scale: 0.94,
+              pointerEvents: 'none',
+            });
+          }
         } else {
-          gsap.set(targets, {
-            autoAlpha: 0,
-            y:
-              reveal.preset === 'fade-up'
-                ? 28
-                : reveal.preset === 'fade-in-out'
-                  ? 12
-                  : 0,
-            x: reveal.preset === 'slide-in-right' ? 36 : 0,
-            scale:
-              reveal.preset === 'scale-pop'
-                ? 0.92
-                : reveal.preset === 'ken-burns'
-                  ? 1.06
-                  : 1,
-          });
+          // Normal progressive disclosure
+          if (index <= activeRevealIndex) {
+            gsap.set(targets, {
+              autoAlpha: 1,
+              x: 0,
+              y: 0,
+              scale: 1,
+              clearProps: 'filter',
+            });
+          } else {
+            gsap.set(targets, {
+              autoAlpha: 0,
+              y:
+                reveal.preset === 'fade-up'
+                  ? 28
+                  : reveal.preset === 'fade-in-out'
+                    ? 12
+                    : 0,
+              x: reveal.preset === 'slide-in-right' ? 36 : 0,
+              scale:
+                reveal.preset === 'scale-pop'
+                  ? 0.92
+                  : reveal.preset === 'ken-burns'
+                    ? 1.06
+                    : 1,
+            });
+          }
         }
       });
     };
@@ -233,28 +258,40 @@ export class GsapOrchestrator {
             container.querySelectorAll<HTMLElement>('[data-block-id]'),
           );
           const targetSet = new Set(targets);
-          const others = allBlocks.filter((el) => !targetSet.has(el));
-          // Fade out other steps completely, fade in and scale active step in center
+          // Find any container element for targets or others
+          const others = allBlocks.filter((el) => {
+            // Must not be in targetSet nor contain a target nor be inside a target
+            return !targetSet.has(el) && !targets.some((t) => t.contains(el) || el.contains(t));
+          });
+
+          // Stage 1: Previous step fades out and scales down smoothly
           tl.to(
             others,
             {
               autoAlpha: 0,
               scale: 0.94,
-              duration: reveal.duration * 0.7,
+              duration: Math.max(0.24, reveal.duration * 0.45),
+              ease: 'power2.in',
               pointerEvents: 'none',
+              overwrite: 'auto',
             },
             0,
-          ).fromTo(
+          );
+
+          // Stage 2: New active step fades in and scales to 1 in center stage
+          tl.fromTo(
             targets,
-            { autoAlpha: 0, scale: 0.94, y: 16 },
+            { autoAlpha: 0, scale: 0.94, y: 12 },
             {
               autoAlpha: 1,
               scale: 1,
               y: 0,
               duration: reveal.duration,
+              ease: reveal.ease || 'power3.out',
               pointerEvents: 'auto',
+              overwrite: 'auto',
             },
-            0.1,
+            Math.max(0.12, reveal.duration * 0.35),
           );
           break;
         }

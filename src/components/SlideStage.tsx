@@ -614,6 +614,7 @@ export function SlideStage({
             <div
               key={block.id}
               className="block-wrapper"
+              data-block-id={block.id}
               data-block-type={block.type}
             >
               {showCopyButtons && (
