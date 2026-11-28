@@ -189,11 +189,11 @@ slides:
   - id: slide-03-clicker-fsm
     slug: delivery-pilot-skool
     section: "03 · Delivery Pilot Community 🎥"
-    layout: top-down
+    layout: center-stage
     accent: emerald
     transition:
-      preset: slide-left
-      duration: 0.6
+      preset: fade
+      duration: 0.65
       ease: power3.out
     narrative:
       title: "🎥 All Session Videos Are on Delivery Pilot (Skool)!"
@@ -210,6 +210,11 @@ slides:
         tone: info
         title: "🎓 Join Delivery Pilot on Skool — All Videos Hosted Here! 🎥"
         body: "🔗 https://www.skool.com/delivery-pilot-8938  •  📺 Rewatch tonight's full recording, download templates, ask questions, and share what you build with the Cambridge AI Academy community! 🚀✨"
+        qrPosition: bottom
+        link:
+          url: "https://www.skool.com/delivery-pilot-8938"
+          label: "🎥 Open Skool Community"
+          copyLabel: "Copy link"
         qrCode:
           payload: "https://www.skool.com/delivery-pilot-8938"
           label: "🎥 Delivery Pilot Skool"
@@ -239,7 +244,7 @@ slides:
         src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1795817205899-clipboard-image.png"
         alt: "Delivery Pilot Skool community preview"
         caption: "🎥 Delivery Pilot on Skool — videos, templates & community in one place"
-        maxHeightPx: 260
+        maxHeightPx: 440
         align: center
     reveals:
       - id: rev-code
@@ -248,24 +253,24 @@ slides:
         trigger: auto-after-enter
         duration: 0.6
         ease: power3.out
-        presenterCue: "📱 Give everyone 15s to scan the Delivery Pilot Skool QR code for all session videos!"
+        presenterCue: "📱 Step 1: Give everyone 15s to scan the Delivery Pilot Skool QR code for all session videos!"
         beatBudgetSec: 25
       - id: rev-metrics
         targetIds: ["fsm-metrics"]
-        preset: stagger-children
+        preset: focus-dim-others
         trigger: clicker-next
         duration: 0.65
         stagger: 0.1
         ease: back.out(1.4)
-        presenterCue: "🎥 Highlight the recordings & templates — then ask everyone to network with each other on Skool every Sunday at 13:30 BST in the free cohorts!"
+        presenterCue: "🎥 Step 2: Highlight the recordings & templates — then ask everyone to network with each other on Skool every Sunday at 13:30 BST in the free cohorts!"
         beatBudgetSec: 25
       - id: rev-image
         targetIds: ["fsm-image"]
         preset: ken-burns
         trigger: clicker-next
-        duration: 1.2
+        duration: 1.1
         ease: power3.out
-        presenterCue: "🖼️ Show the Delivery Pilot preview on screen — this is where every session recording lives."
+        presenterCue: "🖼️ Step 3 (Center-stage visual): Centered preview on screen — this is where every session recording lives!"
         beatBudgetSec: 20
     pacing:
       minDurationSec: 30
