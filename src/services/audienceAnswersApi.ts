@@ -82,3 +82,24 @@ export async function fetchAudienceAnswers(
     answers: Array.isArray(body.answers) ? body.answers : [],
   };
 }
+
+export async function clearAudienceAnswers(
+  deckId: string,
+  slideId?: string,
+): Promise<{ ok: boolean; deletedCount: number; message: string }> {
+  const response = await fetch('/api/answers/clear', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ deckId, slideId }),
+  });
+
+  if (!response.ok) {
+    throw new Error(await readError(response));
+  }
+
+  return (await response.json()) as {
+    ok: boolean;
+    deletedCount: number;
+    message: string;
+  };
+}

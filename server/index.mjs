@@ -642,6 +642,56 @@ async function handleListAnswers(req, res) {
   }
 }
 
+async function handleClearAnswers(req, res) {
+  try {
+    const container = await getAzureAnswersContainerClient();
+    if (!container) {
+      return sendJson(res, 503, {
+        ok: false,
+        configured: false,
+        error:
+          'AZURE_STORAGE_CONNECTION_STRING is not configured, so audience answers cannot be deleted.',
+      });
+    }
+
+    const body = await readJsonBody(req, 100_000);
+    const deckId = String(body.deckId || '').trim();
+    const slideId = String(body.slideId || '').trim();
+
+    if (!deckId) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'deckId is required to clear answers.',
+      });
+    }
+
+    const prefix = slideId
+      ? `${ANSWERS_PREFIX}${sanitizeSegment(deckId, 'deck')}/${sanitizeSegment(slideId, 'slide')}/`
+      : `${ANSWERS_PREFIX}${sanitizeSegment(deckId, 'deck')}/`;
+
+    let deletedCount = 0;
+    for await (const blob of container.listBlobsFlat({ prefix })) {
+      try {
+        await container.deleteBlob(blob.name);
+        deletedCount += 1;
+      } catch {
+        // Continue clearing
+      }
+    }
+
+    return sendJson(res, 200, {
+      ok: true,
+      deletedCount,
+      message: `Cleared ${deletedCount} answer(s).`,
+    });
+  } catch (err) {
+    return sendJson(res, 500, {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
 function escapeXml(value) {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -1023,6 +1073,11 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/api/answers' && req.method === 'GET') {
     void handleListAnswers(req, res);
+    return;
+  }
+
+  if (pathname === '/api/answers/clear' && req.method === 'POST') {
+    void handleClearAnswers(req, res);
     return;
   }
 

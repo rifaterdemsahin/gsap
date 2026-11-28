@@ -5,11 +5,13 @@ import {
   MessageSquareText,
   Play,
   RefreshCw,
+  Trash2,
   X,
 } from 'lucide-react';
 import type { SlideNode } from '../schema/presentationSchema';
 import {
   fetchAudienceAnswers,
+  clearAudienceAnswers,
   type AudienceAnswerRecord,
 } from '../services/audienceAnswersApi';
 import { GsapOrchestrator } from '../engine/gsapOrchestrator';
@@ -42,6 +44,7 @@ export function AudienceAnswersDrawer({
   );
   const [error, setError] = useState<string | null>(null);
   const [configured, setConfigured] = useState(true);
+  const [clearing, setClearing] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
   const orchestratorRef = useRef<GsapOrchestrator | null>(null);
 
@@ -113,6 +116,22 @@ export function AudienceAnswersDrawer({
     orchestratorRef.current.playAnswerCascade(el);
   };
 
+  const handleClear = async () => {
+    if (!confirm('Clear all audience answers for this slide from Azure storage?')) {
+      return;
+    }
+    setClearing(true);
+    try {
+      await clearAudienceAnswers(deckId, slide.id);
+      setAnswers([]);
+      setStatus('ready');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setClearing(false);
+    }
+  };
+
   if (!open) return null;
 
   return (
@@ -132,6 +151,16 @@ export function AudienceAnswersDrawer({
               title="Replay the GSAP answer reveal animation"
             >
               <Play size={14} /> Reveal
+            </button>
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={() => void handleClear()}
+              disabled={answers.length === 0 || clearing}
+              title="Clear all answers for this slide from Azure storage"
+              style={{ color: '#fb7185', borderColor: 'rgba(251, 113, 133, 0.4)' }}
+            >
+              <Trash2 size={14} /> {clearing ? 'Clearing...' : 'Clear'}
             </button>
             <button type="button" className="btn" onClick={() => void load()}>
               <RefreshCw size={14} />

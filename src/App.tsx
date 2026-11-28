@@ -999,7 +999,13 @@ export function App() {
         open={activeDrawer === 'responses'}
         deckId={state.deck.meta.id}
         deckTitle={state.deck.meta.title}
-        slide={state.deck.slides[state.slideIndex]}
+        slide={
+          state.deck.slides[state.slideIndex]?.id === 'slide-07-interactive' &&
+          !state.deck.slides[state.slideIndex]?.audienceQuestion
+            ? (state.deck.slides.find((s) => s.id === 'slide-06-closing') ??
+              state.deck.slides[state.slideIndex])
+            : state.deck.slides[state.slideIndex]
+        }
         onClose={() => setActiveDrawer('none')}
       />
 

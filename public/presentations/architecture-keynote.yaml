@@ -543,6 +543,11 @@ slides:
       title: "🎓 This Is an Interactive Training"
       summary: "🙋 We ask questions — and we expect you to answer. Scan the answer board, register your name, and watch the room's responses appear live on stage!"
       speakerNotes: "Make it explicit: this is not a passive lecture. We ask questions and expect the audience to answer. Point everyone to the answer board QR/link, ask them to register their name, and explain that their responses will be revealed live on the presenter screen."
+    audienceQuestion:
+      id: q-evolution-handover
+      prompt: "🤖 What is the first workflow you would hand over to an AI agent — and what would you keep human?"
+      placeholder: "e.g. Hand over weekly reporting; keep client strategy human."
+      maxLength: 500
     blocks:
       - id: interactive-hero
         type: hero
