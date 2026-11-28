@@ -82,16 +82,16 @@ slides:
   - id: slide-02-architecture
     slug: introduction
     section: "02 · Introduction 👋"
-    layout: top-down
+    layout: center-stage
     accent: violet
     transition:
-      preset: slide-left
+      preset: fade
       duration: 0.65
       ease: power3.out
     narrative:
       title: "🎤 Introductions — Meet the Room!"
       summary: "🤝 Please introduce yourself to everyone: who you are, why you are here, and what you want to learn tonight! ✨"
-      speakerNotes: "Invite attendees around the room to briefly introduce themselves: who they are, why they joined Cambridge AI Academy, and what they want to learn."
+      speakerNotes: "Step through each prompt in the center: Who are you, why are you here, and what do you want to learn."
     audienceQuestion:
       id: q-intro-learner
       prompt: "🙋 Introduce yourself in one line — who are you, and what do you want to learn tonight?"
@@ -103,24 +103,24 @@ slides:
         heading: "💬 Share 3 Quick Things About Yourself"
         nodes:
           - id: n-schema
-            label: "👤 Who Are You?"
+            label: "👤 1 · Who Are You?"
             role: "Your name, background & what you're working on or studying 🚀"
             emphasis: true
           - id: n-fsm
-            label: "🧭 Why Are You Here?"
+            label: "🧭 2 · Why Are You Here?"
             role: "What inspired you to join Cambridge AI Academy tonight? 💡"
             emphasis: true
           - id: n-gsap
-            label: "🎯 What Do You Want to Learn?"
+            label: "🎯 3 · What Do You Want to Learn?"
             role: "One AI skill, tool, or project goal you want to build 🧠✨"
             emphasis: true
           - id: n-telemetry
-            label: "🤝 Connect & Team Up"
+            label: "🤝 4 · Connect & Team Up"
             role: "Spot someone with a shared goal and collaborate during the session! 🌐"
             emphasis: false
       - id: arch-bullets
         type: bullet-list
-        heading: "👥 Hosts, Links & Community Recordings"
+        heading: "👥 Hosts, Follow-Up & Recorded Videos"
         items:
           - title: "👨‍🏫 Instructor — Rifat Erdem Sahin"
             detail: "Connect on LinkedIn: linkedin.com/in/rifaterdemsahin 🔗 — Scan the QR code to stay in touch & follow AI engineering updates! 🚀"
@@ -137,7 +137,7 @@ slides:
               label: "🔗 Marianna"
               caption: "Scan to connect"
           - title: "📧 Email Follow-Up, 📄 Paper on Table & 🎥 Skool Videos"
-            detail: "📄 Check the paper sheet on your table for all quick links — plus we will send an email to everyone with every link from this presentation and all recorded videos on our Delivery Pilot Skool community (skool.com/delivery-pilot-8938)! 🎓✨"
+            detail: "📄 Check the paper sheet on your table for all quick links — plus we send every link & recorded video on our Delivery Pilot Skool community (skool.com/delivery-pilot-8938)! 🎓✨"
             tag: "📄 + 📧 + 🎥"
             actionButton:
               label: "📧 Send Follow-Up Email"
@@ -147,7 +147,7 @@ slides:
         src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1795817317627-clipboard-image.png"
         alt: "Cambridge AI Academy hosts and community links"
         caption: "🔗 Meet the hosts — connect on LinkedIn & join the community"
-        maxHeightPx: 240
+        maxHeightPx: 320
         align: center
     reveals:
       - id: rev-pipeline
@@ -157,24 +157,24 @@ slides:
         duration: 0.65
         stagger: 0.12
         ease: power3.out
-        presenterCue: "🎤 Go around the room: Who are you, why are you here, and what do you want to learn?"
+        presenterCue: "🎤 Step 1: Go around the room — Who are you, why are you here, and what do you want to learn?"
         beatBudgetSec: 25
       - id: rev-bullets
         targetIds: ["arch-bullets"]
-        preset: slide-in-right
+        preset: focus-dim-others
         trigger: clicker-next
         duration: 0.6
         stagger: 0.1
         ease: power3.out
-        presenterCue: "✨ Press N to reveal the quick intro tips."
+        presenterCue: "✨ Step 2 (Fade previous, fade in hosts): Connect with Rifat & Marianna on LinkedIn."
         beatBudgetSec: 30
       - id: rev-arch-image
         targetIds: ["arch-image"]
-        preset: fade-in-out
+        preset: focus-dim-others
         trigger: clicker-next
-        duration: 0.8
+        duration: 0.75
         ease: power3.out
-        presenterCue: "🖼️ Show the hosts preview — point people to LinkedIn and the community links."
+        presenterCue: "🖼️ Step 3 (Fade previous, fade in visual): Show the community visual and welcome everyone!"
         beatBudgetSec: 20
     pacing:
       minDurationSec: 35

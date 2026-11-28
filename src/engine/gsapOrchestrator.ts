@@ -234,11 +234,27 @@ export class GsapOrchestrator {
           );
           const targetSet = new Set(targets);
           const others = allBlocks.filter((el) => !targetSet.has(el));
-          tl.to(others, { opacity: 0.35, duration: 0.35 }, 0).fromTo(
-            targets,
-            { autoAlpha: 0, scale: 0.96 },
-            { autoAlpha: 1, scale: 1, opacity: 1 },
+          // Fade out other steps completely, fade in and scale active step in center
+          tl.to(
+            others,
+            {
+              autoAlpha: 0,
+              scale: 0.94,
+              duration: reveal.duration * 0.7,
+              pointerEvents: 'none',
+            },
             0,
+          ).fromTo(
+            targets,
+            { autoAlpha: 0, scale: 0.94, y: 16 },
+            {
+              autoAlpha: 1,
+              scale: 1,
+              y: 0,
+              duration: reveal.duration,
+              pointerEvents: 'auto',
+            },
+            0.1,
           );
           break;
         }

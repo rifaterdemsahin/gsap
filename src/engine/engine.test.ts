@@ -106,7 +106,11 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
       expect(introImage.align).toBe('center');
     }
     expect(
-      introSlide.reveals.some((reveal) => reveal.preset === 'fade-in-out'),
+      introSlide.reveals.some(
+        (reveal) =>
+          reveal.preset === 'fade-in-out' ||
+          reveal.preset === 'focus-dim-others',
+      ),
     ).toBe(true);
 
     const skoolSlide = deck.slides[2];
