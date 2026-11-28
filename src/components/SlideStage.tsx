@@ -402,7 +402,12 @@ export function SlideStage({
     if (!el || !orchestrator) return;
 
     orchestrator.bindContainer(el);
-    orchestrator.syncInitialRevealVisibility(el, slide.reveals, revealIndex);
+    orchestrator.syncInitialRevealVisibility(
+      el,
+      slide.reveals,
+      revealIndex,
+      slide.layout === 'center-stage',
+    );
     orchestrator.playSlideEntrance(el, slide.transition, direction);
 
     // If auto-reveals fired on mount, animate the active reveal smoothly
@@ -446,20 +451,22 @@ export function SlideStage({
     let shouldWave = false;
 
     const prev = prevRevealRef.current;
-    if (revealIndex > prev) {
-      for (let i = prev + 1; i <= revealIndex; i += 1) {
-        const step = slide.reveals[i];
-        if (step) {
-          orchestrator.playRevealStep(el, step);
-          if (revealTouchesHero(step.targetIds, waveHeroIds)) {
-            shouldWave = true;
-          }
-        }
-      }
-    } else if (revealIndex < prev) {
-      for (let i = prev; i > revealIndex; i -= 1) {
-        const step = slide.reveals[i];
-        if (step) orchestrator.reverseRevealStep(el, step);
+    if (revealIndex !== prev) {
+      const stepDirection: 1 | -1 = revealIndex > prev ? 1 : -1;
+      orchestrator.transitionStep(
+        el,
+        slide,
+        prev,
+        revealIndex,
+        stepDirection,
+      );
+
+      const activeReveal = slide.reveals[revealIndex];
+      if (
+        activeReveal &&
+        revealTouchesHero(activeReveal.targetIds, waveHeroIds)
+      ) {
+        shouldWave = true;
       }
     }
 
@@ -468,7 +475,7 @@ export function SlideStage({
     }
 
     prevRevealRef.current = revealIndex;
-  }, [revealIndex, navigationEpoch, slide.reveals]);
+  }, [revealIndex, navigationEpoch, slide]);
 
   // X shows the slide's audience question + QR on demand.
   useEffect(() => {

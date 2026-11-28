@@ -43,18 +43,24 @@ export class GsapOrchestrator {
     container: HTMLElement,
     reveals: RevealTrigger[],
     activeRevealIndex: number,
+    isCenterStage = false,
   ): void {
-    const isStepByStepSlide = reveals.some(
-      (r) => r.preset === 'focus-dim-others',
-    );
+    const isSequentialStage =
+      isCenterStage ||
+      reveals.some(
+        (r) =>
+          r.preset === 'focus-dim-others' ||
+          r.preset === 'slide-in-right' ||
+          r.preset === 'fade-in-out',
+      );
 
     const run = () => {
       reveals.forEach((reveal, index) => {
         const targets = this.resolveTargets(container, reveal.targetIds);
         if (targets.length === 0) return;
 
-        if (isStepByStepSlide) {
-          // On step-by-step sequential slides, ONLY the active step is visible
+        if (isSequentialStage) {
+          // On sequential center-stage slides, ONLY the active reveal target is visible
           if (index === activeRevealIndex) {
             gsap.set(targets, {
               autoAlpha: 1,
@@ -72,18 +78,20 @@ export class GsapOrchestrator {
             });
           }
         } else {
-          // Normal progressive disclosure
+          // Normal additive progressive disclosure (e.g. bullet lists, grids)
           if (index <= activeRevealIndex) {
             gsap.set(targets, {
               autoAlpha: 1,
               x: 0,
               y: 0,
               scale: 1,
+              pointerEvents: 'auto',
               clearProps: 'filter',
             });
           } else {
             gsap.set(targets, {
               autoAlpha: 0,
+              pointerEvents: 'none',
               y:
                 reveal.preset === 'fade-up'
                   ? 28
@@ -164,6 +172,115 @@ export class GsapOrchestrator {
             { autoAlpha: 1, scale: 1, filter: 'blur(0px)' },
           );
           break;
+      }
+    };
+
+    if (this.ctx) {
+      this.ctx.add(execute);
+    } else {
+      execute();
+    }
+
+    this.activeTimeline = tl;
+    return tl;
+  }
+
+  /**
+   * Orchestrates a single deterministic step transition:
+   * Cross-fades the previous reveal step out and transitions the incoming reveal step in.
+   * Completely eliminates stranded opacities and overlapping text/cards/badges.
+   */
+  public transitionStep(
+    container: HTMLElement,
+    slide: SlideNode,
+    fromRevealIndex: number,
+    toRevealIndex: number,
+    direction: 1 | -1,
+  ): gsap.core.Timeline {
+    this.fastForwardActive();
+
+    const isCenterStage = slide.layout === 'center-stage';
+    const isSequential =
+      isCenterStage ||
+      slide.reveals.some(
+        (r) =>
+          r.preset === 'focus-dim-others' ||
+          r.preset === 'slide-in-right' ||
+          r.preset === 'fade-in-out',
+      );
+
+    const tl = gsap.timeline();
+    const execute = () => {
+      // 1. Identify incoming targets
+      const incomingReveal = slide.reveals[toRevealIndex];
+      const incomingTargets = incomingReveal
+        ? this.resolveTargets(container, incomingReveal.targetIds)
+        : [];
+      const incomingTargetSet = new Set(incomingTargets);
+
+      if (isSequential) {
+        // Find all block wrappers and cards in the slide
+        const allBlocks = Array.from(
+          container.querySelectorAll<HTMLElement>('[data-block-id]'),
+        );
+
+        // Outgoing elements: all blocks that are NOT part of the incoming target
+        const outgoingBlocks = allBlocks.filter(
+          (el) =>
+            !incomingTargetSet.has(el) &&
+            !incomingTargets.some((t) => t.contains(el) || el.contains(t)),
+        );
+
+        // Step 1: Fade out previous blocks immediately and disable pointer events
+        if (outgoingBlocks.length > 0) {
+          tl.to(
+            outgoingBlocks,
+            {
+              autoAlpha: 0,
+              scale: 0.94,
+              duration: 0.28,
+              ease: 'power2.in',
+              pointerEvents: 'none',
+              overwrite: 'auto',
+            },
+            0,
+          );
+        }
+
+        // Step 2: Fade in incoming blocks into center stage cleanly
+        if (incomingTargets.length > 0 && incomingReveal) {
+          tl.fromTo(
+            incomingTargets,
+            {
+              autoAlpha: 0,
+              scale: 0.94,
+              y: direction > 0 ? 14 : -14,
+            },
+            {
+              autoAlpha: 1,
+              scale: 1,
+              y: 0,
+              duration: Math.max(0.4, incomingReveal.duration || 0.5),
+              ease: incomingReveal.ease || 'power3.out',
+              pointerEvents: 'auto',
+              overwrite: 'auto',
+            },
+            outgoingBlocks.length > 0 ? 0.16 : 0,
+          );
+        }
+      } else {
+        // Additive mode: when stepping forward, reveal the incoming step
+        if (direction > 0 && incomingReveal) {
+          this.playRevealStep(container, incomingReveal);
+        } else if (direction < 0) {
+          // When stepping backward in additive mode, hide the undone steps
+          for (let i = fromRevealIndex; i > toRevealIndex; i -= 1) {
+            const stepToUndo = slide.reveals[i];
+            if (stepToUndo) {
+              this.reverseRevealStep(container, stepToUndo);
+            }
+          }
+        }
       }
     };
 
