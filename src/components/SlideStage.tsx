@@ -211,7 +211,7 @@ function renderVisualBlock(
         <div
           key={block.id}
           data-block-id={block.id}
-          className={`callout-card tone-${block.tone}`}
+          className={`callout-card tone-${block.tone} qr-pos-${block.qrPosition ?? 'side'}`}
         >
           <div className="callout-content">
             <div className="callout-title">{block.title}</div>
@@ -220,11 +220,13 @@ function renderVisualBlock(
             {block.countdown && <StartCountdown {...block.countdown} />}
           </div>
           {block.qrCode && (
-            <QrCodeBadge
-              payload={block.qrCode.payload}
-              label={block.qrCode.label}
-              caption={block.qrCode.caption}
-            />
+            <div className="callout-qr-wrapper">
+              <QrCodeBadge
+                payload={block.qrCode.payload}
+                label={block.qrCode.label}
+                caption={block.qrCode.caption}
+              />
+            </div>
           )}
         </div>
       );

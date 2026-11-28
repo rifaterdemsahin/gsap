@@ -641,6 +641,30 @@ body,
   gap: 20px;
 }
 
+.callout-card.qr-pos-bottom {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.callout-card.qr-pos-bottom .callout-content {
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.callout-card.qr-pos-bottom .callout-link-row {
+  justify-content: center;
+}
+
+.callout-card.qr-pos-bottom .callout-qr-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 4px;
+}
+
 .callout-content {
   display: flex;
   flex-direction: column;

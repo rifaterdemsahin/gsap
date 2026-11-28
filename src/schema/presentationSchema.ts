@@ -154,6 +154,7 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
     tone: z.enum(['info', 'insight', 'warning', 'dynamic']).default('insight'),
     title: z.string(),
     body: z.string(),
+    qrPosition: z.enum(['side', 'bottom']).default('side').optional(),
     qrCode: z
       .object({
         payload: z.string().min(1),
