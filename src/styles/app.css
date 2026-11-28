@@ -267,8 +267,32 @@ body,
 .slide-blocks .block-wrapper[data-block-type='hero'],
 .slide-blocks .block-wrapper[data-block-type='callout'],
 .slide-blocks .block-wrapper[data-block-type='architecture-flow'],
-.slide-blocks .block-wrapper[data-block-type='code-snippet'] {
+.slide-blocks .block-wrapper[data-block-type='code-snippet'],
+.slide-blocks .block-wrapper[data-block-type='image'] {
   flex-basis: 100%;
+}
+
+/* Center-stage focal layout: every block wrapper takes full centered width */
+.slide-container.layout-center-stage .slide-blocks {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  justify-items: center;
+  align-items: center;
+}
+
+.slide-container.layout-center-stage .slide-blocks .block-wrapper {
+  grid-column: 1;
+  grid-row: 1; /* Stack all sequential steps directly on the exact center */
+  width: 100%;
+  max-width: 900px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .block-actions {
