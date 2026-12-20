@@ -36,6 +36,7 @@ const PORT = Number(process.env.TEST_PORT || 30418);
 const BASE_URL = process.env.BASE_URL || `http://127.0.0.1:${PORT}`;
 const ONLY_DECK = option('--deck');
 const MAX_STEPS_PER_DECK = 400;
+const PARALLEL_DECKS = Math.max(1, Number(process.env.PARALLEL_DECKS) || 4);
 
 // Hosts the test machine may not reach (CDNs, Azure, Gemini, Fly). Failures there are
 // reported as warnings, not errors, because they depend on the network, not on the code.
@@ -73,7 +74,7 @@ async function checkBackend(decks) {
     { method: 'GET', path: '/api/health', json: true },
     { method: 'GET', path: '/api/slide-order?deckId=intro-deck', json: true },
     { method: 'GET', path: '/api/page-feedback', json: true },
-    { method: 'GET', path: '/api/answers?deck=intro-deck&slide=s1', json: true },
+    { method: 'GET', path: '/api/answers?deckId=intro-deck&slideId=s1', json: true },
     { method: 'GET', path: '/api/media', json: true },
     { method: 'POST', path: '/api/ask', json: true, body: { question: 'What is an agent?', slideTitle: 'Test', deckTitle: 'Test' } },
     { method: 'POST', path: '/api/answers', json: true, body: {} }, // invalid body → must be 4xx, not 5xx
@@ -191,7 +192,7 @@ async function runDeck(browser, deck) {
       result.warnings.push(`[${slideLabel}] external resource failed: ${loc}`);
       return;
     }
-    (type === 'error' ? result.errors : result.warnings).push(`[${slideLabel}] console.${type}: ${text}`);
+    (type === 'error' ? result.errors : result.warnings).push(`[${slideLabel}] console.${type}: ${text}${loc ? ` (${loc})` : ''}`);
   });
   page.on('requestfailed', (req) => {
     const msg = `[${slideLabel}] request failed: ${req.method()} ${req.url()} (${req.failure()?.errorText})`;
@@ -274,6 +275,17 @@ async function runDeck(browser, deck) {
   return result;
 }
 
+// Prefer Playwright's pinned Chromium; fall back to the installed Google Chrome.
+async function launchBrowser() {
+  try {
+    return await chromium.launch();
+  } catch (err) {
+    if (!/Executable doesn't exist/.test(err.message)) throw err;
+    log("ℹ️  Playwright's Chromium is not installed, using Google Chrome");
+    return chromium.launch({ channel: 'chrome' });
+  }
+}
+
 async function runExtraPages(browser) {
   const pages = ['/feedback', '/gallery', '/?mode=audience&deck=./presentations/session-01.yaml&slide=s1'];
   for (const p of pages) {
@@ -287,7 +299,7 @@ async function runExtraPages(browser) {
       if (EXPECTED_CONSOLE.some((re) => re.test(text))) return;
       const loc = msg.location()?.url || '';
       if (loc && EXTERNAL_OK(loc)) result.warnings.push(`external: ${text}`);
-      else result.errors.push(`console.error: ${text}`);
+      else result.errors.push(`console.error: ${text}${loc ? ` (${loc})` : ''}`);
     });
     page.on('response', (res) => {
       if (res.status() >= 400 && res.status() !== 503 && !EXTERNAL_OK(res.url()))
@@ -344,8 +356,12 @@ async function main() {
     await checkBackend(decks);
 
     log('\n🖥️  Frontend checks');
-    const browser = await chromium.launch();
-    for (const deck of decks) {
+    const browser = await launchBrowser();
+    // Each deck has its own browser context, so decks can run side by side.
+    const queue = [...decks];
+    const runNext = async () => {
+      const deck = queue.shift();
+      if (!deck) return;
       const r = await runDeck(browser, deck);
       report.decks.push(r);
       errorCount += r.errors.length;
@@ -353,7 +369,9 @@ async function main() {
         `${r.errors.length ? '❌' : '✅'} ${deck.id} — ${r.slidesVisited}/${r.totalSlides ?? '?'} slides, ${r.errors.length} errors, ${r.warnings.length} warnings`,
       );
       for (const e of [...new Set(r.errors)].slice(0, 20)) log(`     ${e}`);
-    }
+      await runNext();
+    };
+    await Promise.all(Array.from({ length: PARALLEL_DECKS }, runNext));
     if (!ONLY_DECK) await runExtraPages(browser);
     await browser.close();
   } finally {
