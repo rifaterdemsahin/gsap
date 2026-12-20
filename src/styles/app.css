@@ -3504,3 +3504,15 @@ html[data-reduced-motion='on'] *::after {
   justify-content: flex-start;
   width: 100%;
 }
+
+/* ux-hud-density: corner pills (feedback dock, quick review) sit above the HUD, not on top of it */
+body:has(.bottom-hud) #kdFbDock {
+  bottom: 88px !important;
+}
+/* Quick-review pill clears both the HUD and the zoom controls (bottom: 72px) */
+body:has(.bottom-hud) .quick-review-bar {
+  bottom: 128px;
+}
+body:has(.bottom-hud) #kdFbPanel {
+  bottom: 136px !important;
+}
