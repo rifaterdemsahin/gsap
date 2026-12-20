@@ -98,6 +98,26 @@ type DrawerType =
   | 'changelog';
 
 const SETTINGS_STORAGE_KEY = 'kineticdeck_ui_settings_v1';
+const LAST_POSITION_KEY = 'kineticdeck_last_position_v1';
+
+interface SavedPosition {
+  deckUrl: string;
+  slideIndex: number;
+}
+
+function loadSavedPosition(): SavedPosition | null {
+  try {
+    const raw = window.localStorage.getItem(LAST_POSITION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedPosition>;
+    if (typeof parsed.deckUrl === 'string' && typeof parsed.slideIndex === 'number') {
+      return { deckUrl: parsed.deckUrl, slideIndex: Math.max(0, Math.floor(parsed.slideIndex)) };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 function loadSavedUiSettings(): UiSettings {
   try {
@@ -237,7 +257,7 @@ export function App() {
     apiKey: import.meta.env.VITE_LLM_API_KEY || '',
   });
 
-  const loadDeckUrl = useCallback(async (url: string) => {
+  const loadDeckUrl = useCallback(async (url: string, restoreSlideIndex?: number) => {
     try {
       setLoadError(null);
       const result = await loadPresentationFromUrl(url);
@@ -245,13 +265,26 @@ export function App() {
       setActiveDeckUrl(url);
       setDeckSourcePath(url.replace(/^\.\//, 'public/'));
       dispatch({ type: 'INIT', deck: result.deck });
+      if (
+        typeof restoreSlideIndex === 'number' &&
+        restoreSlideIndex > 0 &&
+        result.deck.slides.length > 0
+      ) {
+        const clamped = Math.min(restoreSlideIndex, result.deck.slides.length - 1);
+        dispatch({ type: 'GOTO_SLIDE', slideIndex: clamped });
+      }
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : String(err));
     }
   }, []);
 
   useEffect(() => {
-    void loadDeckUrl(DEFAULT_DECK_URL);
+    const saved = loadSavedPosition();
+    if (saved) {
+      void loadDeckUrl(saved.deckUrl, saved.slideIndex);
+    } else {
+      void loadDeckUrl(DEFAULT_DECK_URL);
+    }
     fetch('./presentations/decks.json')
       .then((r) => (r.ok ? r.json() : []))
       .then((list: DeckCatalogEntry[]) => {
@@ -261,6 +294,22 @@ export function App() {
         // Catalog optional fallback
       });
   }, [loadDeckUrl]);
+
+  // Remember active deck and slide index across browser refreshes
+  useEffect(() => {
+    if (!state || state.phase === 'DYNAMIC_SHOW_BUFFER') return;
+    try {
+      window.localStorage.setItem(
+        LAST_POSITION_KEY,
+        JSON.stringify({
+          deckUrl: activeDeckUrl,
+          slideIndex: state.slideIndex,
+        }),
+      );
+    } catch {
+      // Ignore storage quota / private mode errors
+    }
+  }, [activeDeckUrl, state?.slideIndex, state?.phase]);
 
   // Live presentation clock & relative update timestamp refresh
   useEffect(() => {
