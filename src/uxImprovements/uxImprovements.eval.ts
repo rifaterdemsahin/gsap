@@ -4,8 +4,8 @@
  * Run with `npm run eval`. Unlike unit tests these score the *quality* of the
  * output against the real repository:
  *  1. Grounding — every evidence path exists and every line hint is in range.
- *  2. Claim freshness — the slide-budget numbers quoted in the catalog still
- *     match the YAML decks.
+ *  2. Claim freshness — each finding is still an open problem in the code
+ *     (a failing check means it shipped and should leave the catalog).
  *  3. Prompt rubric — the full prompt (all items) is complete, faithful and
  *     within a size budget an agent can take in one go.
  *  4. Page freshness — public/ux-improvements.html was rebuilt from the
@@ -14,7 +14,6 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import yaml from 'js-yaml';
 import { UX_IMPROVEMENTS } from './catalog';
 import { buildImplementationPrompt, GUARDRAILS } from './promptBuilder';
 
@@ -34,39 +33,47 @@ describe('📊 Eval 1 · evidence grounding', () => {
       });
     }
   }
-
-  it('code claims still hold', () => {
-    const adapter = read('src/engine/clickerAdapter.ts');
-    expect(adapter).toMatch(/Backspace: 'PREV'/);
-    expect(adapter).not.toMatch(/\bHome:/);
-    expect(read('src/App.tsx')).toContain('shortcut="Home / Reset"');
-    expect(read('src/styles/app.css')).toContain('--text-muted: #64748b');
-    const src = fs.readdirSync(path.join(ROOT, 'src'), { recursive: true }) as string[];
-    const code = src
-      .filter((f) => /\.(tsx?)$/.test(f) && !f.includes('uxImprovements'))
-      .map((f) => read(path.join('src', f)))
-      .join('\n');
-    expect(code).not.toMatch(/componentDidCatch/);
-    expect(code).not.toMatch(/wakeLock/);
-  });
 });
 
-type Slide = { id: string; blocks?: unknown[] };
-const blockCount = (deck: string, slideId: string) => {
-  const d = yaml.load(read(`public/presentations/${deck}`)) as { slides: Slide[] };
-  return d.slides.find((s) => s.id === slideId)?.blocks?.length;
+/** Source text with comments stripped. */
+const code = (f: string) =>
+  read(f)
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\/.*$/gm, '');
+
+/**
+ * Each check proves a finding is still open. When one fails, that improvement
+ * has shipped: remove it from catalog.ts and run `npm run build:ux`.
+ */
+const STILL_OPEN: Record<string, () => boolean> = {
+  'ux-media-delete-guard': () => !/useTwoStepConfirm/.test(code('src/components/MediaLibraryDrawer.tsx')),
+  'ux-static-pages-native-dialogs': () => /\b(confirm|prompt)\(/.test(read('public/gallery.html')),
+  'ux-drawer-close-labels': () => {
+    const s = code('src/components/SettingsDrawer.tsx');
+    const i = s.indexOf('<X size');
+    return i > 0 && !/aria-label|title=/.test(s.slice(s.lastIndexOf('<button', i), i));
+  },
+  'ux-form-label-association': () => !/htmlFor/.test(code('src/components/SendEmailDrawer.tsx')),
+  'ux-email-send-preview': () => /includes\('@'\)/.test(code('src/components/SendEmailDrawer.tsx')),
+  'ux-ask-ai-cancel': () => !/AbortController/.test(code('src/components/DynamicBufferDrawer.tsx')),
+  'ux-image-load-fallback': () => !/onError/.test(code('src/components/SlideStage.tsx')),
+  'ux-gallery-keyboard-dropzone': () => !/dz\.addEventListener\('keydown'/.test(read('public/gallery.html')),
+  'ux-static-toasts-live': () => read('public/feedback.html').includes('<div class="toast" id="toast"></div>'),
+  'ux-live-document-title': () => {
+    const files = (fs.readdirSync(path.join(ROOT, 'src'), { recursive: true }) as string[]).filter((f) =>
+      /\.tsx?$/.test(f),
+    );
+    return !files.some((f) => /document\.title\s*=/.test(code(path.join('src', f))));
+  },
 };
 
-describe('📊 Eval 2 · slide-budget claims match the decks', () => {
-  it.each([
-    ['architecture-keynote.yaml', 'slide-03-clicker-fsm', 9],
-    ['architecture-keynote.yaml', 'slide-02-architecture', 7],
-    ['architecture-keynote.yaml', 'slide-06-closing', 7],
-    ['architecture-keynote.yaml', 'slide-02b-ikigai', 6],
-    ['architecture-keynote.yaml', 'slide-04-dynamic-buffer', 5],
-    ['session-02.yaml', 's02-signals', 10],
-  ])('%s %s has %i blocks', (deck, slide, n) => {
-    expect(blockCount(deck, slide)).toBe(n);
+describe('📊 Eval 2 · every finding is still open', () => {
+  it('every catalog item has a freshness check', () => {
+    expect(Object.keys(STILL_OPEN).sort()).toEqual(UX_IMPROVEMENTS.map((i) => i.id).sort());
+  });
+
+  it.each(Object.keys(STILL_OPEN))('%s is still an open problem in the code', (id) => {
+    expect(STILL_OPEN[id](), `${id} looks fixed: remove it from catalog.ts`).toBe(true);
   });
 });
 

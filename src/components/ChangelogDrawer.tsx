@@ -1,5 +1,6 @@
 import { History, X, ExternalLink, ArrowRight, Sparkles } from 'lucide-react';
 import type { SlideNode } from '../schema/presentationSchema';
+import { DrawerPanel } from './DrawerPanel';
 
 export interface ChangelogItem {
   hash: string;
@@ -75,7 +76,7 @@ export function ChangelogDrawer({
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
-      <aside className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+      <DrawerPanel className="drawer-panel" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
           <div className="drawer-title">
             <History size={18} color="#38bdf8" />
@@ -141,7 +142,7 @@ export function ChangelogDrawer({
             })}
           </div>
         </div>
-      </aside>
+      </DrawerPanel>
     </div>
   );
 }

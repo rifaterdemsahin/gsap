@@ -23,33 +23,21 @@ slides:
     blocks:
       - id: outro-flow
         type: architecture-flow
-        heading: "🎯 Your 3 Action Steps This Week — Scan & Go! 📱"
+        heading: "🎯 Your 3 Action Steps This Week 📱"
         nodes:
           - id: o1
             label: "🔍 1. Spot 1 Bottleneck"
-            role: "Pick one repetitive task eating hours every week & revisit all 12 slide decks live! 🚀"
+            role: "Pick one repetitive task eating hours every week & revisit all 12 slide decks live (QR on the next slide)! 🚀"
             emphasis: true
-            qrCode:
-              payload: "https://kineticdeck-gsap.fly.dev/"
-              label: "🚀 Live Slide Decks"
-              caption: "Scan for slides"
           - id: o2
             label: "2. Ship 1 Small Pilot (GitHub)"
             role: "Fork the open-source GitHub repo, build a focused agent loop & review with your team! 🧪🛠️"
             emphasis: true
             icon: github
-            qrCode:
-              payload: "https://github.com/rifaterdemsahin/gsap"
-              label: "GitHub Repo"
-              caption: "Scan for code"
           - id: o3
             label: "🎥 3. Share on Delivery Pilot Skool"
             role: "Watch all recorded videos & post your progress in Delivery Pilot Skool! 🎓✨"
             emphasis: true
-            qrCode:
-              payload: "https://www.skool.com/delivery-pilot-8938"
-              label: "🎥 Delivery Pilot Skool"
-              caption: "Scan for videos"
       - id: outro-skool
         type: callout
         tone: info
@@ -76,6 +64,60 @@ slides:
         ease: back.out(1.4)
         presenterCue: "🎥 Press N to show the Skool QR code & video recording reminder."
     pacing: { minDurationSec: 25, targetDurationSec: 55, maxDurationSec: 80, targetWpm: 140, cuePhrases: ["key takeaways", "delivery pilot skool"] }
+
+  - id: outro-01b-links
+    slug: links
+    section: "Outro · Links 🔗"
+    layout: center-stage
+    accent: cyan
+    transition: { preset: fade, duration: 0.6, ease: power3.out }
+    narrative:
+      title: "🔗 Scan & Go — One Link at a Time"
+      summary: "📱 The live slide decks and the open-source GitHub repo, one QR code per click so everyone knows exactly what to scan."
+      speakerNotes: "Show one QR at a time: first the live slide decks, then the GitHub repo. Give the room ~10 seconds per code before clicking on."
+    blocks:
+      - id: links-live-slides
+        type: callout
+        tone: info
+        title: "🚀 Revisit All 12 Slide Decks Live"
+        body: "🔗 https://kineticdeck-gsap.fly.dev/  •  Every deck from tonight, live in your browser. ✨"
+        link:
+          url: "https://kineticdeck-gsap.fly.dev/"
+          label: "🚀 Open Live Slide Decks"
+          copyLabel: "Copy link"
+        qrCode:
+          payload: "https://kineticdeck-gsap.fly.dev/"
+          label: "🚀 Live Slide Decks"
+          caption: "Scan for slides"
+      - id: links-github
+        type: callout
+        tone: insight
+        title: "🛠️ Fork the Open-Source GitHub Repo"
+        body: "🔗 https://github.com/rifaterdemsahin/gsap  •  Build your own focused agent loop & review it with your team! 🧪"
+        link:
+          url: "https://github.com/rifaterdemsahin/gsap"
+          label: "🛠️ Open GitHub Repo"
+          copyLabel: "Copy link"
+        qrCode:
+          payload: "https://github.com/rifaterdemsahin/gsap"
+          label: "GitHub Repo"
+          caption: "Scan for code"
+    reveals:
+      - id: links-r1
+        targetIds: ["links-live-slides"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "📱 QR 1/2: live slide decks — give the room ~10 seconds to scan."
+      - id: links-r2
+        targetIds: ["links-github"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🛠️ QR 2/2: the GitHub repo — fork it and ship one small pilot this week."
+    pacing: { minDurationSec: 15, targetDurationSec: 30, maxDurationSec: 50, targetWpm: 130, cuePhrases: ["slide decks", "github"] }
 
   - id: outro-02-invite
     slug: next-session-invite

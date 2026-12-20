@@ -13,6 +13,7 @@ import {
   ClipboardPaste,
 } from 'lucide-react';
 import type { VisualBlock } from '../schema/presentationSchema';
+import { DrawerPanel } from './DrawerPanel';
 
 export interface MediaAsset {
   name: string;
@@ -258,7 +259,7 @@ export function MediaLibraryDrawer({
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
-      <aside className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+      <DrawerPanel className="drawer-panel" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
           <div className="drawer-title">
             <ImageIcon size={18} color="#22d3ee" />
@@ -474,7 +475,7 @@ export function MediaLibraryDrawer({
             })}
           </div>
         </div>
-      </aside>
+      </DrawerPanel>
     </div>
   );
 }

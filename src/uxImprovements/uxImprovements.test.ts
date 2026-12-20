@@ -28,7 +28,7 @@ describe('📝 buildImplementationPrompt', () => {
   });
 
   it('includes only the selected items, with evidence and criteria', () => {
-    const picked = [byId('ux-restart-guard'), byId('ux-backspace-prev')];
+    const picked = [byId('ux-media-delete-guard'), byId('ux-live-document-title')];
     const prompt = buildImplementationPrompt(picked);
     expect(prompt).toContain('Implement 2 UX improvements');
     for (const item of picked) {
@@ -36,25 +36,25 @@ describe('📝 buildImplementationPrompt', () => {
       expect(prompt).toContain(item.title);
       for (const c of item.acceptanceCriteria) expect(prompt).toContain(c);
     }
-    expect(prompt).toContain('`src/App.tsx:1001-1012`');
-    expect(prompt).not.toContain('ux-error-boundary');
+    expect(prompt).toContain('`src/components/MediaLibraryDrawer.tsx:237-248`');
+    expect(prompt).not.toContain('ux-ask-ai-cancel');
   });
 
   it('uses the singular for one item', () => {
-    expect(buildImplementationPrompt([byId('ux-backspace-prev')])).toContain('Implement 1 UX improvement in');
+    expect(buildImplementationPrompt([byId('ux-live-document-title')])).toContain('Implement 1 UX improvement in');
   });
 
   it('orders high impact and small effort first', () => {
     const ordered = sortForImplementation([
-      byId('ux-hud-density'), // low, M
-      byId('ux-error-boundary'), // high, M
-      byId('ux-restart-guard'), // high, S
+      byId('ux-live-document-title'), // low, S
+      byId('ux-ask-ai-cancel'), // medium, S
+      byId('ux-media-delete-guard'), // high, S
     ]).map((i) => i.id);
-    expect(ordered).toEqual(['ux-restart-guard', 'ux-error-boundary', 'ux-hud-density']);
+    expect(ordered).toEqual(['ux-media-delete-guard', 'ux-ask-ai-cancel', 'ux-live-document-title']);
   });
 
   it('toggles guardrails and includes trimmed notes', () => {
-    const item = [byId('ux-focus-visible')];
+    const item = [byId('ux-static-toasts-live')];
     expect(buildImplementationPrompt(item)).toContain(GUARDRAILS[0]);
     const noGuard = buildImplementationPrompt(item, { includeGuardrails: false, notes: '  ship Sunday  ' });
     expect(noGuard).not.toContain(GUARDRAILS[0]);
@@ -62,7 +62,7 @@ describe('📝 buildImplementationPrompt', () => {
   });
 
   it('omits the notes section for blank notes', () => {
-    expect(buildImplementationPrompt([byId('ux-focus-visible')], { notes: '   ' })).not.toContain('Notes from');
+    expect(buildImplementationPrompt([byId('ux-static-toasts-live')], { notes: '   ' })).not.toContain('Notes from');
   });
 });
 
@@ -72,9 +72,9 @@ describe('🔗 parseSelectionHash', () => {
     expect(parseSelectionHash('', ids)).toBeNull();
   });
   it('keeps only known ids', () => {
-    expect(parseSelectionHash('#sel=ux-restart-guard,bogus,ux-focus-visible', ids)).toEqual([
-      'ux-restart-guard',
-      'ux-focus-visible',
+    expect(parseSelectionHash('#sel=ux-media-delete-guard,bogus,ux-static-toasts-live', ids)).toEqual([
+      'ux-media-delete-guard',
+      'ux-static-toasts-live',
     ]);
   });
 });

@@ -7,6 +7,7 @@ import {
   SAMPLE_DELIVERY_VTT,
 } from '../engine/transcriptPacingEngine';
 import { serializePresentationDeck } from '../engine/schemaLoader';
+import { DrawerPanel } from './DrawerPanel';
 
 interface TranscriptLabDrawerProps {
   open: boolean;
@@ -55,7 +56,7 @@ export function TranscriptLabDrawer({
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
-      <aside className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+      <DrawerPanel className="drawer-panel" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
           <div className="drawer-title">
             <FileText size={18} color="#fb7185" />
@@ -244,7 +245,7 @@ export function TranscriptLabDrawer({
             </>
           )}
         </div>
-      </aside>
+      </DrawerPanel>
     </div>
   );
 }

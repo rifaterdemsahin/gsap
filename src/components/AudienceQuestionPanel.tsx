@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Check, Copy, ExternalLink, QrCode, Smartphone, X } from 'lucide-react';
 import type { AudienceQuestion } from '../engine/audienceQuestion';
 import { QrCodeBadge } from './QrCodeBadge';
@@ -19,17 +19,7 @@ export function AudienceQuestionPanel({
 }: AudienceQuestionPanelProps) {
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (!onClose) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  // Escape is handled by App's overlay stack (ux-drawer-mutual-exclusion).
 
   const handleCopy = async () => {
     try {

@@ -56,16 +56,40 @@ slides:
         tone: info
         title: "📋 1 · Copy-Paste Bridges"
         body: "Humans manually moving data between emails, spreadsheets, CRMs & Slack 🔁"
+      - id: img-a740146e
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/s02-copy-paste-bridge-blueprint.jpeg"
+        alt: "Copy-Paste Bridge Elimination Blueprint"
+        caption: "🔁 Copy-Paste Bridge Elimination Blueprint · Azure Gallery ID: img-a740146e"
+        verticalRevealStages: 4
+        maxHeightPx: 460
+        align: center
       - id: s02-sig-2
         type: callout
         tone: info
         title: "⏳ 2 · Approval & Triage Queues"
         body: "Inbound leads, tickets or requests waiting hours for basic sorting ⚡"
+      - id: img-7ce9706c
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/s02-triage-queue-sla-monitoring.jpeg"
+        alt: "Triage Queue and SLA Monitoring"
+        caption: "⏳ Triage Queue & SLA Monitoring · Azure Gallery ID: img-7ce9706c"
+        verticalRevealStages: 4
+        maxHeightPx: 460
+        align: center
       - id: s02-sig-3
         type: callout
         tone: insight
         title: "📄 3 · Repetitive Drafting & Summaries"
         body: "Weekly reports, proposals, meeting recaps & follow-ups written from scratch ✍️"
+      - id: img-00f5fab7
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/s02-apply-in-live-ops-drafting.jpeg"
+        alt: "Apply in Live Ops — Repetitive Drafting Bottleneck"
+        caption: "✍️ Apply in Live Ops · Repetitive Drafting Blueprint · Azure Gallery ID: img-00f5fab7"
+        verticalRevealStages: 4
+        maxHeightPx: 460
+        align: center
       - id: s02-sig-all
         type: architecture-flow
         heading: "🚩 All 3 High-Value Weak Links"
@@ -127,6 +151,13 @@ slides:
         duration: 0.55
         ease: power3.out
         presenterCue: "📋 Weak Link 1/3: Copy-paste bridges between tools."
+      - id: s02-r-sig-1-img
+        targetIds: ["img-a740146e"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🔁 Blueprint: Eliminate manual copy-paste bridges with an automated webhook spine (img-a740146e)."
       - id: s02-r-sig-2
         targetIds: ["s02-sig-2"]
         preset: focus-dim-others
@@ -134,6 +165,13 @@ slides:
         duration: 0.55
         ease: power3.out
         presenterCue: "⏳ Weak Link 2/3: Approval & triage queues."
+      - id: s02-r-sig-2-img
+        targetIds: ["img-7ce9706c"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "⏳ Blueprint: Triage queue & SLA monitoring with an 85% confidence gate (img-7ce9706c)."
       - id: s02-r-sig-3
         targetIds: ["s02-sig-3"]
         preset: focus-dim-others
@@ -141,6 +179,13 @@ slides:
         duration: 0.55
         ease: power3.out
         presenterCue: "📄 Weak Link 3/3: Repetitive drafting & summaries."
+      - id: s02-r-sig-3-img
+        targetIds: ["img-00f5fab7"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "✍️ Blueprint: First-draft agent handoff to human taste & policy review (img-00f5fab7)."
       - id: s02-r-sig-all
         targetIds: ["s02-sig-all"]
         preset: focus-dim-others
@@ -294,6 +339,14 @@ slides:
         caption: "🏭 Forward Deployed Engineer — Field Learnings → Harden & Build → Live Production"
         maxHeightPx: 185
         align: center
+      - id: img-c839e8d3
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/s02-delivery-pilot-vs-fde-route.jpeg"
+        alt: "Delivery Pilot vs Forward Deployed Engineer client rollout route diagram"
+        caption: "🗺️ Delivery Pilot vs. FDE Client Rollout Route · Azure Gallery ID: img-c839e8d3"
+        verticalRevealStages: 4
+        maxHeightPx: 460
+        align: center
     reveals:
       - id: r-dp-detail
         targetIds: ["role-dp-detail", "role-dp-map"]
@@ -309,6 +362,13 @@ slides:
         duration: 0.55
         ease: power3.out
         presenterCue: "🚀 Explain Forward Deployed Engineer: deploys to production from what they learned."
+      - id: r-roles-route-img
+        targetIds: ["img-c839e8d3"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "🗺️ Walk through Track 1 (Delivery Pilot) vs Track 2 (FDE) joint go-live route (img-c839e8d3)."
     pacing: { minDurationSec: 25, targetDurationSec: 50, maxDurationSec: 75, targetWpm: 140, cuePhrases: ["completes the delivery cycle", "deploys to production"] }
 
   - id: s02-delivery-pilot-visual
@@ -404,6 +464,14 @@ slides:
             label: "🚀 CD · Continuous Deployment"
             role: "What lives in the real world — and it won't just be the past jobs/enterprises, but the future ones 🌍"
             emphasis: true
+      - id: img-482db149
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/s02-ci-cd-cd-prelaunch-checklist.jpeg"
+        alt: "CI / CD / CD Pre-Launch Pipeline Checklist"
+        caption: "✅ CI / CD / CD Pre-Launch Pipeline Checklist · Azure Gallery ID: img-482db149"
+        verticalRevealStages: 4
+        maxHeightPx: 460
+        align: center
     reveals:
       - id: r-ci-cd-cd-img
         targetIds: ["img-7e8cba1c"]
@@ -419,6 +487,13 @@ slides:
         duration: 0.6
         ease: power3.out
         presenterCue: "🔄 Walk through Continuous Integration → Continuous Delivery → Continuous Deployment."
+      - id: r-ci-cd-cd-checklist
+        targetIds: ["img-482db149"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "✅ Pre-launch pipeline checklist: Commit → Eval → Staging → Human Gate → Prod (img-482db149)."
     pacing: { minDurationSec: 25, targetDurationSec: 50, maxDurationSec: 80, targetWpm: 140, cuePhrases: ["continuous integration", "continuous delivery", "continuous deployment"] }
 
   - id: s02-cicd-cd
@@ -505,6 +580,14 @@ slides:
         verticalRevealStages: 4
         maxHeightPx: 500
         align: center
+      - id: img-1a8705da
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/s02-solo-founder-delegation-matrix.jpeg"
+        alt: "Solo Founder Delegation Matrix"
+        caption: "🧭 Solo Founder Delegation Matrix · Azure Gallery ID: img-1a8705da"
+        verticalRevealStages: 4
+        maxHeightPx: 460
+        align: center
     reveals:
       - id: r-one-person-visual
         targetIds: ["img-30cec0ef"]
@@ -513,6 +596,13 @@ slides:
         duration: 0.6
         ease: power3.out
         presenterCue: "🧑‍🚀 Click 1/4 → 4/4 to reveal the One-Person Company visual (img-30cec0ef)."
+      - id: r-solo-delegation-img
+        targetIds: ["img-1a8705da"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "🧭 Walk through the Solo Founder Delegation Matrix: Live Agents vs Next Sprint Backlog (img-1a8705da)."
     pacing: { minDurationSec: 15, targetDurationSec: 35, maxDurationSec: 60, targetWpm: 140, cuePhrases: ["one person company", "solo builder"] }
 
   - id: s02-transformation-i-t-x
@@ -550,6 +640,14 @@ slides:
             label: "X · X-Shaped"
             role: "Creative, multi-disciplinary leaders focused on meaningful problems & real outcomes ✨"
             emphasis: true
+      - id: img-65acffc0
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/s02-x-shaped-leader-assessment.jpeg"
+        alt: "The Talent Transformation: X-Shaped Leader Self-Assessment Matrix"
+        caption: "✨ X-Shaped Leader Self-Assessment Matrix · Azure Gallery ID: img-65acffc0"
+        verticalRevealStages: 4
+        maxHeightPx: 460
+        align: center
     reveals:
       - id: r-itx-img
         targetIds: ["img-a91a5bb5"]
@@ -565,6 +663,13 @@ slides:
         duration: 0.6
         ease: power3.out
         presenterCue: "✨ Explain the shift: I-shaped → T-shaped → X-shaped creative, meaningful work."
+      - id: r-itx-assessment
+        targetIds: ["img-65acffc0"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "📊 Post-workshop self-assessment: Domain Depth, Systems Wiring, Risk Judgment & Alignment (img-65acffc0)."
     pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 75, targetWpm: 140, cuePhrases: ["i shaped", "t shaped", "x shaped", "meaningful"] }
 
   - id: s02-my-one-person-business
@@ -619,11 +724,47 @@ slides:
         maxHeightPx: 230
         align: center
     reveals:
-      - id: r-fix-fly
-        targetIds: ["fix-fly-callout", "fix-fly-svg"]
+      - id: r-fix-fly-visual
+        targetIds: ["fix-fly-svg"]
         preset: fade-up
         trigger: auto-after-enter
         duration: 0.6
         ease: power3.out
-        presenterCue: "✈️ One person = Delivery Pilot + FDE — fixing & flying the plane at the same time!"
+        presenterCue: "✈️ Let the picture land first: someone fixing the plane while flying it."
+      - id: r-fix-fly
+        targetIds: ["fix-fly-callout", "fix-fly-svg"]
+        preset: fade-up
+        trigger: clicker-next
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "👉 Click: One person = Delivery Pilot + FDE — fixing & flying the plane at the same time!"
     pacing: { minDurationSec: 20, targetDurationSec: 40, maxDurationSec: 65, targetWpm: 135, cuePhrases: ["fixes and flies", "delivery pilot", "forward deployed engineer"] }
+
+  - id: s02-pov-scoreboard
+    slug: proof-of-value-scoreboard
+    section: "Session 02 · 30-Day Scoreboard 📊"
+    layout: center-stage
+    accent: emerald
+    transition: { preset: zoom-depth, duration: 0.65, ease: power4.out }
+    narrative:
+      title: "📊 30-Day Proof-of-Value Scoreboard"
+      summary: "Track real cohort outcomes after automating your top bottleneck: hours saved, queue wait time, error rate, and payback days."
+      speakerNotes: "Close Session 02 with accountability metrics (img-e757523d): 42.5 hrs/wk saved, -94.2% queue wait time, 0.4% defect rate, 14-day payback."
+    blocks:
+      - id: img-e757523d
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/s02-30-day-proof-of-value-scoreboard.jpeg"
+        alt: "30-Day Proof-of-Value Scoreboard"
+        caption: "📊 30-Day Proof-of-Value Scoreboard · Azure Gallery ID: img-e757523d (click image or 1/4–4/4 to reveal)"
+        verticalRevealStages: 4
+        maxHeightPx: 500
+        align: center
+    reveals:
+      - id: r-pov-scoreboard
+        targetIds: ["img-e757523d"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "📊 Walk through the 30-day accountability scoreboard: hours saved, wait time, error rate & payback (img-e757523d)."
+    pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 70, targetWpm: 140, cuePhrases: ["scoreboard", "proof of value", "payback"] }

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTwoStepConfirm } from '../hooks/useTwoStepConfirm';
 import {
   Star,
   Copy,
@@ -18,6 +19,7 @@ import {
   type ReviewTag,
   type SlideReview,
 } from '../engine/reviewStore';
+import { DrawerPanel } from './DrawerPanel';
 
 interface PresentationReviewDrawerProps {
   open: boolean;
@@ -46,6 +48,9 @@ export function PresentationReviewDrawer({
   const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [copiedJson, setCopiedJson] = useState(false);
   const [showPromptPreview, setShowPromptPreview] = useState(false);
+
+  // ux-native-confirm: inline two-step instead of a blocking window.confirm()
+  const clearConfirm = useTwoStepConfirm(onClearDeckReviews);
 
   const deckReviews = useMemo(() => {
     return Object.values(reviews).filter((r) => r.deckId === deck.meta.id);
@@ -123,12 +128,10 @@ export function PresentationReviewDrawer({
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
-      <aside
+      <DrawerPanel
         className="drawer-panel review-drawer-panel"
         style={{ width: 'min(760px, 95vw)' }}
         onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
         aria-label="Presentation Review and Feedback Lab"
       >
         <div className="drawer-header">
@@ -194,15 +197,14 @@ export function PresentationReviewDrawer({
             {deckReviews.length > 0 && (
               <button
                 type="button"
-                className="btn btn-sm btn-danger"
-                onClick={() => {
-                  if (confirm('Clear all recorded reviews for this presentation deck?')) {
-                    onClearDeckReviews();
-                  }
-                }}
+                className={`btn btn-sm btn-danger ${clearConfirm.armed ? 'is-armed' : ''}`}
+                onClick={clearConfirm.press}
                 title="Clear all reviews for this deck"
               >
-                <Trash2 size={13} /> Clear
+                <Trash2 size={13} />{' '}
+                {clearConfirm.armed
+                  ? `Really clear ${deckReviews.length} review${deckReviews.length === 1 ? '' : 's'}?`
+                  : 'Clear'}
               </button>
             )}
           </div>
@@ -417,7 +419,7 @@ export function PresentationReviewDrawer({
             );
           })}
         </div>
-      </aside>
+      </DrawerPanel>
     </div>
   );
 }

@@ -60,6 +60,7 @@ Project-scoped skills live in `.kilo/skills/<name>/SKILL.md` (Kilo auto-discover
 | **`gsap-animation`** ⚡ | Touching transitions, reveal presets, easings, stagger, blackout, or timeline lifecycle | Orchestrator rules, `gsap.context()` StrictMode safety, interrupt-safe fast-forward, add-a-preset checklist |
 | **`presentation-schema`** 📜 | Creating/editing decks, blocks, reveals, pacing, or fixing Zod/referential errors | Schema reference, block type catalog, reveal contracts, validation workflow |
 | **`kineticdeck-qa`** 🧪 | Before commit/deploy or when verifying a change | Test + build gates, Chrome smoke checks, clicker/detour regression list, known failure modes |
+| **`presentation-smoke-test`** 🎬🧪 | Before shipping any deck, engine or server change, or when asked to find/fix errors across presentations | `npm run test:decks` runs every deck end to end and reports front-end and back-end errors |
 
 **Skill-first rule 🔁**: if a task matches a row above, load that skill first, then follow it. Do not bypass the declarative schema/FSM/orchestrator boundaries described there.
 
@@ -76,6 +77,7 @@ Project-scoped skills live in `.kilo/skills/<name>/SKILL.md` (Kilo auto-discover
   ```bash
   npm test       # 🧪 Run Vitest unit suite
   npm run build  # 🏗️ TypeScript strict check (tsc -b) + Vite production build
+  npm run test:decks  # 🎬 Every presentation end to end in headless Chromium (front + back end)
   ```
 - **Version & Timestamp Display 🏷️**: Keep `__APP_VERSION__` and `__LAST_UPDATED__` injected via `vite.config.ts` and visible in the top bar of `src/App.tsx`.
 - **Always Commit, Push & Ship 📤🚀**: After verifying tests and build on any completed task, always commit with an emoji-rich message, push to `origin/main`, and run `fly deploy` to Fly.io (`https://kineticdeck-gsap.fly.dev/` — GitHub Pages at `https://rifaterdemsahin.github.io/gsap/` redirects here automatically).

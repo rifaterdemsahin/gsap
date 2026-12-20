@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Mail, Send, X, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { DrawerPanel } from './DrawerPanel';
 
 interface SendEmailDrawerProps {
   open: boolean;
@@ -99,7 +100,7 @@ export function SendEmailDrawer({ open, onClose }: SendEmailDrawerProps) {
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
-      <aside className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+      <DrawerPanel className="drawer-panel" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
           <div className="drawer-title">
             <Mail size={18} color="#34d399" />
@@ -180,7 +181,7 @@ export function SendEmailDrawer({ open, onClose }: SendEmailDrawerProps) {
             </button>
           </form>
         </div>
-      </aside>
+      </DrawerPanel>
     </div>
   );
 }
