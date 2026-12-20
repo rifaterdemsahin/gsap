@@ -6,7 +6,7 @@
   --border-strong: rgba(148, 163, 184, 0.3);
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-muted: #94a3b8; /* ux-muted-contrast: ≈7:1 on the stage bg (was #64748b) */
   --accent-cyan: #22d3ee;
   --accent-violet: #a78bfa;
   --accent-emerald: #34d399;
@@ -675,7 +675,7 @@ body,
 
 .bullet-tag {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
   padding: 3px 8px;
   border-radius: 6px;
   background: rgba(34, 211, 238, 0.1);
@@ -837,13 +837,13 @@ body,
 
 .callout-qr-label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
   font-weight: 700;
   color: #0f172a;
 }
 
 .callout-qr-caption {
-  font-size: 10px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
   color: #475569;
   font-family: var(--font-mono);
 }
@@ -1763,7 +1763,7 @@ body,
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent-emerald);
@@ -1785,7 +1785,7 @@ body,
 
 .audience-question-link {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1865,7 +1865,7 @@ body,
 
 .answer-time {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
   color: var(--text-muted);
 }
 
@@ -1923,7 +1923,7 @@ body,
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent-emerald);
@@ -1954,7 +1954,7 @@ body,
 
 .audience-kicker {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent-emerald);
@@ -1981,7 +1981,7 @@ body,
 .audience-char-count {
   align-self: flex-end;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
   color: var(--text-muted);
 }
 
@@ -2048,7 +2048,7 @@ body,
 .audience-footer {
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
   color: var(--text-muted);
 }
 
@@ -2139,7 +2139,7 @@ body,
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-emerald);
@@ -2212,7 +2212,7 @@ body,
 .break-clock-label {
   max-width: 150px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--text-muted);
@@ -2232,7 +2232,7 @@ body,
   background: rgba(52, 211, 153, 0.08);
   color: var(--text-secondary);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
 }
 
 @media (max-width: 520px) {
@@ -2454,7 +2454,7 @@ body,
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-cyan);
@@ -2487,7 +2487,7 @@ body,
   background: rgba(34, 211, 238, 0.08);
   color: var(--text-secondary);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
 }
 
 .networking-end {
@@ -2531,7 +2531,7 @@ body,
 
 .start-countdown-label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-secondary);
@@ -2598,7 +2598,7 @@ body,
 
 .callout-link-copy {
   padding: 5px 9px;
-  font-size: 11.5px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
 }
 
 .callout-link-url {
@@ -2608,7 +2608,7 @@ body,
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px; /* ux-muted-contrast: on-stage floor */
   color: var(--text-muted);
 }
 
