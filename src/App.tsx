@@ -582,7 +582,7 @@ export function App() {
           direction={state.direction}
           navigationEpoch={state.navigationEpoch}
           isDynamicShow={isDynamicShow}
-          showCopyButtons={uiSettings.showElementCopyButtons}
+          showCopyButtons={uiSettings.showUniqueIds && uiSettings.showElementCopyButtons}
           showUniqueIds={uiSettings.showUniqueIds}
           onExitDetour={() => dispatch({ type: 'EXIT_DYNAMIC_SHOW' })}
           onBlockAction={(action) => {
@@ -858,18 +858,20 @@ export function App() {
             </Tooltip>
 
             <Tooltip
-              label="Toggle Debug Unique IDs"
-              description="Show or hide unique slideId:blockId badges on every object"
+              label="Toggle Debug IDs & Action Buttons"
+              description="Show or hide unique ID badges, Feedback, Location & JSON buttons"
             >
               <button
                 type="button"
                 className={`btn ${uiSettings.showUniqueIds ? 'btn-primary' : ''}`}
-                onClick={() =>
+                onClick={() => {
+                  const next = !uiSettings.showUniqueIds;
                   handleUpdateUiSettings({
                     ...uiSettings,
-                    showUniqueIds: !uiSettings.showUniqueIds,
-                  })
-                }
+                    showUniqueIds: next,
+                    showElementCopyButtons: next,
+                  });
+                }}
               >
                 🐞 IDs {uiSettings.showUniqueIds ? 'ON' : 'OFF'}
               </button>
