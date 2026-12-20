@@ -39,6 +39,7 @@ import {
   type LlmProviderConfig,
 } from './services/llmShowGenerator';
 import { SlideStage } from './components/SlideStage';
+import { AudienceQuestionPanel } from './components/AudienceQuestionPanel';
 import { DynamicBufferDrawer } from './components/DynamicBufferDrawer';
 import { TranscriptLabDrawer } from './components/TranscriptLabDrawer';
 import { SchemaInspectorDrawer } from './components/SchemaInspectorDrawer';
@@ -387,7 +388,7 @@ export function App() {
             }
             break;
           case 'TOGGLE_QA':
-            setActiveDrawer((d) => (d === 'qa' ? 'none' : 'qa'));
+            toggleAudienceQuestion();
             break;
           case 'TOGGLE_TRANSCRIPT':
             setActiveDrawer((d) => (d === 'transcript' ? 'none' : 'transcript'));
@@ -773,7 +774,7 @@ export function App() {
           slideIndex={state.slideIndex}
           deckSourcePath={deckSourcePath}
           deckUrl={activeDeckUrl}
-          audienceQuestionVisible={audienceQuestionOpen}
+          audienceQuestionVisible={false}
           revealIndex={activeRevealIndex}
           direction={state.direction}
           navigationEpoch={state.navigationEpoch}
@@ -1114,6 +1115,15 @@ export function App() {
         active={breakActive}
         onDismiss={() => setBreakActive(false)}
       />
+
+      {audienceQuestionOpen && (
+        <AudienceQuestionPanel
+          question={activeSlide.audienceQuestion}
+          slideId={activeSlide.id}
+          deckUrl={activeDeckUrl}
+          onClose={() => setAudienceQuestionOpen(false)}
+        />
+      )}
 
       <NetworkingOverlay
         active={networkingActive}
