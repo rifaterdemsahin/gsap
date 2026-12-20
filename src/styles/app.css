@@ -871,13 +871,17 @@ body,
   white-space: pre-line;
 }
 
-/* Bigger centered step cards for Slide 2 intro prompts (1, 2, 3, 4) */
+/* Bigger centered step cards for classroom-projected readability */
 .block-wrapper[data-block-id^='intro-step-'] .callout-card,
 .block-wrapper[data-block-id^='raise-step-'] .callout-card,
-.block-wrapper[data-block-id^='evo-step-'] .callout-card {
+.block-wrapper[data-block-id^='evo-step-'] .callout-card,
+.block-wrapper[data-block-id^='s02-sig-'] .callout-card,
+.block-wrapper[data-block-id^='ikigai-step-'] .callout-card,
+.block-wrapper[data-block-id^='cicd-step-'] .callout-card,
+.block-wrapper[data-block-id='fix-fly-callout'] .callout-card {
   width: 100%;
-  max-width: 860px;
-  padding: 44px 48px;
+  max-width: 920px;
+  padding: 46px 52px;
   text-align: center;
   justify-content: center;
   border-width: 1.5px;
@@ -885,7 +889,11 @@ body,
 
 .block-wrapper[data-block-id^='intro-step-'] .callout-content,
 .block-wrapper[data-block-id^='raise-step-'] .callout-content,
-.block-wrapper[data-block-id^='evo-step-'] .callout-content {
+.block-wrapper[data-block-id^='evo-step-'] .callout-content,
+.block-wrapper[data-block-id^='s02-sig-'] .callout-content,
+.block-wrapper[data-block-id^='ikigai-step-'] .callout-content,
+.block-wrapper[data-block-id^='cicd-step-'] .callout-content,
+.block-wrapper[data-block-id='fix-fly-callout'] .callout-content {
   width: 100%;
   align-items: center;
   text-align: center;
@@ -893,18 +901,48 @@ body,
 
 .block-wrapper[data-block-id^='intro-step-'] .callout-title,
 .block-wrapper[data-block-id^='raise-step-'] .callout-title,
-.block-wrapper[data-block-id^='evo-step-'] .callout-title {
-  font-size: clamp(28px, 3.6vw, 48px);
+.block-wrapper[data-block-id^='evo-step-'] .callout-title,
+.block-wrapper[data-block-id^='s02-sig-'] .callout-title,
+.block-wrapper[data-block-id^='ikigai-step-'] .callout-title,
+.block-wrapper[data-block-id^='cicd-step-'] .callout-title,
+.block-wrapper[data-block-id='fix-fly-callout'] .callout-title {
+  font-size: clamp(30px, 4vw, 52px);
   line-height: 1.15;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .block-wrapper[data-block-id^='intro-step-'] .callout-body,
 .block-wrapper[data-block-id^='raise-step-'] .callout-body,
-.block-wrapper[data-block-id^='evo-step-'] .callout-body {
-  font-size: clamp(18px, 2vw, 26px);
+.block-wrapper[data-block-id^='evo-step-'] .callout-body,
+.block-wrapper[data-block-id^='s02-sig-'] .callout-body,
+.block-wrapper[data-block-id^='ikigai-step-'] .callout-body,
+.block-wrapper[data-block-id^='cicd-step-'] .callout-body,
+.block-wrapper[data-block-id='fix-fly-callout'] .callout-body {
+  font-size: clamp(20px, 2.3vw, 29px);
   line-height: 1.45;
-  max-width: 680px;
+  max-width: 760px;
+}
+
+/* Bigger single-metric projector cards (Skool steps & Session 02 Lens) */
+.block-wrapper[data-block-id^='s02-lens-'] .metric-card,
+.block-wrapper[data-block-id^='skool-step-'] .metric-card {
+  padding: 36px 42px;
+  text-align: center;
+}
+
+.block-wrapper[data-block-id^='s02-lens-'] .metric-label,
+.block-wrapper[data-block-id^='skool-step-'] .metric-label {
+  font-size: clamp(16px, 1.6vw, 22px);
+}
+
+.block-wrapper[data-block-id^='s02-lens-'] .metric-value,
+.block-wrapper[data-block-id^='skool-step-'] .metric-value {
+  font-size: clamp(44px, 5vw, 68px);
+}
+
+.block-wrapper[data-block-id^='s02-lens-'] .metric-delta,
+.block-wrapper[data-block-id^='skool-step-'] .metric-delta {
+  font-size: clamp(16px, 1.6vw, 22px);
 }
 
 /* Start countdown inline controls */

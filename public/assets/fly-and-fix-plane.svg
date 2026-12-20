@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 230" width="680" height="230" role="img" aria-label="One person fixing and flying the plane at the same time">
+  <defs>
+    <linearGradient id="pbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071324"/>
+      <stop offset="100%" stop-color="#141936"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+  <rect width="680" height="230" rx="18" fill="url(#pbg)" stroke="#22d3ee" stroke-opacity="0.38" stroke-width="2"/>
+  <!-- Flight trail -->
+  <path d="M50 116 Q140 86 230 116" fill="none" stroke="#22d3ee" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>
+  <!-- Plane body -->
+  <g transform="translate(260,68)">
+    <path d="M20 48 L145 34 L185 48 L145 62 L20 48 Z" fill="url(#wing)" stroke="#e2e8f0" stroke-width="2"/>
+    <path d="M75 40 L108 6 L126 6 L108 40 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+    <path d="M75 56 L108 90 L126 90 L108 56 Z" fill="#0f172a" stroke="#a78bfa" stroke-width="2"/>
+    <path d="M20 48 L2 24 L18 24 L36 46 Z" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+    <!-- Cockpit glow -->
+    <ellipse cx="148" cy="48" rx="14" ry="7" fill="#fef08a" opacity="0.85"/>
+  </g>
+  <!-- Left Badge: Delivery Pilot -->
+  <rect x="44" y="150" width="236" height="54" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <text x="162" y="175" text-anchor="middle" fill="#7dd3fc" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="800">🧭 DELIVERY PILOT</text>
+  <text x="162" y="193" text-anchor="middle" fill="#cbd5e1" font-family="Inter,system-ui,sans-serif" font-size="11.5">Flies the plane · Delivers value</text>
+  <!-- Plus sign -->
+  <text x="340" y="185" text-anchor="middle" fill="#fbbf24" font-family="Inter,system-ui,sans-serif" font-size="26" font-weight="800">+</text>
+  <!-- Right Badge: FDE -->
+  <rect x="400" y="150" width="236" height="54" rx="12" fill="#0f172a" stroke="#a78bfa" stroke-width="2"/>
+  <text x="518" y="175" text-anchor="middle" fill="#c4b5fd" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="800">🚀 FORWARD DEPLOYED ENG.</text>
+  <text x="518" y="193" text-anchor="middle" fill="#cbd5e1" font-family="Inter,system-ui,sans-serif" font-size="11.5">Fixes the plane · Ships production</text>
+  <text x="340" y="34" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="700">FIXING &amp; FLYING THE PLANE AT THE SAME TIME</text>
+</svg>

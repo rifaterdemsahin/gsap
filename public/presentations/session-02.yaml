@@ -86,9 +86,9 @@ slides:
         type: image
         src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1797768445768-gemini_generated_image_0239cbc973362d21.jpeg"
         alt: "Signal vs Noise"
-        caption: "📡 Signal vs Noise · Azure Gallery ID: img-7283344b (click image or 1/3–3/3 to reveal right → left)"
+        caption: "📡 Signal vs Noise · Azure Gallery ID: img-7283344b (click image or 1/3–3/3 to reveal left → right)"
         verticalRevealStages: 3
-        revealDirection: right-to-left
+        revealDirection: left-to-right
         maxHeightPx: 460
         align: center
       - id: s02-lens-1
@@ -595,3 +595,35 @@ slides:
         ease: power3.out
         presenterCue: "🧑‍🚀 Click 1/4 → 4/4 to reveal my own one-person business transformation (img-b142fb74)."
     pacing: { minDurationSec: 20, targetDurationSec: 40, maxDurationSec: 65, targetWpm: 140, cuePhrases: ["one person business", "transformation"] }
+
+  - id: s02-fix-and-fly
+    slug: fixing-and-flying-the-plane
+    section: "Session 02 · Fix & Fly ✈️"
+    layout: center-stage
+    accent: cyan
+    transition: { preset: zoom-depth, duration: 0.65, ease: power4.out }
+    narrative:
+      title: "✈️ Fixing & Flying the Plane at the Same Time"
+      summary: "A one-person business is the combination of a Delivery Pilot and a Forward Deployed Engineer — flying for value while fixing and shipping in real time."
+      speakerNotes: "Tie the two roles together: the solo AI builder is both the Delivery Pilot (flying for value) and the Forward Deployed Engineer (fixing & hardening production mid-flight)."
+    blocks:
+      - id: fix-fly-callout
+        type: callout
+        tone: dynamic
+        title: "🧭 Delivery Pilot + 🚀 Forward Deployed Engineer"
+        body: "One person who fixes and flies the plane at the same time — steering business value while shipping reliable AI systems live in production! ✈️🔥"
+      - id: fix-fly-svg
+        type: image
+        src: "./assets/fly-and-fix-plane.svg"
+        alt: "Fixing and flying the plane at the same time"
+        maxHeightPx: 230
+        align: center
+    reveals:
+      - id: r-fix-fly
+        targetIds: ["fix-fly-callout", "fix-fly-svg"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "✈️ One person = Delivery Pilot + FDE — fixing & flying the plane at the same time!"
+    pacing: { minDurationSec: 20, targetDurationSec: 40, maxDurationSec: 65, targetWpm: 135, cuePhrases: ["fixes and flies", "delivery pilot", "forward deployed engineer"] }

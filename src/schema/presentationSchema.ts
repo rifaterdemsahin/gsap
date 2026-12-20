@@ -148,7 +148,7 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
     code: z.string(),
     caption: z.string().optional(),
     verticalRevealStages: z.number().int().min(2).max(8).optional(),
-    revealDirection: z.enum(['top-to-bottom', 'right-to-left']).optional(),
+    revealDirection: z.enum(['top-to-bottom', 'right-to-left', 'left-to-right']).optional(),
   }),
   z.object({
     id: z.string().min(1),
@@ -163,7 +163,7 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
         label: z.string().optional(),
         caption: z.string().optional(),
     verticalRevealStages: z.number().int().min(2).max(8).optional(),
-    revealDirection: z.enum(['top-to-bottom', 'right-to-left']).optional(),
+    revealDirection: z.enum(['top-to-bottom', 'right-to-left', 'left-to-right']).optional(),
       })
       .optional(),
     countdown: z
@@ -188,7 +188,7 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
     alt: z.string().default('Presentation image'),
     caption: z.string().optional(),
     verticalRevealStages: z.number().int().min(2).max(8).optional(),
-    revealDirection: z.enum(['top-to-bottom', 'right-to-left']).optional(),
+    revealDirection: z.enum(['top-to-bottom', 'right-to-left', 'left-to-right']).optional(),
     maxHeightPx: z.number().positive().max(900).default(440),
     align: z.enum(['left', 'center', 'right']).default('left'),
   }),
