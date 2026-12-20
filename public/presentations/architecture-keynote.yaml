@@ -120,6 +120,26 @@ slides:
         tone: insight
         title: "🤝 4 · Connect & Team Up"
         body: "Spot someone with a shared goal and collaborate during the session! 🌐"
+      - id: intro-summary
+        type: architecture-flow
+        heading: "💬 Share All 4 — Quick Intro Recap"
+        nodes:
+          - id: sum-1
+            label: "👤 1 · Who Are You?"
+            role: "Your name, background & what you're working on 🚀"
+            emphasis: true
+          - id: sum-2
+            label: "🧭 2 · Why Are You Here?"
+            role: "What inspired you to join tonight? 💡"
+            emphasis: true
+          - id: sum-3
+            label: "🎯 3 · What Do You Want to Learn?"
+            role: "One AI skill, tool, or project goal 🧠✨"
+            emphasis: true
+          - id: sum-4
+            label: "🤝 4 · Connect & Team Up"
+            role: "Spot someone with a shared goal & collaborate! 🌐"
+            emphasis: true
       - id: arch-bullets
         type: bullet-list
         heading: "👥 Hosts, Follow-Up & Recorded Videos"
@@ -184,6 +204,14 @@ slides:
         ease: power3.out
         presenterCue: "🤝 Step 4/4: Spot someone with a shared goal and connect!"
         beatBudgetSec: 12
+      - id: rev-intro-summary
+        targetIds: ["intro-summary"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "💬 Recap: Leave all 4 intro prompts up while everyone shares!"
+        beatBudgetSec: 30
       - id: rev-bullets
         targetIds: ["arch-bullets"]
         preset: focus-dim-others
