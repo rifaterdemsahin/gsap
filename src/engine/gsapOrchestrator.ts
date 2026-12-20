@@ -108,7 +108,10 @@ export function mTo(
   // Decorative loops / yoyo pulses end where they started: skip them.
   if (vars.repeat === -1 || vars.yoyo) return;
   const { transforms } = splitTransformVars(vars as TweenVars);
-  if (Object.keys(transforms).length > 0) {
+  const hasTransforms = Object.keys(transforms).length > 0;
+  // Fading out: keep the element's transform until it is invisible, then snap.
+  const endsHidden = vars.autoAlpha === 0 || vars.opacity === 0;
+  if (hasTransforms && !endsHidden) {
     host.set(targets, transforms as gsap.TweenVars, position);
   }
   const reduced = reduceTweenVars(vars as TweenVars, hostDefaultDuration(host));
@@ -117,6 +120,9 @@ export function mTo(
   );
   if (animated.length > 0 || typeof vars.onComplete === 'function') {
     host.to(targets, reduced as gsap.TweenVars, position);
+  }
+  if (hasTransforms && endsHidden) {
+    host.set(targets, transforms as gsap.TweenVars, '>');
   }
 }
 

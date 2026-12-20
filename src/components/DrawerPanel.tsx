@@ -38,10 +38,9 @@ export function DrawerPanel({ children, ...rest }: DrawerPanelProps) {
       Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
         (el) => el.offsetParent !== null || el === document.activeElement,
       );
-    // Prefer the first control in the body over the header's close button.
-    const all = focusables();
-    const first =
-      all.find((el) => !el.closest('.drawer-header')) ?? all[0] ?? panel;
+    // First control in DOM order (usually the header's close button), so a
+    // stray Enter from a clicker can only close the drawer, never run an action.
+    const first = focusables()[0] ?? panel;
     first.focus({ preventScroll: true });
 
     const onKeyDown = (event: KeyboardEvent) => {
