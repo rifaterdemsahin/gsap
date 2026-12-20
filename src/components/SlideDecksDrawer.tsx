@@ -66,60 +66,71 @@ export function SlideDecksDrawer({
     </div>
   );
 
-  const handleDownloadPdf = async () => {
-    const { deck } = await loadPresentationFromUrl(activeDeckUrl);
-    const esc = (s: string) =>
-      String(s || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+  const escHtml = (s: string) =>
+    String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+  const renderDeckSectionHtml = (
+    deck: Awaited<ReturnType<typeof loadPresentationFromUrl>>['deck'],
+    includeDeckCover: boolean,
+  ) => {
+    const coverHtml = includeDeckCover
+      ? `<section class="slide deck-cover"><div class="meta">${escHtml(deck.meta.id)} · v${escHtml(deck.meta.version)}</div><h1>${escHtml(deck.meta.title)}</h1><p class="sum">${escHtml(deck.meta.subtitle || '')}</p><p class="meta">${deck.slides.length} slides</p></section>`
+      : '';
     const slidesHtml = deck.slides
       .map((s, idx) => {
         const blocksHtml = s.blocks
           .map((b) => {
             if (b.type === 'hero') {
-              return `<h3>${esc(b.headline)}</h3><p>${esc(b.subheadline || '')}</p>`;
+              return `<h3>${escHtml(b.headline)}</h3><p>${escHtml(b.subheadline || '')}</p>`;
             }
             if (b.type === 'callout') {
-              return `<div class="box"><strong>${esc(b.title)}</strong><p>${esc(b.body).replace(/\n/g, '<br/>')}</p></div>`;
+              return `<div class="box"><strong>${escHtml(b.title)}</strong><p>${escHtml(b.body).replace(/\n/g, '<br/>')}</p></div>`;
             }
             if (b.type === 'architecture-flow') {
-              return `<div class="box"><strong>${esc(b.heading || '')}</strong><ul>${b.nodes
-                .map((n) => `<li><strong>${esc(n.label)}:</strong> ${esc(n.role)}</li>`)
+              return `<div class="box"><strong>${escHtml(b.heading || '')}</strong><ul>${b.nodes
+                .map((n) => `<li><strong>${escHtml(n.label)}:</strong> ${escHtml(n.role)}</li>`)
                 .join('')}</ul></div>`;
             }
             if (b.type === 'bullet-list') {
-              return `<div class="box"><strong>${esc(b.heading || '')}</strong><ul>${b.items
-                .map((i) => `<li><strong>${esc(i.title)}:</strong> ${esc(i.detail)}</li>`)
+              return `<div class="box"><strong>${escHtml(b.heading || '')}</strong><ul>${b.items
+                .map((i) => `<li><strong>${escHtml(i.title)}:</strong> ${escHtml(i.detail)}</li>`)
                 .join('')}</ul></div>`;
             }
             if (b.type === 'metric-grid') {
-              return `<div class="box"><strong>${esc(b.heading || '')}</strong><div class="metrics">${b.metrics
-                .map((m) => `<span><b>${esc(m.value)}</b> ${esc(m.label)}</span>`)
+              return `<div class="box"><strong>${escHtml(b.heading || '')}</strong><div class="metrics">${b.metrics
+                .map((m) => `<span><b>${escHtml(m.value)}</b> ${escHtml(m.label)}</span>`)
                 .join(' · ')}</div></div>`;
             }
             if (b.type === 'image') {
               const absSrc = b.src.startsWith('./')
                 ? `${window.location.origin}/${b.src.slice(2)}`
                 : b.src;
-              return `<figure><img src="${esc(absSrc)}" alt="${esc(b.alt)}"/><figcaption>${esc(b.caption || '')}</figcaption></figure>`;
+              return `<figure><img src="${escHtml(absSrc)}" alt="${escHtml(b.alt)}"/><figcaption>${escHtml(b.caption || '')}</figcaption></figure>`;
             }
             return '';
           })
           .join('');
-        return `<section class="slide"><div class="meta">Slide ${idx + 1}/${deck.slides.length} · ${esc(s.section)}</div><h2>${esc(s.narrative.title)}</h2><p class="sum">${esc(s.narrative.summary)}</p>${blocksHtml}</section>`;
+        return `<section class="slide"><div class="meta">${escHtml(deck.meta.title)} · Slide ${idx + 1}/${deck.slides.length} · ${escHtml(s.section)}</div><h2>${escHtml(s.narrative.title)}</h2><p class="sum">${escHtml(s.narrative.summary)}</p>${blocksHtml}</section>`;
       })
       .join('');
+    return coverHtml + slidesHtml;
+  };
 
+  const openPrintWindow = (title: string, bodyHtml: string) => {
     const win = window.open('', '_blank');
     if (!win) return;
     win.document.write(
-      `<!doctype html><html><head><meta charset="utf-8"/><title>${esc(deck.meta.title)} — PDF</title><style>
+      `<!doctype html><html><head><meta charset="utf-8"/><title>${escHtml(title)} — PDF</title><style>
         @page { size: landscape; margin: 14mm; }
         body { font-family: Inter, system-ui, sans-serif; color: #0f172a; margin: 0; }
         .slide { page-break-after: always; padding: 12px 0; }
         .slide:last-child { page-break-after: auto; }
+        .deck-cover { display: flex; flex-direction: column; justify-content: center; min-height: 75vh; }
         .meta { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; }
+        h1 { margin: 8px 0; font-size: 32px; }
         h2 { margin: 6px 0; font-size: 24px; }
         h3 { margin: 10px 0 4px; font-size: 20px; }
         .sum { color: #334155; font-size: 14px; margin-bottom: 12px; }
@@ -129,9 +140,26 @@ export function SlideDecksDrawer({
         figure { margin: 10px 0; text-align: center; }
         img { max-width: 100%; max-height: 360px; object-fit: contain; border-radius: 8px; }
         figcaption { font-size: 11px; color: #64748b; margin-top: 4px; }
-      </style></head><body><h1>${esc(deck.meta.title)}</h1>${slidesHtml}<script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script></body></html>`,
+      </style></head><body>${bodyHtml}<script>window.onload=()=>setTimeout(()=>window.print(),400);<\/script></body></html>`,
     );
     win.document.close();
+  };
+
+  const handleDownloadPdf = async () => {
+    const { deck } = await loadPresentationFromUrl(activeDeckUrl);
+    openPrintWindow(deck.meta.title, renderDeckSectionHtml(deck, true));
+  };
+
+  const handleDownloadAllPdf = async () => {
+    const sections: string[] = [];
+    for (const entry of decks) {
+      const { deck } = await loadPresentationFromUrl(entry.url);
+      sections.push(renderDeckSectionHtml(deck, true));
+    }
+    openPrintWindow(
+      `KineticDeck — All ${decks.length} Decks`,
+      sections.join(''),
+    );
   };
 
   return (
@@ -149,6 +177,15 @@ export function SlideDecksDrawer({
               title="Open print-ready PDF export of the active deck"
             >
               <FileDown size={14} /> Download PDF
+            </button>
+            <button
+              type="button"
+              className="btn"
+              style={{ padding: '5px 10px', fontSize: 12 }}
+              onClick={() => void handleDownloadAllPdf()}
+              title={`Combine all ${decks.length} decks into one print-ready PDF`}
+            >
+              <FileDown size={14} /> All Decks PDF
             </button>
           </div>
           <button type="button" className="btn" onClick={onClose}>
