@@ -16,6 +16,8 @@ import {
   History,
   ZoomIn,
   ZoomOut,
+  Maximize,
+  Minimize,
 } from 'lucide-react';
 import type { PresentationDeck } from './schema/presentationSchema';
 import {
@@ -82,6 +84,12 @@ import {
 } from './engine/reviewStore';
 import { askAi } from './services/askAiApi';
 import { useTwoStepConfirm } from './hooks/useTwoStepConfirm';
+import {
+  createWakeLockManager,
+  isFullscreen,
+  toggleFullscreen,
+  type WakeLockManager,
+} from './engine/presentMode';
 
 const UNDO_RESTART_MS = 8000;
 
@@ -184,6 +192,28 @@ export function App() {
   const [audienceQuestionOpen, setAudienceQuestionOpen] = useState(false);
   const [drawingOpen, setDrawingOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [presentMode, setPresentMode] = useState(false);
+  const wakeLockRef = useRef<WakeLockManager | null>(null);
+
+  // ux-fullscreen-wakelock: track fullscreen + keep the screen awake while
+  // presenting or during break / networking countdowns.
+  useEffect(() => {
+    const onFs = () => setPresentMode(isFullscreen());
+    document.addEventListener('fullscreenchange', onFs);
+    wakeLockRef.current = createWakeLockManager(
+      (navigator as Navigator & { wakeLock?: Parameters<typeof createWakeLockManager>[0] })
+        .wakeLock,
+      document,
+    );
+    return () => {
+      document.removeEventListener('fullscreenchange', onFs);
+      wakeLockRef.current?.dispose();
+      wakeLockRef.current = null;
+    };
+  }, []);
+  const togglePresent = useCallback(() => {
+    void toggleFullscreen().then(setPresentMode);
+  }, []);
   const [reviews, setReviews] = useState<ReviewStorageMap>(loadAllReviews);
   const [copiedReviewForAi, setCopiedReviewForAi] = useState(false);
 
@@ -438,6 +468,9 @@ export function App() {
           case 'BLACKOUT':
             dispatch({ type: 'TOGGLE_BLACKOUT' });
             break;
+          case 'TOGGLE_PRESENT':
+            togglePresent();
+            break;
           case 'TOGGLE_SHORTCUTS':
             setShortcutsOpen((open) => !open);
             break;
@@ -515,7 +548,12 @@ export function App() {
     audienceQuestionOpen,
     drawingOpen,
     shortcutsOpen,
+    togglePresent,
   ]);
+
+  useEffect(() => {
+    void wakeLockRef.current?.setWanted(presentMode || breakActive || networkingActive);
+  }, [presentMode, breakActive, networkingActive]);
 
   const handleSubmitQuestion = useCallback(
     async (
@@ -1034,6 +1072,21 @@ export function App() {
                 onClick={() => dispatch({ type: 'NEXT' })}
               >
                 Next <ChevronRight size={16} />
+              </button>
+            </Tooltip>
+
+            <Tooltip
+              label={presentMode ? 'Exit Present Mode' : 'Present'}
+              shortcut="P"
+              description="Fullscreen the stage and keep the screen awake (wake lock)"
+            >
+              <button
+                type="button"
+                className={`btn ${presentMode ? 'btn-primary' : ''}`}
+                aria-pressed={presentMode}
+                onClick={togglePresent}
+              >
+                {presentMode ? <Minimize size={15} /> : <Maximize size={15} />} Present
               </button>
             </Tooltip>
 

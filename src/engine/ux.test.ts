@@ -7,6 +7,7 @@ import {
   presentationReducer,
 } from './presentationMachine';
 import { isArmed, pressTwoStep } from './twoStepConfirm';
+import { createWakeLockManager } from './presentMode';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { tooltipTriggerA11yProps } from '../components/Tooltip';
 import { createElement } from 'react';
@@ -247,5 +248,44 @@ describe('ux-muted-contrast', () => {
     const canvas = css.match(/--bg-canvas:\s*(#[0-9a-f]{6})/i)![1];
     expect(contrast(muted, canvas)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(muted, '#050914')).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('ux-fullscreen-wakelock', () => {
+  it('binds P to present mode', () => {
+    expect(resolveClickerCommand('KeyP')).toBe('TOGGLE_PRESENT');
+  });
+
+  it('holds the wake lock while wanted and re-acquires after the tab is visible again', async () => {
+    const listeners: (() => void)[] = [];
+    const doc = {
+      visibilityState: 'visible',
+      addEventListener: (_: 'visibilitychange', cb: () => void) => listeners.push(cb),
+      removeEventListener: () => undefined,
+    };
+    let requests = 0;
+    const sentinels: { released: boolean; release: () => Promise<void> }[] = [];
+    const wakeLock = {
+      request: async () => {
+        requests += 1;
+        const s = { released: false, release: async () => { s.released = true; } };
+        sentinels.push(s);
+        return s;
+      },
+    };
+    const mgr = createWakeLockManager(wakeLock, doc);
+    await mgr.setWanted(true);
+    expect(mgr.isHeld()).toBe(true);
+    // Browser drops the lock when the tab is hidden…
+    sentinels[0].released = true;
+    doc.visibilityState = 'hidden';
+    doc.visibilityState = 'visible';
+    listeners.forEach((cb) => cb());
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(requests).toBe(2);
+    expect(mgr.isHeld()).toBe(true);
+    await mgr.setWanted(false);
+    expect(mgr.isHeld()).toBe(false);
   });
 });

@@ -26,6 +26,7 @@ export const COMMAND_META: Record<ClickerCommand, { label: string; group: Shortc
   TOGGLE_SLIDES: { label: 'Slide navigator', group: 'Navigate' },
   TOGGLE_DECKS: { label: 'Switch deck', group: 'Navigate' },
   BLACKOUT: { label: 'Blackout curtain', group: 'Stage' },
+  TOGGLE_PRESENT: { label: 'Present (fullscreen + keep awake)', group: 'Stage' },
   TOGGLE_BREAK: { label: '5-minute break', group: 'Stage' },
   TOGGLE_NETWORKING: { label: 'Networking overlay', group: 'Stage' },
   TOGGLE_DRAWING: { label: 'Drawing board', group: 'Stage' },

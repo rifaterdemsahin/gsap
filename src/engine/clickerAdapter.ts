@@ -19,7 +19,8 @@ export type ClickerCommand =
   | 'TOGGLE_REVIEW'
   | 'TOGGLE_SHORTCUTS'
   | 'FIRST_SLIDE'
-  | 'LAST_SLIDE';
+  | 'LAST_SLIDE'
+  | 'TOGGLE_PRESENT';
 
 export interface ClickerSignal {
   command: ClickerCommand;
@@ -73,6 +74,8 @@ export const KEY_TO_COMMAND: Readonly<Record<string, ClickerCommand>> = {
   Slash: 'TOGGLE_DRAWING',
   KeyA: 'TOGGLE_ADMIN',
   KeyF: 'TOGGLE_REVIEW',
+  // Fullscreen + screen wake lock
+  KeyP: 'TOGGLE_PRESENT',
 };
 
 /** Shift-modified bindings (checked before KEY_TO_COMMAND). */
