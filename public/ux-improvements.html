@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UX Improvements Picker — KineticDeck</title>
+    <meta name="claude:search" content="A checklist page of user experience improvements found in a presentation app codebase. You tick the improvements to implement, filter by category or impact, add notes, and copy a generated implementation prompt for an AI coding agent. Dark two-column layout with selectable cards and a live prompt panel." />
+    <style>
+      :root {
+        --bg: #050914;
+        --panel: rgba(15, 23, 42, 0.9);
+        --border: rgba(148, 163, 184, 0.22);
+        --cyan: #22d3ee;
+        --text: #f1f5f9;
+        --muted: #a5b4c8;
+        --high: #f87171;
+        --medium: #fbbf24;
+        --low: #34d399;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top left, rgba(34, 211, 238, 0.12), transparent 45%), var(--bg);
+        color: var(--text);
+        font: 15px/1.5 Inter, system-ui, -apple-system, sans-serif;
+      }
+      .wrap { max-width: 1320px; margin: 0 auto; padding: 28px 20px 60px; }
+      h1 { font-size: 28px; margin: 0 0 6px; }
+      .lede { color: var(--muted); margin: 0 0 20px; max-width: 760px; }
+      .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+      @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .prompt-panel { position: static !important; } }
+      .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+      button, select {
+        font: inherit; color: var(--text); background: rgba(30, 41, 59, 0.9);
+        border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px; cursor: pointer;
+      }
+      button:hover:not(:disabled) { border-color: var(--cyan); }
+      button:disabled { opacity: 0.45; cursor: not-allowed; }
+      :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+      .primary { background: var(--cyan); color: #04121a; font-weight: 700; border-color: var(--cyan); }
+      .count { margin-left: auto; color: var(--muted); font-size: 14px; }
+      #ux-list { display: grid; gap: 10px; }
+      .card {
+        display: block; background: var(--panel); border: 1px solid var(--border);
+        border-left: 4px solid var(--border); border-radius: 14px; padding: 14px 16px; cursor: pointer;
+        transition: border-color 0.15s, background 0.15s;
+      }
+      .card.impact-high { border-left-color: var(--high); }
+      .card.impact-medium { border-left-color: var(--medium); }
+      .card.impact-low { border-left-color: var(--low); }
+      .card.is-selected { background: rgba(34, 211, 238, 0.09); border-color: rgba(34, 211, 238, 0.6); }
+      .card-head { display: flex; gap: 10px; align-items: flex-start; }
+      .card-head input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--cyan); flex: none; }
+      .card-title { font-weight: 700; font-size: 16px; }
+      .card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0 28px; }
+      .chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); color: var(--muted); }
+      .impact-high .chip.impact { color: var(--high); }
+      .impact-medium .chip.impact { color: var(--medium); }
+      .impact-low .chip.impact { color: var(--low); }
+      .card-problem, .card-proposal { margin: 8px 0 0 28px; color: var(--muted); font-size: 14px; }
+      .card-proposal strong { color: var(--text); }
+      .card-files { margin: 8px 0 0 28px; display: flex; flex-wrap: wrap; gap: 6px; }
+      code { font: 12px/1.4 "JetBrains Mono", ui-monospace, monospace; background: rgba(2, 6, 23, 0.8); padding: 2px 6px; border-radius: 6px; color: #7dd3fc; }
+      .prompt-panel {
+        position: sticky; top: 16px; background: var(--panel); border: 1px solid var(--border);
+        border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+      }
+      .prompt-panel h2 { margin: 0; font-size: 18px; }
+      label.field { font-size: 13px; color: var(--muted); display: block; }
+      textarea {
+        width: 100%; font: 13px/1.5 "JetBrains Mono", ui-monospace, monospace; color: var(--text);
+        background: rgba(2, 6, 23, 0.85); border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      }
+      #ux-notes { min-height: 70px; font-family: inherit; font-size: 14px; }
+      #ux-prompt { min-height: 52vh; resize: vertical; }
+      .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+      #ux-copy { font-size: 16px; padding: 10px 18px; }
+      #ux-status { color: var(--low); font-size: 14px; min-height: 1.5em; }
+      .empty { color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <main class="wrap" id="ux-app">
+      <h1>🧭 KineticDeck · UX improvements picker</h1>
+      <p class="lede">
+        Findings from a scan of the whole repo, each pointing at the file and lines to change. Tick the ones you
+        want, add notes, and copy the generated prompt into your AI coding agent.
+      </p>
+      <div class="layout">
+        <section aria-label="Improvements">
+          <div class="toolbar">
+            <select id="ux-filter-category" aria-label="Filter by category">
+              <option value="all">All categories</option>
+            </select>
+            <select id="ux-filter-impact" aria-label="Filter by impact">
+              <option value="all">All impact</option>
+              <option value="high">High impact</option>
+              <option value="medium">Medium impact</option>
+              <option value="low">Low impact</option>
+            </select>
+            <button type="button" id="ux-select-quick" title="Small effort, medium or high impact">⚡ Quick wins</button>
+            <button type="button" id="ux-select-visible">Select shown</button>
+            <button type="button" id="ux-select-none">Clear</button>
+            <span class="count" id="ux-count" aria-live="polite"></span>
+          </div>
+          <div id="ux-list"></div>
+        </section>
+        <aside class="prompt-panel" aria-label="Generated prompt">
+          <h2>📝 Implementation prompt</h2>
+          <label class="field" for="ux-notes">Notes to include (optional)</label>
+          <textarea id="ux-notes" placeholder="e.g. Ship before Sunday's session; keep the HUD look the same."></textarea>
+          <label class="field"><input type="checkbox" id="ux-guardrails" checked /> Include AGENTS.md guardrails</label>
+          <textarea id="ux-prompt" readonly aria-label="Generated prompt"></textarea>
+          <div class="row">
+            <button type="button" class="primary" id="ux-copy" disabled>📋 Copy all</button>
+            <span id="ux-status" role="status" aria-live="polite"></span>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <script>
+      (() => {
+  // src/uxImprovements/catalog.ts
+  var CATEGORY_LABELS = {
+    "presenter-flow": "\u{1F39B}\uFE0F Presenter flow",
+    accessibility: "\u267F Accessibility",
+    "audience-mobile": "\u{1F4F1} Audience & mobile",
+    resilience: "\u{1F6DF} Resilience on stage",
+    "content-clarity": "\u{1F9E0} Slide clarity",
+    discoverability: "\u{1F50E} Discoverability"
+  };
+  var UX_IMPROVEMENTS = [
+    {
+      id: "ux-media-delete-guard",
+      title: "Guard the one-click media delete and report failures",
+      category: "resilience",
+      impact: "high",
+      effort: "S",
+      audience: "both",
+      problem: "In the Media Library drawer the trash button permanently deletes the Azure blob on the first click. There is no confirm step and no undo, and a failed DELETE is swallowed by an empty catch. If a slide uses that image, it breaks on the projector.",
+      proposal: 'Reuse useTwoStepConfirm ("Delete" \u2192 "Really delete?") on the trash button. Warn when the image URL appears in any loaded deck, and show an inline error when the request fails.',
+      evidence: [
+        { file: "src/components/MediaLibraryDrawer.tsx", lines: "237-248", note: "handleDelete, catch ignores errors" },
+        { file: "src/components/MediaLibraryDrawer.tsx", lines: "463-470", note: "trash button" },
+        { file: "src/hooks/useTwoStepConfirm.ts", note: "existing two-step hook to reuse" }
+      ],
+      acceptanceCriteria: [
+        "A single click on the trash button deletes nothing.",
+        "A failed delete shows a visible error message.",
+        "Deleting an image used by a slide shows a warning naming that slide."
+      ]
+    },
+    {
+      id: "ux-static-pages-native-dialogs",
+      title: "Replace native prompt/confirm dialogs and one-click delete on the Gallery and Feedback pages",
+      category: "presenter-flow",
+      impact: "medium",
+      effort: "S",
+      audience: "presenter",
+      problem: "PR #2 removed the native browser dialogs from the React app, but the standalone pages still use them. gallery.html renames through a native prompt dialog and deletes through a native confirm dialog, and the Delete button in feedback.html removes an item at once with no confirm or undo.",
+      proposal: 'Use an inline rename field and a two-step Delete button on gallery.html, and a two-step Delete with a 6s "Undo" toast on feedback.html.',
+      evidence: [
+        { file: "public/gallery.html", lines: "253", note: "native prompt dialog for rename" },
+        { file: "public/gallery.html", lines: "271", note: "native confirm dialog for delete" },
+        { file: "public/feedback.html", lines: "339-343", note: "Delete fires immediately" }
+      ],
+      acceptanceCriteria: [
+        "public/*.html opens no native prompt, confirm or alert dialogs.",
+        "Deleting a feedback item needs two clicks or can be undone."
+      ]
+    },
+    {
+      id: "ux-drawer-close-labels",
+      title: "Name the icon-only \u2715 close buttons in the drawers",
+      category: "accessibility",
+      impact: "medium",
+      effort: "S",
+      audience: "presenter",
+      problem: 'PR #2 labelled the bottom HUD, but 12 \u2715 buttons across 11 drawers (Admin, Answers, Changelog, Q&A buffer, Media \xD72, Schema, Send Email, Settings, Decks, Slides, Transcript) are still icon-only with no aria-label or title. Screen readers announce just "button".',
+      proposal: 'Add a shared <DrawerCloseButton onClose label="Close settings"> next to DrawerPanel and use it in every drawer, and give the Media Library rename-cancel \u2715 an aria-label.',
+      evidence: [
+        { file: "src/components/SettingsDrawer.tsx", lines: "87-88" },
+        { file: "src/components/SendEmailDrawer.tsx", lines: "109-110" },
+        { file: "src/components/AdminDrawer.tsx", lines: "106-107" },
+        { file: "src/components/DrawerPanel.tsx" }
+      ],
+      acceptanceCriteria: [
+        "Every \u2715 button in src/components has an accessible name.",
+        "A test fails if an <X /> icon button has no aria-label."
+      ]
+    },
+    {
+      id: "ux-form-label-association",
+      title: "Connect drawer form labels to their fields",
+      category: "accessibility",
+      impact: "medium",
+      effort: "S",
+      audience: "presenter",
+      problem: 'The Q&A buffer (6 fields), Send Email (3), Schema Inspector (1) and Answers drawer (1) use <label className="field-label"> without htmlFor or wrapping, so clicking a label does not focus its field and screen readers read the fields without a name. Only the audience phone page wires them up.',
+      proposal: "Add id/htmlFor pairs (useId) to every field-label in the drawers.",
+      evidence: [
+        { file: "src/components/DynamicBufferDrawer.tsx", lines: "123-190" },
+        { file: "src/components/SendEmailDrawer.tsx", lines: "121-150" },
+        { file: "src/components/SchemaInspectorDrawer.tsx", lines: "112" },
+        { file: "src/components/AudienceAnswerPage.tsx", note: "reference: already uses htmlFor" }
+      ],
+      acceptanceCriteria: ["Clicking any drawer label focuses its field.", "Every input, select and textarea in the drawers has an accessible name."]
+    },
+    {
+      id: "ux-email-send-preview",
+      title: "Show who will get the email, and flag invalid addresses, before sending",
+      category: "presenter-flow",
+      impact: "high",
+      effort: "S",
+      audience: "presenter",
+      problem: `Send Follow-Up Email keeps any token that contains "@" and silently drops the rest, then sends straight away. Sending can't be undone, yet the presenter never sees how many people it goes to or which addresses were thrown away. This matters given the open TODO about emails not reaching every attendee.`,
+      proposal: 'Parse the recipients as the presenter types, show "23 valid \xB7 2 invalid" chips with the invalid ones highlighted, and change the button to "Send to 23 people". Ask for one extra confirm when there are more than 10 recipients.',
+      evidence: [
+        { file: "src/components/SendEmailDrawer.tsx", lines: "43-55", note: 'includes("@") filter' },
+        { file: "src/components/SendEmailDrawer.tsx", lines: "173-181", note: "Send button" },
+        { file: "TODO.md", note: "Email delivery end-to-end verification" }
+      ],
+      acceptanceCriteria: [
+        "Invalid addresses are listed before sending, not dropped silently.",
+        "The send button names the number of recipients.",
+        "Unit test for the recipient parser."
+      ]
+    },
+    {
+      id: "ux-ask-ai-cancel",
+      title: "Let the presenter cancel a slow Gemini answer and show the wait",
+      category: "presenter-flow",
+      impact: "medium",
+      effort: "S",
+      audience: "presenter",
+      problem: "When the presenter asks Gemini from the Q&A buffer, the drawer shows a spinner. The server waits up to 45s, the client passes no AbortSignal, and the drawer has no cancel button or elapsed time. In front of a room, 45 silent seconds feels broken.",
+      proposal: 'Pass an AbortController signal from DynamicBufferDrawer through handleAskAi to askAi. Show "Asking Gemini\u2026 12s" and a Cancel button, and after 15s offer "Use offline answer".',
+      evidence: [
+        { file: "src/components/DynamicBufferDrawer.tsx", lines: "62-79" },
+        { file: "src/App.tsx", lines: "671-682", note: "handleAskAi passes no signal" },
+        { file: "src/services/askAiApi.ts", lines: "24-30", note: "askAi already accepts a signal" },
+        { file: "server/index.mjs", lines: "816", note: "45s server timeout" }
+      ],
+      acceptanceCriteria: ["Cancel stops the request and clears the spinner.", "Elapsed seconds are visible while it waits."]
+    },
+    {
+      id: "ux-image-load-fallback",
+      title: "Show a clean placeholder when a slide image fails to load",
+      category: "resilience",
+      impact: "medium",
+      effort: "S",
+      audience: "audience",
+      problem: "Image blocks load from Azure Blob URLs with no onError handler. If a blob was renamed or deleted, or the venue Wi-Fi drops, the projector shows the browser's broken-image icon with the alt text, mid-slide.",
+      proposal: 'Add onError to the image block that swaps to a styled placeholder card (alt text plus a small "image unavailable" line). Log the failing URL so the operator can spot it in the Media Library.',
+      evidence: [{ file: "src/components/SlideStage.tsx", lines: "182-195", note: "image-block-img has no onError" }],
+      acceptanceCriteria: ["A 404 image renders the placeholder card, not a broken icon."]
+    },
+    {
+      id: "ux-gallery-keyboard-dropzone",
+      title: "Make the Gallery upload dropzone work from the keyboard",
+      category: "accessibility",
+      impact: "low",
+      effort: "S",
+      audience: "presenter",
+      problem: 'The gallery dropzone has role="button" and tabindex="0", so it takes focus, but only a click handler opens the file picker. Enter and Space do nothing. The name field next to it has only a placeholder, with no label.',
+      proposal: "Handle Enter and Space on the dropzone to call fileInput.click(), and add an aria-label (or a visible label) to #uploadNameInput.",
+      evidence: [
+        { file: "public/gallery.html", lines: "136-145" },
+        { file: "public/gallery.html", lines: "350-352", note: "click-only handler" }
+      ],
+      acceptanceCriteria: ["Tabbing to the dropzone and pressing Enter opens the file picker."]
+    },
+    {
+      id: "ux-static-toasts-live",
+      title: "Announce Gallery and Feedback toasts to screen readers",
+      category: "accessibility",
+      impact: "low",
+      effort: "S",
+      audience: "presenter",
+      problem: 'The Gallery and Feedback pages confirm every action (copied, deleted, renamed) through a #toast div that has no role="status" or aria-live, so the confirmation is visual only and disappears.',
+      proposal: 'Add role="status" aria-live="polite" to both toast elements.',
+      evidence: [
+        { file: "public/gallery.html", lines: "161" },
+        { file: "public/feedback.html", lines: "173" }
+      ],
+      acceptanceCriteria: ['Both toasts have role="status" and aria-live="polite".']
+    },
+    {
+      id: "ux-live-document-title",
+      title: "Put the deck and slide in the browser tab title",
+      category: "discoverability",
+      impact: "low",
+      effort: "S",
+      audience: "both",
+      problem: `The tab title is always "KineticDeck \u2014 GSAP Interactive Presentation Engine", on the presenter view and on the audience phone page alike. Presenters with several decks open can't tell the tabs apart, and phones show an engine name instead of the question.`,
+      proposal: 'Set document.title to "3/9 \xB7 Session 02 \xB7 KineticDeck" while presenting, and "Answer: <question> \xB7 Cambridge AI Academy" on the audience page.',
+      evidence: [
+        { file: "index.html", lines: "7" },
+        { file: "src/App.tsx", note: "no document.title updates in src/" }
+      ],
+      acceptanceCriteria: ["The tab title follows the current slide.", "The audience page title names the question."]
+    }
+  ];
+
+  // src/uxImprovements/promptBuilder.ts
+  var IMPACT_RANK = { high: 0, medium: 1, low: 2 };
+  var EFFORT_RANK = { S: 0, M: 1, L: 2 };
+  var GUARDRAILS = [
+    "Slide copy, layout and reveals stay in YAML/JSON under public/presentations/ and must pass Zod validation (src/schema/presentationSchema.ts).",
+    "All navigation, blackout and detours go through the FSM in src/engine/presentationMachine.ts.",
+    "All GSAP timeline code stays in src/engine/gsapOrchestrator.ts, scoped with gsap.context() and reverted on unmount.",
+    "Respect the slide cognitive budget in AGENTS.md section 5 (max 3 blocks, max 1\u20132 QR codes per beat, clicker-next for secondary content).",
+    "Dev server runs on port 30417."
+  ];
+  function sortForImplementation(items) {
+    return items.map((item, index) => ({ item, index })).sort(
+      (a, b) => IMPACT_RANK[a.item.impact] - IMPACT_RANK[b.item.impact] || EFFORT_RANK[a.item.effort] - EFFORT_RANK[b.item.effort] || a.index - b.index
+    ).map(({ item }) => item);
+  }
+  function formatEvidence(item) {
+    return item.evidence.map((e) => {
+      const loc = e.lines ? `${e.file}:${e.lines}` : e.file;
+      return `   - \`${loc}\`${e.note ? ` \u2014 ${e.note}` : ""}`;
+    }).join("\n");
+  }
+  function formatItem(item, position) {
+    const criteria = item.acceptanceCriteria.map((c) => `   - [ ] ${c}`).join("\n");
+    return [
+      `### ${position}. ${item.title}  \`[${item.id}]\``,
+      `**Category:** ${CATEGORY_LABELS[item.category]} \xB7 **Impact:** ${item.impact} \xB7 **Effort:** ${item.effort} \xB7 **Felt by:** ${item.audience}`,
+      "",
+      `**Problem.** ${item.problem}`,
+      "",
+      `**Proposed change.** ${item.proposal}`,
+      "",
+      "**Where to look:**",
+      formatEvidence(item),
+      "",
+      "**Acceptance criteria:**",
+      criteria
+    ].join("\n");
+  }
+  function buildImplementationPrompt(selected, options = {}) {
+    if (selected.length === 0) return "";
+    const { notes, includeGuardrails = true, repo = "rifaterdemsahin/gsap (KineticDeck)" } = options;
+    const ordered = sortForImplementation(selected);
+    const sections = [
+      `# \u{1F9ED} Implement ${ordered.length} UX improvement${ordered.length === 1 ? "" : "s"} in ${repo}`,
+      "",
+      "You are working in the KineticDeck repository: a React 19 + TypeScript + GSAP presentation engine with a Node server (server/index.mjs). Implement the UX improvements below, in the order listed (highest impact and quickest wins first). Read AGENTS.md before you start.",
+      ""
+    ];
+    if (includeGuardrails) {
+      sections.push("## \u{1F3D7}\uFE0F Guardrails (must hold for every change)", ...GUARDRAILS.map((g) => `- ${g}`), "");
+    }
+    const trimmedNotes = notes?.trim();
+    if (trimmedNotes) {
+      sections.push("## \u{1F4DD} Notes from the presenter", trimmedNotes, "");
+    }
+    sections.push("## \u2705 Improvements to implement", "");
+    ordered.forEach((item, i) => {
+      sections.push(formatItem(item, i + 1), "");
+    });
+    sections.push(
+      "## \u{1F9EA} Definition of done",
+      "- Add or update Vitest tests for every behaviour change (src/**/*.test.ts).",
+      "- `npm test` and `npm run build` both pass.",
+      "- Check each acceptance criterion in the running app at http://127.0.0.1:30417/ and tick it.",
+      "- Commit one improvement per commit with an emoji-rich message that names its id (e.g. `ux-restart-guard`).",
+      "- Finish with a short summary table: id \xB7 what changed \xB7 files touched \xB7 test added."
+    );
+    return sections.join("\n");
+  }
+
+  // src/uxImprovements/page.ts
+  var STORAGE_KEY = "kineticdeck_ux_picker_v1";
+  function parseSelectionHash(hash, validIds) {
+    const m = /(?:^#|&)sel=([^&]*)/.exec(hash);
+    if (!m) return null;
+    const valid = new Set(validIds);
+    return decodeURIComponent(m[1]).split(",").filter((id) => valid.has(id));
+  }
+  function loadState() {
+    const fallback = { selected: [], notes: "", guardrails: true };
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) Object.assign(fallback, JSON.parse(raw));
+    } catch {
+    }
+    const fromHash = parseSelectionHash(window.location.hash, UX_IMPROVEMENTS.map((i) => i.id));
+    if (fromHash) fallback.selected = fromHash;
+    return fallback;
+  }
+  function saveState(s) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    } catch {
+    }
+    const base = window.location.pathname + window.location.search;
+    history.replaceState(null, "", s.selected.length ? `${base}#sel=${s.selected.join(",")}` : base);
+  }
+  function el(tag, props = {}, text) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) if (v !== void 0) node.setAttribute(k, v);
+    if (text !== void 0) node.textContent = text;
+    return node;
+  }
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const ta = el("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    }
+  }
+  function renderCard(item, checked) {
+    const card = el("label", { class: `card impact-${item.impact}`, "data-id": item.id });
+    const box = el("input", { type: "checkbox", value: item.id, "aria-describedby": `${item.id}-problem` });
+    box.checked = checked;
+    card.classList.toggle("is-selected", checked);
+    const head = el("div", { class: "card-head" });
+    head.append(
+      box,
+      el("span", { class: "card-title" }, item.title)
+    );
+    const meta = el("div", { class: "card-meta" });
+    meta.append(
+      el("span", { class: `chip impact` }, `${item.impact} impact`),
+      el("span", { class: "chip" }, `effort ${item.effort}`),
+      el("span", { class: "chip" }, CATEGORY_LABELS[item.category]),
+      el("span", { class: "chip" }, `\u{1F464} ${item.audience}`)
+    );
+    const problem = el("p", { class: "card-problem", id: `${item.id}-problem` }, item.problem);
+    const proposal = el("p", { class: "card-proposal" });
+    proposal.append(el("strong", {}, "Fix: "), document.createTextNode(item.proposal));
+    const files = el("div", { class: "card-files" });
+    for (const e of item.evidence) {
+      files.append(el("code", {}, e.lines ? `${e.file}:${e.lines}` : e.file));
+    }
+    card.append(head, meta, problem, proposal, files);
+    return card;
+  }
+  function mountPicker(root) {
+    const state = loadState();
+    let categoryFilter = "all";
+    let impactFilter = "all";
+    const list = root.querySelector("#ux-list");
+    const output = root.querySelector("#ux-prompt");
+    const counter = root.querySelector("#ux-count");
+    const copyBtn = root.querySelector("#ux-copy");
+    const status = root.querySelector("#ux-status");
+    const notes = root.querySelector("#ux-notes");
+    const guard = root.querySelector("#ux-guardrails");
+    const catSelect = root.querySelector("#ux-filter-category");
+    const impactSelect = root.querySelector("#ux-filter-impact");
+    for (const [value, label] of Object.entries(CATEGORY_LABELS)) {
+      catSelect.append(el("option", { value }, label));
+    }
+    notes.value = state.notes;
+    guard.checked = state.guardrails;
+    const visible = () => UX_IMPROVEMENTS.filter(
+      (i) => (categoryFilter === "all" || i.category === categoryFilter) && (impactFilter === "all" || i.impact === impactFilter)
+    );
+    const refresh = () => {
+      const selectedItems = UX_IMPROVEMENTS.filter((i) => state.selected.includes(i.id));
+      output.value = buildImplementationPrompt(selectedItems, {
+        notes: state.notes,
+        includeGuardrails: state.guardrails
+      });
+      counter.textContent = `${selectedItems.length} of ${UX_IMPROVEMENTS.length} selected`;
+      copyBtn.disabled = selectedItems.length === 0;
+      output.placeholder = "Tick at least one improvement to build the prompt\u2026";
+      saveState(state);
+    };
+    const renderList = () => {
+      list.replaceChildren(...visible().map((i) => renderCard(i, state.selected.includes(i.id))));
+      if (!list.children.length) list.append(el("p", { class: "empty" }, "No improvements match these filters."));
+    };
+    list.addEventListener("change", (e) => {
+      const box = e.target;
+      if (box.type !== "checkbox") return;
+      state.selected = box.checked ? Array.from(/* @__PURE__ */ new Set([...state.selected, box.value])) : state.selected.filter((id) => id !== box.value);
+      box.closest(".card")?.classList.toggle("is-selected", box.checked);
+      refresh();
+    });
+    const setSelection = (ids) => {
+      state.selected = ids;
+      renderList();
+      refresh();
+    };
+    root.querySelector("#ux-select-visible").addEventListener(
+      "click",
+      () => setSelection(Array.from(/* @__PURE__ */ new Set([...state.selected, ...visible().map((i) => i.id)])))
+    );
+    root.querySelector("#ux-select-quick").addEventListener(
+      "click",
+      () => setSelection(UX_IMPROVEMENTS.filter((i) => i.effort === "S" && i.impact !== "low").map((i) => i.id))
+    );
+    root.querySelector("#ux-select-none").addEventListener("click", () => setSelection([]));
+    catSelect.addEventListener("change", () => {
+      categoryFilter = catSelect.value;
+      renderList();
+    });
+    impactSelect.addEventListener("change", () => {
+      impactFilter = impactSelect.value;
+      renderList();
+    });
+    notes.addEventListener("input", () => {
+      state.notes = notes.value;
+      refresh();
+    });
+    guard.addEventListener("change", () => {
+      state.guardrails = guard.checked;
+      refresh();
+    });
+    copyBtn.addEventListener("click", async () => {
+      const ok = await copyText(output.value);
+      status.textContent = ok ? "\u2705 Prompt copied to clipboard" : "\u26A0\uFE0F Copy failed \u2014 select the text and copy manually";
+      copyBtn.textContent = ok ? "\u2705 Copied!" : "\u{1F4CB} Copy all";
+      window.setTimeout(() => {
+        copyBtn.textContent = "\u{1F4CB} Copy all";
+        status.textContent = "";
+      }, 2500);
+    });
+    renderList();
+    refresh();
+  }
+  if (typeof document !== "undefined" && document.getElementById("ux-app")) {
+    mountPicker(document.getElementById("ux-app"));
+  }
+})();
+
+    </script>
+  </body>
+</html>

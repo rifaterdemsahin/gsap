@@ -11,6 +11,8 @@
     "start": "node server/index.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "build:ux": "node scripts/build-ux-page.mjs",
+    "eval": "vitest run --config vitest.eval.config.ts",
     "test:decks": "node scripts/run-all-presentations.mjs"
   },
   "dependencies": {
