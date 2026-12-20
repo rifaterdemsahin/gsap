@@ -1,4 +1,5 @@
 import { Settings, X, Eye, EyeOff, Sparkles, Sliders } from 'lucide-react';
+import { groupShortcuts } from '../engine/shortcuts';
 
 export interface UiSettings {
   showElementCopyButtons: boolean;
@@ -163,12 +164,25 @@ export function SettingsDrawer({
               <Sparkles size={14} /> ⌨️ Keyboard Shortcuts Always Active
             </div>
             <p className="callout-body">
-              <code>N</code> / <code>Space</code> (Next) · <code>B</code> (Back) ·{' '}
-              <code>C</code> / <code>.</code> (Curtain) · <code>X</code> (Big ❓) ·{' '}
-              <code>V</code> (Decks) · <code>L</code> (Slides) · <code>M</code> (Media) ·{' '}
-              <code>Q</code> (Q&A) · <code>T</code> (Transcript) · <code>I</code> (Schema) ·{' '}
-              <code>S</code> (Settings)
+              Press <kbd>?</kbd> anytime for the full cheat-sheet.
             </p>
+            {groupShortcuts().map(({ group, entries }) => (
+              <div key={group} className="shortcut-settings-group">
+                <div className="setting-label" style={{ marginTop: 8 }}>{group}</div>
+                <ul className="shortcut-list">
+                  {entries.map((entry) => (
+                    <li key={`${entry.command}-${entry.label}`}>
+                      <span className="shortcut-keys">
+                        {entry.keys.map((k) => (
+                          <kbd key={k}>{k}</kbd>
+                        ))}
+                      </span>
+                      <span>{entry.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
       </aside>

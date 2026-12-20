@@ -7,7 +7,13 @@ import {
   presentationReducer,
 } from './presentationMachine';
 import { isArmed, pressTwoStep } from './twoStepConfirm';
-import { ACTIVATION_CODES, isInteractiveElement } from './clickerAdapter';
+import {
+  ACTIVATION_CODES,
+  isInteractiveElement,
+  KEY_TO_COMMAND,
+  resolveClickerCommand,
+} from './clickerAdapter';
+import { buildShortcutList, groupShortcuts, keyCodeLabel } from './shortcuts';
 
 const keynote = parsePresentationSource(
   fs.readFileSync(
@@ -86,5 +92,27 @@ describe('ux-load-error-recovery', () => {
     const summary = describeLoadError('./presentations/gone.yaml', new Error('HTTP 404'));
     expect(summary.file).toBe('public/presentations/gone.yaml');
     expect(summary.firstIssue).toBeNull();
+  });
+});
+
+describe('ux-shortcut-cheatsheet', () => {
+  it('lists every KEY_TO_COMMAND binding plus "?" and zoom keys', () => {
+    const entries = buildShortcutList();
+    const allKeys = entries.flatMap((e) => e.keys);
+    for (const code of Object.keys(KEY_TO_COMMAND)) {
+      expect(allKeys).toContain(keyCodeLabel(code));
+    }
+    expect(allKeys).toEqual(expect.arrayContaining(['?', '+', '-', '0', 'W', 'H', 'R', 'F', 'A', '/']));
+    expect(resolveClickerCommand('Slash', true)).toBe('TOGGLE_SHORTCUTS');
+    expect(resolveClickerCommand('Slash', false)).toBe('TOGGLE_DRAWING');
+  });
+
+  it('groups into Navigate / Stage / Audience / Operator', () => {
+    expect(groupShortcuts().map((g) => g.group)).toEqual([
+      'Navigate',
+      'Stage',
+      'Audience',
+      'Operator',
+    ]);
   });
 });

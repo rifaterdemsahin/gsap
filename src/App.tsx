@@ -70,6 +70,7 @@ import { PresentationReviewDrawer } from './components/PresentationReviewDrawer'
 import { ChangelogDrawer } from './components/ChangelogDrawer';
 import { QuickReviewBar } from './components/QuickReviewBar';
 import { Tooltip } from './components/Tooltip';
+import { ShortcutCheatSheet } from './components/ShortcutCheatSheet';
 import {
   clearDeckReviews,
   formatReviewsForAiAgent,
@@ -181,6 +182,7 @@ export function App() {
   const [networkingActive, setNetworkingActive] = useState(false);
   const [audienceQuestionOpen, setAudienceQuestionOpen] = useState(false);
   const [drawingOpen, setDrawingOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [reviews, setReviews] = useState<ReviewStorageMap>(loadAllReviews);
   const [copiedReviewForAi, setCopiedReviewForAi] = useState(false);
 
@@ -429,8 +431,13 @@ export function App() {
           case 'BLACKOUT':
             dispatch({ type: 'TOGGLE_BLACKOUT' });
             break;
+          case 'TOGGLE_SHORTCUTS':
+            setShortcutsOpen((open) => !open);
+            break;
           case 'EXIT_OVERLAY':
-            if (breakActive) {
+            if (shortcutsOpen) {
+              setShortcutsOpen(false);
+            } else if (breakActive) {
               setBreakActive(false);
             } else if (networkingActive) {
               setNetworkingActive(false);
@@ -500,6 +507,7 @@ export function App() {
     toggleNetworking,
     audienceQuestionOpen,
     drawingOpen,
+    shortcutsOpen,
   ]);
 
   const handleSubmitQuestion = useCallback(
@@ -1309,6 +1317,11 @@ export function App() {
       {drawingOpen && (
         <DrawingBoardOverlay onClose={() => setDrawingOpen(false)} />
       )}
+
+      <ShortcutCheatSheet
+        open={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+      />
 
       {/* Operator Drawers */}
       <DynamicBufferDrawer

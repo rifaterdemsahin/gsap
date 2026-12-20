@@ -3249,3 +3249,78 @@ body,
   width: 100%;
   justify-content: flex-start;
 }
+
+/* ux-shortcut-cheatsheet */
+.shortcut-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 15, 0.78);
+  backdrop-filter: blur(6px);
+  padding: 24px;
+}
+.shortcut-sheet {
+  width: min(960px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+.shortcut-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.shortcut-sheet-header h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+.shortcut-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+}
+.shortcut-sheet-group h3 {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  margin-bottom: 8px;
+}
+.shortcut-sheet-group ul,
+.shortcut-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.shortcut-sheet-group li,
+.shortcut-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shortcut-keys {
+  display: inline-flex;
+  gap: 4px;
+  min-width: 84px;
+  flex-wrap: wrap;
+}
+.shortcut-keys kbd {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}

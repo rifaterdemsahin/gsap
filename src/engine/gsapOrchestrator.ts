@@ -714,3 +714,23 @@ export class GsapOrchestrator {
     return resolved;
   }
 }
+
+/**
+ * Generic overlay entrance (cheat-sheet, toasts, chips): fades the root in
+ * and staggers any `[data-overlay-item]` children. Returns a cleanup that
+ * reverts the scoped context (call it on unmount).
+ */
+export function animateOverlayIn(root: HTMLElement): () => void {
+  const ctx = gsap.context(() => {
+    gsap.fromTo(root, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, ease: 'power2.out' });
+    const items = root.querySelectorAll<HTMLElement>('[data-overlay-item]');
+    if (items.length > 0) {
+      gsap.fromTo(
+        items,
+        { autoAlpha: 0, y: 12 },
+        { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.05, ease: 'power3.out' },
+      );
+    }
+  }, root);
+  return () => ctx.revert();
+}

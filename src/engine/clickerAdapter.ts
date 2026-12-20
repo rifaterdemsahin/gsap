@@ -16,7 +16,8 @@ export type ClickerCommand =
   | 'TOGGLE_NETWORKING'
   | 'TOGGLE_DRAWING'
   | 'TOGGLE_ADMIN'
-  | 'TOGGLE_REVIEW';
+  | 'TOGGLE_REVIEW'
+  | 'TOGGLE_SHORTCUTS';
 
 export interface ClickerSignal {
   command: ClickerCommand;
@@ -31,7 +32,7 @@ export interface ClickerAdapterOptions {
   onSignal: (signal: ClickerSignal) => void;
 }
 
-const KEY_TO_COMMAND: Record<string, ClickerCommand> = {
+export const KEY_TO_COMMAND: Readonly<Record<string, ClickerCommand>> = {
   // Standard HID presentation clickers (Logitech R400/R800/Spotlight, Kensington)
   PageDown: 'NEXT',
   ArrowRight: 'NEXT',
@@ -63,10 +64,27 @@ const KEY_TO_COMMAND: Record<string, ClickerCommand> = {
   KeyX: 'TOGGLE_QUESTION_SPOTLIGHT',
   KeyR: 'TOGGLE_RESPONSES',
   KeyH: 'TOGGLE_NETWORKING',
+  KeyW: 'TOGGLE_BREAK',
   Slash: 'TOGGLE_DRAWING',
   KeyA: 'TOGGLE_ADMIN',
   KeyF: 'TOGGLE_REVIEW',
 };
+
+/** Shift-modified bindings (checked before KEY_TO_COMMAND). */
+export const SHIFT_KEY_TO_COMMAND: Readonly<Record<string, ClickerCommand>> = {
+  // "?" (Shift + /) opens the keyboard cheat-sheet
+  Slash: 'TOGGLE_SHORTCUTS',
+};
+
+export function resolveClickerCommand(
+  code: string,
+  shiftKey = false,
+): ClickerCommand | undefined {
+  if (shiftKey && SHIFT_KEY_TO_COMMAND[code]) {
+    return SHIFT_KEY_TO_COMMAND[code];
+  }
+  return KEY_TO_COMMAND[code];
+}
 
 /** Minimal element shape so the guards work in the DOM and in node tests. */
 interface ElementLike {
@@ -158,7 +176,7 @@ export function attachClickerHardware(
       return;
     }
 
-    const command = KEY_TO_COMMAND[event.code];
+    const command = resolveClickerCommand(event.code, event.shiftKey);
     if (!command) {
       return;
     }
