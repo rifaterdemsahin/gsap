@@ -168,3 +168,26 @@ describe('ux-tooltip-home-shortcut', () => {
     expect(unbound).toEqual([]);
   });
 });
+
+describe('ux-native-confirm', () => {
+  it('no window.confirm / alert / prompt calls remain in src/', () => {
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of fs.readdirSync(dir)) {
+        const full = path.join(dir, name);
+        if (fs.statSync(full).isDirectory()) walk(full);
+        else if (/\.tsx?$/.test(full) && !full.endsWith('.test.ts')) {
+          const code = fs
+            .readFileSync(full, 'utf-8')
+            .replace(/\/\*[\s\S]*?\*\//g, '')
+            .replace(/\/\/.*$/gm, '');
+          if (/(^|[^\w.])(window\.)?(confirm|alert|prompt)\s*\(/m.test(code)) {
+            offenders.push(path.relative(process.cwd(), full));
+          }
+        }
+      }
+    };
+    walk(path.resolve(process.cwd(), 'src'));
+    expect(offenders).toEqual([]);
+  });
+});

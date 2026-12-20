@@ -3344,3 +3344,10 @@ body,
 .error-boundary-fallback .btn {
   margin-top: 12px;
 }
+
+/* ux-native-confirm: armed destructive button (tone-warning style) */
+.btn-danger.is-armed {
+  background: rgba(251, 191, 36, 0.18) !important;
+  border-color: rgba(251, 191, 36, 0.6) !important;
+  color: var(--accent-amber) !important;
+}

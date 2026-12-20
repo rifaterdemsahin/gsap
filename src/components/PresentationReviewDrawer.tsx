@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTwoStepConfirm } from '../hooks/useTwoStepConfirm';
 import {
   Star,
   Copy,
@@ -46,6 +47,9 @@ export function PresentationReviewDrawer({
   const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [copiedJson, setCopiedJson] = useState(false);
   const [showPromptPreview, setShowPromptPreview] = useState(false);
+
+  // ux-native-confirm: inline two-step instead of a blocking window.confirm()
+  const clearConfirm = useTwoStepConfirm(onClearDeckReviews);
 
   const deckReviews = useMemo(() => {
     return Object.values(reviews).filter((r) => r.deckId === deck.meta.id);
@@ -194,15 +198,14 @@ export function PresentationReviewDrawer({
             {deckReviews.length > 0 && (
               <button
                 type="button"
-                className="btn btn-sm btn-danger"
-                onClick={() => {
-                  if (confirm('Clear all recorded reviews for this presentation deck?')) {
-                    onClearDeckReviews();
-                  }
-                }}
+                className={`btn btn-sm btn-danger ${clearConfirm.armed ? 'is-armed' : ''}`}
+                onClick={clearConfirm.press}
                 title="Clear all reviews for this deck"
               >
-                <Trash2 size={13} /> Clear
+                <Trash2 size={13} />{' '}
+                {clearConfirm.armed
+                  ? `Really clear ${deckReviews.length} review${deckReviews.length === 1 ? '' : 's'}?`
+                  : 'Clear'}
               </button>
             )}
           </div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTwoStepConfirm } from '../hooks/useTwoStepConfirm';
 import {
   AlertTriangle,
   Loader2,
@@ -117,9 +118,6 @@ export function AudienceAnswersDrawer({
   };
 
   const handleClear = async () => {
-    if (!confirm('Clear all audience answers for this slide from Azure storage?')) {
-      return;
-    }
     setClearing(true);
     try {
       await clearAudienceAnswers(deckId, slide.id);
@@ -131,6 +129,9 @@ export function AudienceAnswersDrawer({
       setClearing(false);
     }
   };
+
+  // ux-native-confirm: inline two-step instead of a blocking window.confirm()
+  const clearConfirm = useTwoStepConfirm(() => void handleClear());
 
   if (!open) return null;
 
@@ -154,13 +155,18 @@ export function AudienceAnswersDrawer({
             </button>
             <button
               type="button"
-              className="btn btn-danger"
-              onClick={() => void handleClear()}
+              className={`btn btn-danger ${clearConfirm.armed ? 'tone-warning is-armed' : ''}`}
+              onClick={clearConfirm.press}
               disabled={answers.length === 0 || clearing}
               title="Clear all answers for this slide from Azure storage"
               style={{ color: '#fb7185', borderColor: 'rgba(251, 113, 133, 0.4)' }}
             >
-              <Trash2 size={14} /> {clearing ? 'Clearing...' : 'Clear'}
+              <Trash2 size={14} />{' '}
+              {clearing
+                ? 'Clearing...'
+                : clearConfirm.armed
+                  ? `Really clear ${answers.length} answer${answers.length === 1 ? '' : 's'}?`
+                  : 'Clear'}
             </button>
             <button type="button" className="btn" onClick={() => void load()}>
               <RefreshCw size={14} />
