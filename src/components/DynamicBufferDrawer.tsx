@@ -14,6 +14,7 @@ import {
 import type { DynamicBufferItem } from '../engine/dynamicBuffer';
 import type { LlmProviderConfig } from '../services/llmShowGenerator';
 import type { AskAiResult } from '../services/askAiApi';
+import { DrawerPanel } from './DrawerPanel';
 
 interface DynamicBufferDrawerProps {
   open: boolean;
@@ -84,7 +85,7 @@ export function DynamicBufferDrawer({
       className="drawer-backdrop modal-backdrop"
       onClick={onClose}
     >
-      <aside
+      <DrawerPanel
         className="drawer-panel modal-panel"
         onClick={(e) => e.stopPropagation()}
       >
@@ -356,7 +357,7 @@ export function DynamicBufferDrawer({
             ))}
           </div>
         </div>
-      </aside>
+      </DrawerPanel>
     </div>
   );
 }

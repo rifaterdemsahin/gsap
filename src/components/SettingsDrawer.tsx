@@ -1,4 +1,6 @@
 import { Settings, X, Eye, EyeOff, Sparkles, Sliders } from 'lucide-react';
+import { groupShortcuts } from '../engine/shortcuts';
+import { DrawerPanel } from './DrawerPanel';
 
 export interface UiSettings {
   showElementCopyButtons: boolean;
@@ -7,6 +9,8 @@ export interface UiSettings {
   showBottomHud: boolean;
   showPresenterCue: boolean;
   showOperatorTools: boolean;
+  /** ux-reduced-motion: force short opacity fades even if the OS allows motion. */
+  reducedMotion: boolean;
 }
 
 export const DEFAULT_UI_SETTINGS: UiSettings = {
@@ -16,6 +20,7 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   showBottomHud: true,
   showPresenterCue: true,
   showOperatorTools: true,
+  reducedMotion: false,
 };
 
 export const AUDIENCE_STAGE_SETTINGS: UiSettings = {
@@ -25,6 +30,7 @@ export const AUDIENCE_STAGE_SETTINGS: UiSettings = {
   showBottomHud: false,
   showPresenterCue: false,
   showOperatorTools: false,
+  reducedMotion: false,
 };
 
 interface SettingsDrawerProps {
@@ -72,7 +78,7 @@ export function SettingsDrawer({
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
-      <aside className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+      <DrawerPanel className="drawer-panel" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
           <div className="drawer-title">
             <Settings size={18} color="#22d3ee" />
@@ -152,6 +158,12 @@ export function SettingsDrawer({
                 checked={settings.showOperatorTools}
                 onToggle={(v) => update('showOperatorTools', v)}
               />
+              <ToggleRow
+                label="🧘 Reduce Motion"
+                description="Replace slide transitions with short fades and skip decorative loops (also follows the OS setting)."
+                checked={settings.reducedMotion}
+                onToggle={(v) => update('reducedMotion', v)}
+              />
             </div>
           </div>
 
@@ -163,15 +175,28 @@ export function SettingsDrawer({
               <Sparkles size={14} /> ⌨️ Keyboard Shortcuts Always Active
             </div>
             <p className="callout-body">
-              <code>N</code> / <code>Space</code> (Next) · <code>B</code> (Back) ·{' '}
-              <code>C</code> / <code>.</code> (Curtain) · <code>X</code> (Big ❓) ·{' '}
-              <code>V</code> (Decks) · <code>L</code> (Slides) · <code>M</code> (Media) ·{' '}
-              <code>Q</code> (Q&A) · <code>T</code> (Transcript) · <code>I</code> (Schema) ·{' '}
-              <code>S</code> (Settings)
+              Press <kbd>?</kbd> anytime for the full cheat-sheet.
             </p>
+            {groupShortcuts().map(({ group, entries }) => (
+              <div key={group} className="shortcut-settings-group">
+                <div className="setting-label" style={{ marginTop: 8 }}>{group}</div>
+                <ul className="shortcut-list">
+                  {entries.map((entry) => (
+                    <li key={`${entry.command}-${entry.label}`}>
+                      <span className="shortcut-keys">
+                        {entry.keys.map((k) => (
+                          <kbd key={k}>{k}</kbd>
+                        ))}
+                      </span>
+                      <span>{entry.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
-      </aside>
+      </DrawerPanel>
     </div>
   );
 }

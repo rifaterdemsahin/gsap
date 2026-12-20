@@ -56,6 +56,12 @@ export type PresentationAction =
   | { type: 'ENTER_DYNAMIC_SHOW'; showSlide: SlideNode; nowMs?: number }
   | { type: 'EXIT_DYNAMIC_SHOW'; nowMs?: number }
   | { type: 'RESET'; nowMs?: number }
+  | {
+      type: 'RESTORE_POSITION';
+      slideIndex: number;
+      revealIndex: number;
+      nowMs?: number;
+    }
   | { type: 'REPLACE_DECK'; deck: PresentationDeck; nowMs?: number }
   | {
       type: 'INSERT_BLOCK_ON_CURRENT_SLIDE';
@@ -186,6 +192,21 @@ export function presentationReducer(
 
     case 'RESET': {
       return createInitialPresentationState(state.deck, nowMs);
+    }
+
+    case 'RESTORE_POSITION': {
+      // Undo for RESET: jump back to the exact slide and reveal step.
+      const jumped = presentationReducer(state, {
+        type: 'GOTO_SLIDE',
+        slideIndex: action.slideIndex,
+        nowMs,
+      });
+      const slide = jumped.deck.slides[jumped.slideIndex];
+      const revealIndex = Math.max(
+        jumped.revealIndex,
+        Math.min(action.revealIndex, slide.reveals.length - 1),
+      );
+      return { ...jumped, revealIndex, direction: -1 };
     }
 
     case 'TOGGLE_BLACKOUT': {

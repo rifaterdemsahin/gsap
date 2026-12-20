@@ -1,5 +1,6 @@
 import { BookOpen, X, ArrowRight, FileDown } from 'lucide-react';
 import { loadPresentationFromUrl } from '../engine/schemaLoader';
+import { DrawerPanel } from './DrawerPanel';
 
 export interface DeckCatalogEntry {
   id: string;
@@ -164,7 +165,7 @@ export function SlideDecksDrawer({
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
-      <aside className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+      <DrawerPanel className="drawer-panel" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
           <div className="drawer-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <BookOpen size={18} color="#22d3ee" />
@@ -205,7 +206,7 @@ export function SlideDecksDrawer({
           {renderGroup('🎓 10-Part Series Slide Decks (01–10)', sessionDecks)}
           {renderGroup('🎬 Outro Slide Deck (Wrap-Up & Next Session)', outroDecks)}
         </div>
-      </aside>
+      </DrawerPanel>
     </div>
   );
 }

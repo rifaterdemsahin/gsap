@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
+import { animateQuestionSpotlight } from '../engine/gsapOrchestrator';
 import { Sparkles, X, Send } from 'lucide-react';
 
 interface QuestionSpotlightOverlayProps {
@@ -33,43 +33,11 @@ export function QuestionSpotlightOverlay({
   useEffect(() => {
     if (!open) return;
 
-    const ctx = gsap.context(() => {
-      if (backdropRef.current) {
-        gsap.fromTo(
-          backdropRef.current,
-          { autoAlpha: 0 },
-          { autoAlpha: 1, duration: 0.28, ease: 'power2.out' },
-        );
-      }
-      if (cardRef.current) {
-        gsap.fromTo(
-          cardRef.current,
-          { autoAlpha: 0, scale: 0.9, y: 24 },
-          { autoAlpha: 1, scale: 1, y: 0, duration: 0.45, ease: 'power3.out' },
-        );
-      }
-      if (markRef.current) {
-        gsap.fromTo(
-          markRef.current,
-          { scale: 0.3, rotation: -18, autoAlpha: 0 },
-          {
-            scale: 1,
-            rotation: 0,
-            autoAlpha: 1,
-            duration: 0.65,
-            ease: 'back.out(1.7)',
-          },
-        );
-        gsap.to(markRef.current, {
-          y: -10,
-          duration: 1.8,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-          delay: 0.65,
-        });
-      }
-    });
+    const cleanupAnimation = animateQuestionSpotlight(
+      backdropRef.current,
+      cardRef.current,
+      markRef.current,
+    );
 
     const focusTimer = window.setTimeout(() => {
       inputRef.current?.focus();
@@ -77,7 +45,7 @@ export function QuestionSpotlightOverlay({
 
     return () => {
       window.clearTimeout(focusTimer);
-      ctx.revert();
+      cleanupAnimation();
     };
   }, [open]);
 

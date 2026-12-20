@@ -16,7 +16,11 @@ export type ClickerCommand =
   | 'TOGGLE_NETWORKING'
   | 'TOGGLE_DRAWING'
   | 'TOGGLE_ADMIN'
-  | 'TOGGLE_REVIEW';
+  | 'TOGGLE_REVIEW'
+  | 'TOGGLE_SHORTCUTS'
+  | 'FIRST_SLIDE'
+  | 'LAST_SLIDE'
+  | 'TOGGLE_PRESENT';
 
 export interface ClickerSignal {
   command: ClickerCommand;
@@ -31,7 +35,7 @@ export interface ClickerAdapterOptions {
   onSignal: (signal: ClickerSignal) => void;
 }
 
-const KEY_TO_COMMAND: Record<string, ClickerCommand> = {
+export const KEY_TO_COMMAND: Readonly<Record<string, ClickerCommand>> = {
   // Standard HID presentation clickers (Logitech R400/R800/Spotlight, Kensington)
   PageDown: 'NEXT',
   ArrowRight: 'NEXT',
@@ -42,8 +46,10 @@ const KEY_TO_COMMAND: Record<string, ClickerCommand> = {
   PageUp: 'PREV',
   ArrowLeft: 'PREV',
   ArrowUp: 'PREV',
-  Backspace: 'PREV',
   KeyB: 'PREV',
+  // Jump to the first / last slide (via FSM GOTO_SLIDE)
+  Home: 'FIRST_SLIDE',
+  End: 'LAST_SLIDE',
   // Blackout curtain shortcut: C or Period (.)
   KeyC: 'BLACKOUT',
   Period: 'BLACKOUT',
@@ -63,21 +69,98 @@ const KEY_TO_COMMAND: Record<string, ClickerCommand> = {
   KeyX: 'TOGGLE_QUESTION_SPOTLIGHT',
   KeyR: 'TOGGLE_RESPONSES',
   KeyH: 'TOGGLE_NETWORKING',
+  KeyW: 'TOGGLE_BREAK',
   Slash: 'TOGGLE_DRAWING',
   KeyA: 'TOGGLE_ADMIN',
   KeyF: 'TOGGLE_REVIEW',
+  // Fullscreen + screen wake lock
+  KeyP: 'TOGGLE_PRESENT',
 };
 
-function isEditableElement(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) {
-    return false;
+/** Shift-modified bindings (checked before KEY_TO_COMMAND). */
+export const SHIFT_KEY_TO_COMMAND: Readonly<Record<string, ClickerCommand>> = {
+  // "?" (Shift + /) opens the keyboard cheat-sheet
+  Slash: 'TOGGLE_SHORTCUTS',
+};
+
+export function resolveClickerCommand(
+  code: string,
+  shiftKey = false,
+): ClickerCommand | undefined {
+  if (shiftKey && SHIFT_KEY_TO_COMMAND[code]) {
+    return SHIFT_KEY_TO_COMMAND[code];
   }
-  const tag = target.tagName.toLowerCase();
+  return KEY_TO_COMMAND[code];
+}
+
+/** Minimal element shape so the guards work in the DOM and in node tests. */
+interface ElementLike {
+  tagName: string;
+  isContentEditable?: boolean;
+  getAttribute?: (name: string) => string | null;
+  closest?: (selector: string) => unknown;
+  matches?: (selector: string) => boolean;
+}
+
+function asElementLike(target: EventTarget | ElementLike | null): ElementLike | null {
+  if (!target || typeof (target as ElementLike).tagName !== 'string') {
+    return null;
+  }
+  return target as ElementLike;
+}
+
+export function isEditableElement(target: EventTarget | ElementLike | null): boolean {
+  const el = asElementLike(target);
+  if (!el) return false;
+  const tag = el.tagName.toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select') {
     return true;
   }
-  return target.isContentEditable;
+  return Boolean(el.isContentEditable);
 }
+
+const INTERACTIVE_ROLES = new Set([
+  'button',
+  'link',
+  'menuitem',
+  'checkbox',
+  'switch',
+  'tab',
+  'option',
+]);
+
+/**
+ * True when Enter/Space should activate the focused control instead of
+ * advancing the slide: buttons, links, [role=button] and anything inside
+ * a drawer or dialog.
+ */
+export function isInteractiveElement(target: EventTarget | ElementLike | null): boolean {
+  const el = asElementLike(target);
+  if (!el) return false;
+  if (el.closest?.('.drawer-panel, [role="dialog"], [role="menu"]')) return true;
+  const tag = el.tagName.toLowerCase();
+  const role = el.getAttribute?.('role');
+  const isControl =
+    tag === 'button' ||
+    tag === 'a' ||
+    tag === 'summary' ||
+    Boolean(role && INTERACTIVE_ROLES.has(role));
+  if (!isControl) return false;
+  // A HUD button that merely kept focus after a mouse click should not
+  // swallow Space/Enter; only keyboard focus (:focus-visible) counts.
+  try {
+    return el.matches ? el.matches(':focus-visible') : true;
+  } catch {
+    return true;
+  }
+}
+
+/** Keys that activate focused controls natively (and must not be hijacked). */
+export const ACTIVATION_CODES: ReadonlySet<string> = new Set([
+  'Enter',
+  'NumpadEnter',
+  'Space',
+]);
 
 /**
  * Binds hardware presentation clicker HID events (and keyboard equivalents)
@@ -95,8 +178,12 @@ export function attachClickerHardware(
     if (isEditableElement(event.target)) {
       return;
     }
+    // Let Enter/Space click focused buttons; PageDown/arrows keep working.
+    if (ACTIVATION_CODES.has(event.code) && isInteractiveElement(event.target)) {
+      return;
+    }
 
-    const command = KEY_TO_COMMAND[event.code];
+    const command = resolveClickerCommand(event.code, event.shiftKey);
     if (!command) {
       return;
     }
@@ -104,7 +191,10 @@ export function attachClickerHardware(
     const now = Date.now();
     // Debounce rapid NEXT/PREV hardware bounces from mechanical clicker switches
     if (
-      (command === 'NEXT' || command === 'PREV') &&
+      (command === 'NEXT' ||
+        command === 'PREV' ||
+        command === 'FIRST_SLIDE' ||
+        command === 'LAST_SLIDE') &&
       now - lastTriggerMs < options.debounceMs
     ) {
       event.preventDefault();

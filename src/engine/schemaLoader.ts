@@ -113,3 +113,20 @@ export async function loadPresentationFromUrl(
   const hintFormat = url.endsWith('.json') ? 'json' : 'yaml';
   return parsePresentationSource(rawSource, hintFormat);
 }
+
+export interface LoadErrorSummary {
+  /** Repo-relative file that failed, e.g. public/presentations/session-02.yaml */
+  file: string;
+  message: string;
+  /** First Zod / integrity issue (path + message), when available. */
+  firstIssue: string | null;
+}
+
+/** Turns a deck load failure into something a presenter can act on. */
+export function describeLoadError(url: string, err: unknown): LoadErrorSummary {
+  const file = url.replace(/^\.\//, 'public/').replace(/^\//, 'public/');
+  const message = err instanceof Error ? err.message : String(err);
+  const issues =
+    err instanceof SchemaValidationError ? err.issues : [];
+  return { file, message, firstIssue: issues[0] ?? null };
+}

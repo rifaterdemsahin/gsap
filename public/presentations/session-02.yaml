@@ -724,13 +724,20 @@ slides:
         maxHeightPx: 230
         align: center
     reveals:
-      - id: r-fix-fly
-        targetIds: ["fix-fly-callout", "fix-fly-svg"]
+      - id: r-fix-fly-visual
+        targetIds: ["fix-fly-svg"]
         preset: fade-up
         trigger: auto-after-enter
         duration: 0.6
         ease: power3.out
-        presenterCue: "✈️ One person = Delivery Pilot + FDE — fixing & flying the plane at the same time!"
+        presenterCue: "✈️ Let the picture land first: someone fixing the plane while flying it."
+      - id: r-fix-fly
+        targetIds: ["fix-fly-callout", "fix-fly-svg"]
+        preset: fade-up
+        trigger: clicker-next
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "👉 Click: One person = Delivery Pilot + FDE — fixing & flying the plane at the same time!"
     pacing: { minDurationSec: 20, targetDurationSec: 40, maxDurationSec: 65, targetWpm: 135, cuePhrases: ["fixes and flies", "delivery pilot", "forward deployed engineer"] }
 
   - id: s02-pov-scoreboard

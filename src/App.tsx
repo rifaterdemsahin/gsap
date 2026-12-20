@@ -16,9 +16,15 @@ import {
   History,
   ZoomIn,
   ZoomOut,
+  Maximize,
+  Minimize,
 } from 'lucide-react';
 import type { PresentationDeck } from './schema/presentationSchema';
-import { loadPresentationFromUrl } from './engine/schemaLoader';
+import {
+  describeLoadError,
+  loadPresentationFromUrl,
+  type LoadErrorSummary,
+} from './engine/schemaLoader';
 import {
   createInitialPresentationState,
   getActiveRevealIndex,
@@ -39,6 +45,13 @@ import {
   type LlmProviderConfig,
 } from './services/llmShowGenerator';
 import { SlideStage } from './components/SlideStage';
+import { setForcedReducedMotion } from './engine/gsapOrchestrator';
+import { computePacing } from './engine/pacing';
+import {
+  escapeHint,
+  topOverlay,
+  type OverlayFlags,
+} from './engine/overlayStack';
 import { AudienceQuestionPanel } from './components/AudienceQuestionPanel';
 import { DynamicBufferDrawer } from './components/DynamicBufferDrawer';
 import { TranscriptLabDrawer } from './components/TranscriptLabDrawer';
@@ -66,6 +79,8 @@ import { PresentationReviewDrawer } from './components/PresentationReviewDrawer'
 import { ChangelogDrawer } from './components/ChangelogDrawer';
 import { QuickReviewBar } from './components/QuickReviewBar';
 import { Tooltip } from './components/Tooltip';
+import { ShortcutCheatSheet } from './components/ShortcutCheatSheet';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import {
   clearDeckReviews,
   formatReviewsForAiAgent,
@@ -75,6 +90,15 @@ import {
   type SlideReview,
 } from './engine/reviewStore';
 import { askAi } from './services/askAiApi';
+import { useTwoStepConfirm } from './hooks/useTwoStepConfirm';
+import {
+  createWakeLockManager,
+  isFullscreen,
+  toggleFullscreen,
+  type WakeLockManager,
+} from './engine/presentMode';
+
+const UNDO_RESTART_MS = 8000;
 
 type DrawerType =
   | 'none'
@@ -144,7 +168,9 @@ function formatRelativeAge(isoTimestamp: string, nowMs: number): string {
 }
 
 export function App() {
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<
+    (LoadErrorSummary & { url: string; slideIndex?: number }) | null
+  >(null);
   const [activeFormat, setActiveFormat] = useState<'yaml' | 'json'>('yaml');
   const [activeDeckUrl, setActiveDeckUrl] = useState<string>(DEFAULT_DECK_URL);
   const [deckCatalog, setDeckCatalog] = useState<DeckCatalogEntry[]>([]);
@@ -163,6 +189,7 @@ export function App() {
   );
 
   const [activeDrawer, setActiveDrawer] = useState<DrawerType>('none');
+  const [deckPickerOpen, setDeckPickerOpen] = useState(false);
   const [uiSettings, setUiSettings] = useState<UiSettings>(loadSavedUiSettings);
   const [lastSignal, setLastSignal] = useState<ClickerSignal | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -171,6 +198,61 @@ export function App() {
   const [networkingActive, setNetworkingActive] = useState(false);
   const [audienceQuestionOpen, setAudienceQuestionOpen] = useState(false);
   const [drawingOpen, setDrawingOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  // ux-hud-density: operator tools collapse into a "⋯" menu
+  const [hudMenuOpen, setHudMenuOpen] = useState(false);
+  // Publish the HUD's live height (it wraps on narrow screens) so corner
+  // pills and zoom controls can sit just above it.
+  const hudRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    const el = hudRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') {
+      root.style.setProperty('--hud-height', '0px');
+      return;
+    }
+    const ro = new ResizeObserver(() => {
+      root.style.setProperty('--hud-height', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    });
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.setProperty('--hud-height', '0px');
+    };
+  });
+  const hudMenuRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!hudMenuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (hudMenuRef.current && !hudMenuRef.current.contains(e.target as Node)) {
+        setHudMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [hudMenuOpen]);
+  const [presentMode, setPresentMode] = useState(false);
+  const wakeLockRef = useRef<WakeLockManager | null>(null);
+
+  // ux-fullscreen-wakelock: track fullscreen + keep the screen awake while
+  // presenting or during break / networking countdowns.
+  useEffect(() => {
+    const onFs = () => setPresentMode(isFullscreen());
+    document.addEventListener('fullscreenchange', onFs);
+    wakeLockRef.current = createWakeLockManager(
+      (navigator as Navigator & { wakeLock?: Parameters<typeof createWakeLockManager>[0] })
+        .wakeLock,
+      document,
+    );
+    return () => {
+      document.removeEventListener('fullscreenchange', onFs);
+      wakeLockRef.current?.dispose();
+      wakeLockRef.current = null;
+    };
+  }, []);
+  const togglePresent = useCallback(() => {
+    void toggleFullscreen().then(setPresentMode);
+  }, []);
   const [reviews, setReviews] = useState<ReviewStorageMap>(loadAllReviews);
   const [copiedReviewForAi, setCopiedReviewForAi] = useState(false);
 
@@ -263,6 +345,12 @@ export function App() {
     setBreakActive(true);
   }, [breakActive, state?.phase]);
 
+  // ux-reduced-motion: presenter override feeds the orchestrator + CSS
+  useEffect(() => {
+    setForcedReducedMotion(uiSettings.reducedMotion);
+    document.documentElement.dataset.reducedMotion = uiSettings.reducedMotion ? 'on' : 'off';
+  }, [uiSettings.reducedMotion]);
+
   const handleUpdateUiSettings = useCallback((next: UiSettings) => {
     setUiSettings(next);
     try {
@@ -341,7 +429,11 @@ export function App() {
         dispatch({ type: 'GOTO_SLIDE', slideIndex: clamped });
       }
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : String(err));
+      setLoadError({
+        ...describeLoadError(url, err),
+        url,
+        slideIndex: restoreSlideIndex,
+      });
     }
   }, []);
 
@@ -397,6 +489,21 @@ export function App() {
     }
   }, [state?.phase]);
 
+  const overlayFlags: OverlayFlags = {
+    shortcuts: shortcutsOpen,
+    hudMenu: hudMenuOpen,
+    audienceQuestion: audienceQuestionOpen,
+    break: breakActive,
+    networking: networkingActive,
+    blackout: state?.phase === 'BLACKOUT',
+    drawer: activeDrawer !== 'none',
+    detour:
+      state?.phase === 'DYNAMIC_SHOW_BUFFER' ||
+      (state?.phase === 'BLACKOUT' &&
+        state.previousPhaseBeforeBlackout === 'DYNAMIC_SHOW_BUFFER'),
+  };
+  const escHint = escapeHint(overlayFlags);
+
   // Hardware clicker & keyboard HID event binding
   useEffect(() => {
     // The drawing board owns the keyboard so Excalidraw shortcuts work.
@@ -412,22 +519,50 @@ export function App() {
           case 'PREV':
             dispatch({ type: 'PREV' });
             break;
+          case 'FIRST_SLIDE':
+            dispatch({ type: 'GOTO_SLIDE', slideIndex: 0 });
+            break;
+          case 'LAST_SLIDE':
+            dispatch({ type: 'GOTO_SLIDE', slideIndex: state.deck.slides.length - 1 });
+            break;
           case 'BLACKOUT':
             dispatch({ type: 'TOGGLE_BLACKOUT' });
             break;
+          case 'TOGGLE_PRESENT':
+            togglePresent();
+            break;
+          case 'TOGGLE_SHORTCUTS':
+            setShortcutsOpen((open) => !open);
+            break;
           case 'EXIT_OVERLAY':
-            if (breakActive) {
-              setBreakActive(false);
-            } else if (networkingActive) {
-              setNetworkingActive(false);
-            } else if (audienceQuestionOpen) {
-              setAudienceQuestionOpen(false);
-            } else if (activeDrawer !== 'none') {
-              setActiveDrawer('none');
-            } else if (state.phase === 'DYNAMIC_SHOW_BUFFER') {
-              dispatch({ type: 'EXIT_DYNAMIC_SHOW' });
-            } else if (state.phase === 'BLACKOUT') {
-              dispatch({ type: 'TOGGLE_BLACKOUT' });
+            // ux-drawer-mutual-exclusion: close the visually top-most layer first
+            switch (topOverlay(overlayFlags)) {
+              case 'shortcuts':
+                setShortcutsOpen(false);
+                break;
+              case 'hudMenu':
+                setHudMenuOpen(false);
+                break;
+              case 'audienceQuestion':
+                setAudienceQuestionOpen(false);
+                break;
+              case 'break':
+                setBreakActive(false);
+                break;
+              case 'networking':
+                setNetworkingActive(false);
+                break;
+              case 'blackout':
+                dispatch({ type: 'TOGGLE_BLACKOUT' });
+                break;
+              case 'drawer':
+                setActiveDrawer('none');
+                break;
+              case 'detour':
+                dispatch({ type: 'EXIT_DYNAMIC_SHOW' });
+                break;
+              default:
+                break;
             }
             break;
           case 'TOGGLE_QA':
@@ -486,7 +621,16 @@ export function App() {
     toggleNetworking,
     audienceQuestionOpen,
     drawingOpen,
+    shortcutsOpen,
+    hudMenuOpen,
+    togglePresent,
+    overlayFlags.blackout,
+    overlayFlags.detour,
   ]);
+
+  useEffect(() => {
+    void wakeLockRef.current?.setWanted(presentMode || breakActive || networkingActive);
+  }, [presentMode, breakActive, networkingActive]);
 
   const handleSubmitQuestion = useCallback(
     async (
@@ -577,15 +721,121 @@ export function App() {
     [state, llmConfig],
   );
 
+  // ux-restart-guard: two-step Restart with an 8s Undo toast.
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const [undoRestart, setUndoRestart] = useState<{
+    slideIndex: number;
+    revealIndex: number;
+  } | null>(null);
+  const undoTimerRef = useRef<number | null>(null);
+  const confirmRestart = useCallback(() => {
+    const current = stateRef.current;
+    if (!current) return;
+    if (current.slideIndex > 0 || current.revealIndex > -1) {
+      setUndoRestart({
+        slideIndex: current.slideIndex,
+        revealIndex: current.revealIndex,
+      });
+      if (undoTimerRef.current !== null) window.clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = window.setTimeout(() => {
+        setUndoRestart(null);
+        undoTimerRef.current = null;
+      }, UNDO_RESTART_MS);
+    }
+    dispatch({ type: 'RESET' });
+  }, []);
+  const restartConfirm = useTwoStepConfirm(confirmRestart);
+  const handleUndoRestart = useCallback(() => {
+    setUndoRestart((pos) => {
+      if (pos) dispatch({ type: 'RESTORE_POSITION', ...pos });
+      return null;
+    });
+    if (undoTimerRef.current !== null) {
+      window.clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = null;
+    }
+  }, []);
+  useEffect(
+    () => () => {
+      if (undoTimerRef.current !== null) window.clearTimeout(undoTimerRef.current);
+    },
+    [],
+  );
+
   if (loadError) {
+    // ux-load-error-recovery: never leave the presenter at a dead end.
     return (
       <div
         className="app-shell"
         style={{ alignItems: 'center', justifyContent: 'center', padding: 32 }}
       >
-        <div className="callout-card tone-warning" style={{ maxWidth: 540 }}>
+        <div
+          className="callout-card tone-warning load-error-card"
+          role="alert"
+          style={{ maxWidth: 620 }}
+        >
           <div className="callout-title">Failed to Load Presentation Schema</div>
-          <p className="callout-body">{loadError}</p>
+          <p className="callout-body">
+            File: <code>{loadError.file}</code>
+          </p>
+          <p className="callout-body">{loadError.message}</p>
+          {loadError.firstIssue && (
+            <p className="callout-body">
+              First issue: <code>{loadError.firstIssue}</code>
+            </p>
+          )}
+          <div className="load-error-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => void loadDeckUrl(loadError.url, loadError.slideIndex)}
+            >
+              Retry
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                try {
+                  window.localStorage.removeItem(LAST_POSITION_KEY);
+                } catch {
+                  // ignore storage errors
+                }
+                void loadDeckUrl(DEFAULT_DECK_URL);
+              }}
+            >
+              Open default deck
+            </button>
+            <button
+              type="button"
+              className="btn"
+              aria-expanded={deckPickerOpen}
+              onClick={() => setDeckPickerOpen((v) => !v)}
+            >
+              Pick another deck
+            </button>
+          </div>
+          {deckPickerOpen && (
+            <ul className="load-error-deck-list">
+              {deckCatalog.length === 0 && <li>No deck catalog available.</li>}
+              {deckCatalog.map((entry) => (
+                <li key={entry.id}>
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={entry.url === loadError.url}
+                    onClick={() => {
+                      setDeckPickerOpen(false);
+                      void loadDeckUrl(entry.url);
+                    }}
+                  >
+                    {entry.title}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     );
@@ -795,7 +1045,25 @@ export function App() {
               <Radio size={12} />
               {lastSignal ? lastSignal.code : 'HID READY'}
             </span>
-            <span className="badge">{formatClock(elapsedSec)}</span>
+            {(() => {
+              // ux-presenter-timing: elapsed / target with a pacing dot
+              const pacing = computePacing(state.deck, state.slideIndex, elapsedSec);
+              const pct = Math.round(pacing.overRatio * 100);
+              const label =
+                pacing.tone === 'green'
+                  ? 'on pace'
+                  : `${pct}% over budget`;
+              return (
+                <span
+                  className={`badge pacing-chip tone-${pacing.tone}`}
+                  title={`Budget through this slide: ${formatClock(pacing.budgetThroughSlideSec)} · ${label}`}
+                  aria-label={`Elapsed ${formatClock(elapsedSec)} of ${formatClock(pacing.totalTargetSec)} target, ${label}`}
+                >
+                  <span className="pacing-dot" aria-hidden="true" />
+                  {formatClock(elapsedSec)} / {formatClock(pacing.totalTargetSec)}
+                </span>
+              );
+            })()}
           </div>
         </header>
       )}
@@ -812,6 +1080,7 @@ export function App() {
             transform: stageZoom === 1 ? undefined : `scale(${stageZoom})`,
           }}
         >
+        <ErrorBoundary name="Stage">
         <SlideStage
           slide={activeSlide}
           slideIndex={state.slideIndex}
@@ -831,6 +1100,7 @@ export function App() {
             }
           }}
         />
+        </ErrorBoundary>
         </div>
       </main>
 
@@ -870,8 +1140,9 @@ export function App() {
 
       {/* Bottom Presenter HUD & Controls */}
       {uiSettings.showBottomHud && (
-        <footer className="bottom-hud">
+        <footer className="bottom-hud" ref={hudRef}>
           <div className="hud-controls">
+            <div className="hud-group hud-group-primary" role="group" aria-label="Navigate">
             <Tooltip
               label="Previous Step / Slide"
               shortcut="B / ←"
@@ -879,7 +1150,7 @@ export function App() {
             >
               <button
                 type="button"
-                className="btn"
+                className="btn btn-lg hud-prev"
                 onClick={() => dispatch({ type: 'PREV' })}
               >
                 <ChevronLeft size={16} /> Prev
@@ -893,10 +1164,28 @@ export function App() {
             >
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary btn-lg hud-next"
                 onClick={() => dispatch({ type: 'NEXT' })}
               >
                 Next <ChevronRight size={16} />
+              </button>
+            </Tooltip>
+
+            </div>
+
+            <div className="hud-group hud-group-stage" role="group" aria-label="Stage tools">
+            <Tooltip
+              label={presentMode ? 'Exit Present Mode' : 'Present'}
+              shortcut="P"
+              description="Fullscreen the stage and keep the screen awake (wake lock)"
+            >
+              <button
+                type="button"
+                className={`btn ${presentMode ? 'btn-primary' : ''}`}
+                aria-pressed={presentMode}
+                onClick={togglePresent}
+              >
+                {presentMode ? <Minimize size={15} /> : <Maximize size={15} />} Present
               </button>
             </Tooltip>
 
@@ -936,6 +1225,7 @@ export function App() {
               <button
                 type="button"
                 className="btn"
+                aria-label="Blackout curtain"
                 onClick={() => dispatch({ type: 'TOGGLE_BLACKOUT' })}
               >
                 <EyeOff size={15} />
@@ -998,19 +1288,9 @@ export function App() {
               </button>
             </Tooltip>
 
-            <Tooltip
-              label="Restart Deck"
-              shortcut="Home / Reset"
-              description="Return to Slide 1 and reset all progressive reveals"
-            >
-              <button
-                type="button"
-                className="btn"
-                onClick={() => dispatch({ type: 'RESET' })}
-              >
-                <RotateCcw size={15} />
-              </button>
-            </Tooltip>
+            </div>
+
+            <div className="hud-group hud-group-operator" role="group" aria-label="Operator tools">
           {uiSettings.showOperatorTools && (
             <Tooltip
               label="Review Presentation"
@@ -1028,26 +1308,6 @@ export function App() {
             </Tooltip>
           )}
 
-          <Tooltip
-            label="Toggle Debug IDs & Action Buttons"
-              description="Show or hide unique ID badges, Feedback, Location & JSON buttons"
-            >
-              <button
-                type="button"
-                className={`btn ${uiSettings.showUniqueIds ? 'btn-primary' : ''}`}
-                onClick={() => {
-                  const next = !uiSettings.showUniqueIds;
-                  handleUpdateUiSettings({
-                    ...uiSettings,
-                    showUniqueIds: next,
-                    showElementCopyButtons: next,
-                  });
-                }}
-              >
-                🐞 IDs {uiSettings.showUniqueIds ? 'ON' : 'OFF'}
-              </button>
-            </Tooltip>
-
             <Tooltip
               label="Stage Settings"
               shortcut="S / ,"
@@ -1063,10 +1323,55 @@ export function App() {
             </Tooltip>
 
             <Tooltip
-              label="Azure Image Gallery"
-              description="Upload images to Azure Storage and copy unique image IDs"
+              label="Restart Deck"
+              shortcut="Click twice"
+              description="Return to Slide 1 and reset all reveals. Click again within 3s to confirm; Undo is offered for 8s."
             >
+              <button
+                type="button"
+                className={`btn btn-restart btn-destructive ${restartConfirm.armed ? 'is-armed' : ''}`}
+                aria-label={restartConfirm.armed ? 'Click again to restart deck' : 'Restart deck'}
+                onClick={restartConfirm.press}
+              >
+                <RotateCcw size={15} />
+                {restartConfirm.armed && <span>Click again to restart</span>}
+              </button>
+            </Tooltip>
+
+            <div className="hud-menu" ref={hudMenuRef}>
+              <button
+                type="button"
+                className={`btn ${hudMenuOpen ? 'btn-primary' : ''}`}
+                aria-haspopup="menu"
+                aria-expanded={hudMenuOpen}
+                aria-label="More operator tools"
+                onClick={() => setHudMenuOpen((v) => !v)}
+              >
+                ⋯
+                {flyStatus.checked && flyStatus.behind && <span className="hud-menu-dot" aria-hidden="true" />}
+              </button>
+              {hudMenuOpen && (
+                <div className="hud-menu-popover" role="menu" aria-label="Operator tools">
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={uiSettings.showUniqueIds}
+                className={`btn ${uiSettings.showUniqueIds ? 'btn-primary' : ''}`}
+                onClick={() => {
+                  setHudMenuOpen(false);
+                  const next = !uiSettings.showUniqueIds;
+                  handleUpdateUiSettings({
+                    ...uiSettings,
+                    showUniqueIds: next,
+                    showElementCopyButtons: next,
+                  });
+                }}
+              >
+                🐞 IDs {uiSettings.showUniqueIds ? 'ON' : 'OFF'}
+              </button>
               <a
+                role="menuitem"
+                onClick={() => setHudMenuOpen(false)}
                 href="/gallery"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -1075,17 +1380,9 @@ export function App() {
               >
                 🖼️ Gallery ↗
               </a>
-            </Tooltip>
-
-            <Tooltip
-              label="Live Deployed Website"
-              description={
-                flyStatus.checked && flyStatus.behind
-                  ? `Fly.io is behind local build (${flyStatus.remoteSha || 'older'} vs ${__GIT_SHA__})`
-                  : 'Open KineticDeck production deployment on Fly.io'
-              }
-            >
               <a
+                role="menuitem"
+                onClick={() => setHudMenuOpen(false)}
                 href="https://kineticdeck-gsap.fly.dev/"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -1126,9 +1423,29 @@ export function App() {
                   </span>
                 )}
               </a>
-            </Tooltip>
+                </div>
+              )}
+            </div>
+            </div>
           </div>
         </footer>
+      )}
+
+      {escHint && (
+        <div className="esc-hint" aria-live="polite">
+          <kbd>Esc</kbd> {escHint.replace('Esc ', '')}
+        </div>
+      )}
+
+      {undoRestart && (
+        <div className="undo-toast" role="status" aria-live="polite">
+          <span>
+            Deck restarted (was slide {undoRestart.slideIndex + 1}).
+          </span>
+          <button type="button" className="btn btn-primary" onClick={handleUndoRestart}>
+            Undo restart
+          </button>
+        </div>
       )}
 
       {/* Stealth Floating Settings Button when Bottom HUD is hidden */}
@@ -1174,10 +1491,26 @@ export function App() {
       />
 
       {drawingOpen && (
-        <DrawingBoardOverlay onClose={() => setDrawingOpen(false)} />
+        <ErrorBoundary
+          name="Drawing board"
+          variant="overlay"
+          onRecover={() => setDrawingOpen(false)}
+        >
+          <DrawingBoardOverlay onClose={() => setDrawingOpen(false)} />
+        </ErrorBoundary>
       )}
 
+      <ShortcutCheatSheet
+        open={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+      />
+
       {/* Operator Drawers */}
+      <ErrorBoundary
+        name="Drawer"
+        variant="overlay"
+        onRecover={() => setActiveDrawer('none')}
+      >
       <DynamicBufferDrawer
         open={activeDrawer === 'qa'}
         items={bufferItems}
@@ -1335,7 +1668,13 @@ export function App() {
         open={activeDrawer === 'admin'}
         onClose={() => setActiveDrawer('none')}
       />
+      </ErrorBoundary>
 
+      <ErrorBoundary
+        name="Review tools"
+        variant="overlay"
+        onRecover={() => setActiveDrawer('none')}
+      >
       {/* Floating Quick-Review Bar docked while presenting */}
       {uiSettings.showOperatorTools && !isDynamicShow && state.phase === 'PRESENTING' && (
         <QuickReviewBar
@@ -1375,6 +1714,7 @@ export function App() {
         onSelectSlide={(slideIndex) => dispatch({ type: 'GOTO_SLIDE', slideIndex })}
         onClose={() => setActiveDrawer('none')}
       />
+      </ErrorBoundary>
     </div>
   );
 }

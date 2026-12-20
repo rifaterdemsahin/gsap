@@ -6,6 +6,7 @@ import {
   SchemaValidationError,
   serializePresentationDeck,
 } from '../engine/schemaLoader';
+import { DrawerPanel } from './DrawerPanel';
 
 interface SchemaInspectorDrawerProps {
   open: boolean;
@@ -53,7 +54,7 @@ export function SchemaInspectorDrawer({
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
-      <aside className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+      <DrawerPanel className="drawer-panel" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
           <div className="drawer-title">
             <Code2 size={18} color="#22d3ee" />
@@ -123,7 +124,7 @@ export function SchemaInspectorDrawer({
             <RefreshCw size={14} /> Validate with Zod & Hot-Reload Stage
           </button>
         </div>
-      </aside>
+      </DrawerPanel>
     </div>
   );
 }

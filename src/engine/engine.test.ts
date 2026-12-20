@@ -54,7 +54,9 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
     const slide = deck.slides[7];
     expect(slide.id).toBe('slide-07-interactive');
     expect(slide.narrative.title).toContain('Interactive Training');
-    expect(slide.reveals.every((reveal) => reveal.trigger.startsWith('auto-'))).toBe(
+    // ux-auto-dump-slides: hero on enter, the quiz QR board behind a clicker step.
+    expect(slide.reveals[0].trigger).toBe('auto-after-enter');
+    expect(slide.reveals.slice(1).every((reveal) => reveal.trigger === 'clicker-next')).toBe(
       true,
     );
 
@@ -92,7 +94,8 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
       expect(callout.countdown?.label.length).toBeGreaterThan(3);
     }
     const reveal = opening.reveals.find((item) => item.id === 'rev-callout');
-    expect(reveal?.trigger).toBe('auto-after-previous');
+    // ux-auto-dump-slides: the countdown callout is one click after the welcome hero.
+    expect(reveal?.trigger).toBe('clicker-next');
   });
 
   it('supports ken-burns reveals on image blocks', () => {
@@ -199,7 +202,10 @@ describe('Presentation Finite State Machine & Non-Destructive Detours', () => {
     const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
     let state = createInitialPresentationState(deck, 1000);
 
-    // Slide 0 auto-triggers both reveals (hero + start-countdown callout)
+    // Slide 0 auto-reveals the hero; one click brings in the start-countdown callout
+    expect(state.slideIndex).toBe(0);
+    expect(state.revealIndex).toBe(0);
+    state = presentationReducer(state, { type: 'NEXT', nowMs: 4000 });
     expect(state.slideIndex).toBe(0);
     expect(state.revealIndex).toBe(1);
 

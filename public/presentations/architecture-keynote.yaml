@@ -67,10 +67,10 @@ slides:
       - id: rev-callout
         targetIds: ["opening-callout"]
         preset: scale-pop
-        trigger: auto-after-previous
+        trigger: clicker-next
         duration: 0.55
         ease: back.out(1.4)
-        presenterCue: "⏳ Leave the welcome, Wi-Fi QR and 5-minute start countdown up while people join!"
+        presenterCue: "👉 Click once to bring up the Wi-Fi QR + 5-minute start countdown, then leave it up while people join!"
         beatBudgetSec: 20
     pacing:
       minDurationSec: 20
@@ -876,7 +876,7 @@ slides:
       - id: rev-interactive-board
         targetIds: ["interactive-board", "interactive-quiz-svg"]
         preset: scale-pop
-        trigger: auto-after-previous
+        trigger: clicker-next
         duration: 0.55
         ease: back.out(1.4)
         presenterCue: "📱 Ask everyone to scan the Quiz Time QR code on their mobile phone, register with their name, and get ready for the module quizzes!"
