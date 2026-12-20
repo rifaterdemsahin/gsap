@@ -1,4 +1,4 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Component, Fragment, type ErrorInfo, type ReactNode } from 'react';
 
 interface ErrorBoundaryProps {
   /** Shown in the fallback, e.g. "Stage" or "Drawer". */
@@ -56,6 +56,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         </div>
       );
     }
-    return <div key={resetKey} style={{ display: 'contents' }}>{this.props.children}</div>;
+    // Keyed Fragment (no wrapper element) so layout code that measures its
+    // parent, like SlideStage's fit-to-viewport scaling, is unaffected.
+    return <Fragment key={resetKey}>{this.props.children}</Fragment>;
   }
 }
