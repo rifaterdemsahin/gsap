@@ -811,8 +811,8 @@ slides:
       ease: power3.out
     narrative:
       title: "🎓 This Is an Interactive Training"
-      summary: "🙋 We ask questions — and we expect you to answer. Scan the answer board, register your name, and watch the room's responses appear live on stage!"
-      speakerNotes: "Make it explicit: this is not a passive lecture. We ask questions and expect the audience to answer. Point everyone to the answer board QR/link, ask them to register their name, and explain that their responses will be revealed live on the presenter screen."
+      summary: "📱 Every module includes live quizzes — we expect you to use your mobile phone to answer and register with your name!"
+      speakerNotes: "Make it explicit: this is not a passive lecture. Across the modules we run live quizzes. Ask everyone to scan the Quiz Time QR code (or open https://ahaslides-question-time-mobile.fly.dev/quiz.html) on their mobile phone, register with their name, and answer live!"
     audienceQuestion:
       id: q-evolution-handover
       prompt: "🤖 What is the first workflow you would hand over to an AI agent — and what would you keep human?"
@@ -821,19 +821,19 @@ slides:
     blocks:
       - id: interactive-hero
         type: hero
-        eyebrow: "🎓 INTERACTIVE TRAINING · WE ASK, YOU ANSWER"
+        eyebrow: "🎓 INTERACTIVE TRAINING · LIVE MODULE QUIZZES"
         headline: "🙋 We Ask — You Answer"
-        subheadline: "This is an interactive training, not a passive lecture. Open the answer board, register your name, and share your thinking — we will reveal the room's answers live! 🚀"
+        subheadline: "Every module includes live interactive quizzes. Grab your mobile phone, scan the QR code, register with your name, and answer live with the room! 📱🚀"
         waveEmoji: false
         badges:
-          - "🗳️ Live audience answers"
-          - "📱 Scan or open the link"
-          - "🚀 Revealed on stage"
+          - "🧠 Quizzes in every module"
+          - "📱 Answer on your phone"
+          - "✍️ Register with your name"
       - id: interactive-board
         type: callout
         tone: dynamic
-        title: "🧠 Quiz Time — Join Live!"
-        body: "📱 Scan the QR code (or open the Quiz Time link on your phone) to join the live quiz right now! ✨"
+        title: "🧠 Live Module Quiz — Register With Your Name"
+        body: "📱 Use your mobile phone to scan the QR code (or open the link below), register with your name, and answer the live quiz questions throughout the modules! ✨"
         qrPosition: bottom
         link:
           url: "https://ahaslides-question-time-mobile.fly.dev/quiz.html"
@@ -842,7 +842,7 @@ slides:
         qrCode:
           payload: "https://ahaslides-question-time-mobile.fly.dev/quiz.html"
           label: "🧠 Quiz Time"
-          caption: "Scan to join live quiz"
+          caption: "Scan on your phone & register your name"
     reveals:
       - id: rev-interactive-hero
         targetIds: ["interactive-hero"]
@@ -850,7 +850,7 @@ slides:
         trigger: auto-after-enter
         duration: 0.7
         ease: power3.out
-        presenterCue: "🎓 Say it clearly: this is an interactive training — we ask, you answer."
+        presenterCue: "🎓 Say it clearly: every module has live quizzes — use your phone to join and register your name!"
         beatBudgetSec: 20
       - id: rev-interactive-board
         targetIds: ["interactive-board"]
@@ -858,7 +858,7 @@ slides:
         trigger: auto-after-previous
         duration: 0.55
         ease: back.out(1.4)
-        presenterCue: "🗳️ Ask everyone to scan the answer board now, register their name, and submit — the responses will appear live."
+        presenterCue: "📱 Ask everyone to scan the Quiz Time QR code on their mobile phone, register with their name, and get ready for the module quizzes!"
         beatBudgetSec: 40
     pacing:
       minDurationSec: 45
