@@ -3442,3 +3442,65 @@ html[data-reduced-motion='on'] *::after {
   font-family: var(--font-mono);
   color: var(--text-primary);
 }
+
+/* ux-hud-density: primary nav | stage tools | operator tools + ⋯ menu */
+.hud-controls {
+  width: 100%;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hud-group-stage {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 0 12px;
+  border-left: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+}
+.btn-lg {
+  padding: 12px 20px;
+  font-size: 15px;
+  border-radius: 12px;
+}
+.hud-next {
+  min-width: 120px;
+  justify-content: center;
+}
+.btn-destructive {
+  border-color: rgba(251, 113, 133, 0.35);
+  color: var(--accent-rose);
+}
+.hud-menu {
+  position: relative;
+}
+.hud-menu-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-amber);
+}
+.hud-menu-popover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  min-width: 220px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 12px;
+  background: rgba(10, 15, 28, 0.97);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  z-index: 9000;
+}
+.hud-menu-popover .btn {
+  justify-content: flex-start;
+  width: 100%;
+}

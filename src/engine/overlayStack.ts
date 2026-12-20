@@ -5,6 +5,7 @@
  */
 export type OverlayLayer =
   | 'shortcuts'
+  | 'hudMenu'
   | 'audienceQuestion'
   | 'break'
   | 'networking'
@@ -15,6 +16,7 @@ export type OverlayLayer =
 /** Visual stacking order, top first (see z-index in app.css / inline styles). */
 export const OVERLAY_Z_ORDER: readonly OverlayLayer[] = [
   'shortcuts', // .shortcut-sheet-backdrop z 9800
+  'hudMenu', // .hud-menu-popover (opens above the HUD)
   'audienceQuestion', // AudienceQuestionPanel z 9200
   'break', // .break-overlay z 70
   'networking', // .networking-overlay z 70

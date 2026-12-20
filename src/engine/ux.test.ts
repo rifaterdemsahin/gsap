@@ -499,3 +499,23 @@ describe('ux-drawer-mutual-exclusion', () => {
     expect(escapeHint({ drawer: true, blackout: true })).toBe('Esc ×2 to slides');
   });
 });
+
+describe('ux-hud-density', () => {
+  const app = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf-8');
+  const hud = app.slice(app.indexOf('<footer className="bottom-hud">'), app.indexOf('</footer>'));
+  it('puts Prev/Next first as large primary buttons', () => {
+    const primary = hud.slice(hud.indexOf('hud-group-primary'), hud.indexOf('hud-group-stage'));
+    expect(primary).toContain('btn-lg hud-prev');
+    expect(primary).toContain('btn-primary btn-lg hud-next');
+  });
+  it('collapses Gallery, Live and Debug behind one ⋯ menu', () => {
+    const menu = hud.slice(hud.indexOf('className="hud-menu-popover"'));
+    expect(menu).toContain('🖼️ Gallery');
+    expect(menu).toContain('🚀 Live (Fly.io)');
+    expect(menu).toContain('🐞 IDs');
+    const outside = hud.slice(0, hud.indexOf('className="hud-menu"'));
+    expect(outside).not.toContain('🖼️ Gallery');
+    expect(outside).not.toContain('🐞 IDs');
+    expect(topOverlay({ hudMenu: true, drawer: true })).toBe('hudMenu');
+  });
+});

@@ -199,6 +199,19 @@ export function App() {
   const [audienceQuestionOpen, setAudienceQuestionOpen] = useState(false);
   const [drawingOpen, setDrawingOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  // ux-hud-density: operator tools collapse into a "⋯" menu
+  const [hudMenuOpen, setHudMenuOpen] = useState(false);
+  const hudMenuRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!hudMenuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (hudMenuRef.current && !hudMenuRef.current.contains(e.target as Node)) {
+        setHudMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [hudMenuOpen]);
   const [presentMode, setPresentMode] = useState(false);
   const wakeLockRef = useRef<WakeLockManager | null>(null);
 
@@ -459,6 +472,7 @@ export function App() {
 
   const overlayFlags: OverlayFlags = {
     shortcuts: shortcutsOpen,
+    hudMenu: hudMenuOpen,
     audienceQuestion: audienceQuestionOpen,
     break: breakActive,
     networking: networkingActive,
@@ -506,6 +520,9 @@ export function App() {
             switch (topOverlay(overlayFlags)) {
               case 'shortcuts':
                 setShortcutsOpen(false);
+                break;
+              case 'hudMenu':
+                setHudMenuOpen(false);
                 break;
               case 'audienceQuestion':
                 setAudienceQuestionOpen(false);
@@ -586,6 +603,7 @@ export function App() {
     audienceQuestionOpen,
     drawingOpen,
     shortcutsOpen,
+    hudMenuOpen,
     togglePresent,
     overlayFlags.blackout,
     overlayFlags.detour,
@@ -1105,6 +1123,7 @@ export function App() {
       {uiSettings.showBottomHud && (
         <footer className="bottom-hud">
           <div className="hud-controls">
+            <div className="hud-group hud-group-primary" role="group" aria-label="Navigate">
             <Tooltip
               label="Previous Step / Slide"
               shortcut="B / ←"
@@ -1112,7 +1131,7 @@ export function App() {
             >
               <button
                 type="button"
-                className="btn"
+                className="btn btn-lg hud-prev"
                 onClick={() => dispatch({ type: 'PREV' })}
               >
                 <ChevronLeft size={16} /> Prev
@@ -1126,13 +1145,16 @@ export function App() {
             >
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary btn-lg hud-next"
                 onClick={() => dispatch({ type: 'NEXT' })}
               >
                 Next <ChevronRight size={16} />
               </button>
             </Tooltip>
 
+            </div>
+
+            <div className="hud-group hud-group-stage" role="group" aria-label="Stage tools">
             <Tooltip
               label={presentMode ? 'Exit Present Mode' : 'Present'}
               shortcut="P"
@@ -1247,21 +1269,9 @@ export function App() {
               </button>
             </Tooltip>
 
-            <Tooltip
-              label="Restart Deck"
-              shortcut="Click twice"
-              description="Return to Slide 1 and reset all reveals. Click again within 3s to confirm; Undo is offered for 8s."
-            >
-              <button
-                type="button"
-                className={`btn btn-restart ${restartConfirm.armed ? 'is-armed' : ''}`}
-                aria-label={restartConfirm.armed ? 'Click again to restart deck' : 'Restart deck'}
-                onClick={restartConfirm.press}
-              >
-                <RotateCcw size={15} />
-                {restartConfirm.armed && <span>Click again to restart</span>}
-              </button>
-            </Tooltip>
+            </div>
+
+            <div className="hud-group hud-group-operator" role="group" aria-label="Operator tools">
           {uiSettings.showOperatorTools && (
             <Tooltip
               label="Review Presentation"
@@ -1279,26 +1289,6 @@ export function App() {
             </Tooltip>
           )}
 
-          <Tooltip
-            label="Toggle Debug IDs & Action Buttons"
-              description="Show or hide unique ID badges, Feedback, Location & JSON buttons"
-            >
-              <button
-                type="button"
-                className={`btn ${uiSettings.showUniqueIds ? 'btn-primary' : ''}`}
-                onClick={() => {
-                  const next = !uiSettings.showUniqueIds;
-                  handleUpdateUiSettings({
-                    ...uiSettings,
-                    showUniqueIds: next,
-                    showElementCopyButtons: next,
-                  });
-                }}
-              >
-                🐞 IDs {uiSettings.showUniqueIds ? 'ON' : 'OFF'}
-              </button>
-            </Tooltip>
-
             <Tooltip
               label="Stage Settings"
               shortcut="S / ,"
@@ -1314,10 +1304,55 @@ export function App() {
             </Tooltip>
 
             <Tooltip
-              label="Azure Image Gallery"
-              description="Upload images to Azure Storage and copy unique image IDs"
+              label="Restart Deck"
+              shortcut="Click twice"
+              description="Return to Slide 1 and reset all reveals. Click again within 3s to confirm; Undo is offered for 8s."
             >
+              <button
+                type="button"
+                className={`btn btn-restart btn-destructive ${restartConfirm.armed ? 'is-armed' : ''}`}
+                aria-label={restartConfirm.armed ? 'Click again to restart deck' : 'Restart deck'}
+                onClick={restartConfirm.press}
+              >
+                <RotateCcw size={15} />
+                {restartConfirm.armed && <span>Click again to restart</span>}
+              </button>
+            </Tooltip>
+
+            <div className="hud-menu" ref={hudMenuRef}>
+              <button
+                type="button"
+                className={`btn ${hudMenuOpen ? 'btn-primary' : ''}`}
+                aria-haspopup="menu"
+                aria-expanded={hudMenuOpen}
+                aria-label="More operator tools"
+                onClick={() => setHudMenuOpen((v) => !v)}
+              >
+                ⋯
+                {flyStatus.checked && flyStatus.behind && <span className="hud-menu-dot" aria-hidden="true" />}
+              </button>
+              {hudMenuOpen && (
+                <div className="hud-menu-popover" role="menu" aria-label="Operator tools">
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={uiSettings.showUniqueIds}
+                className={`btn ${uiSettings.showUniqueIds ? 'btn-primary' : ''}`}
+                onClick={() => {
+                  setHudMenuOpen(false);
+                  const next = !uiSettings.showUniqueIds;
+                  handleUpdateUiSettings({
+                    ...uiSettings,
+                    showUniqueIds: next,
+                    showElementCopyButtons: next,
+                  });
+                }}
+              >
+                🐞 IDs {uiSettings.showUniqueIds ? 'ON' : 'OFF'}
+              </button>
               <a
+                role="menuitem"
+                onClick={() => setHudMenuOpen(false)}
                 href="/gallery"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -1326,17 +1361,9 @@ export function App() {
               >
                 🖼️ Gallery ↗
               </a>
-            </Tooltip>
-
-            <Tooltip
-              label="Live Deployed Website"
-              description={
-                flyStatus.checked && flyStatus.behind
-                  ? `Fly.io is behind local build (${flyStatus.remoteSha || 'older'} vs ${__GIT_SHA__})`
-                  : 'Open KineticDeck production deployment on Fly.io'
-              }
-            >
               <a
+                role="menuitem"
+                onClick={() => setHudMenuOpen(false)}
                 href="https://kineticdeck-gsap.fly.dev/"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -1377,7 +1404,10 @@ export function App() {
                   </span>
                 )}
               </a>
-            </Tooltip>
+                </div>
+              )}
+            </div>
+            </div>
           </div>
         </footer>
       )}
