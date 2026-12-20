@@ -81,6 +81,53 @@ slides:
         - "deterministic state machine"
         - "decouple narrative from motion"
 
+  - id: slide-01b-silent-phones
+    slug: silent-phones
+    section: "01b · Housekeeping 🔇"
+    layout: center-stage
+    accent: amber
+    transition:
+      preset: zoom-depth
+      duration: 0.65
+      ease: power4.out
+    narrative:
+      title: "🔇 Quick Favor — Phones on Silent Mode"
+      summary: "Please switch your phone to silent mode so we can stay focused together — and keep it handy for live quizzes! 📱"
+      speakerNotes: "Warm reminder: please turn phones to silent mode (no ringtones or notification sounds), while keeping them within reach to scan QR codes and answer live questions."
+    audienceQuestion:
+      id: q-silent-ready
+      prompt: "🔇 Phone on silent and ready to go? Drop a quick hello!"
+      placeholder: "e.g. All set — excited for tonight!"
+      maxLength: 200
+    blocks:
+      - id: silent-hero
+        type: hero
+        eyebrow: "📱 QUICK HOUSEKEEPING · BEFORE WE START"
+        headline: "🔇 Please Switch Your Phones to Silent Mode"
+        subheadline: "Keep your phone handy for live quizzes & QR codes — just on silent so everyone stays in flow! ✨"
+        waveEmoji: false
+        badges:
+          - "🔇 Silent Mode On"
+          - "📱 Keep Handy for Quizzes"
+          - "🎯 Stay Focused Together"
+    reveals:
+      - id: rev-silent-hero
+        targetIds: ["silent-hero"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.65
+        ease: power3.out
+        presenterCue: "🔇 Pause 5 seconds so everyone can flip their phone to silent mode!"
+        beatBudgetSec: 15
+    pacing:
+      minDurationSec: 15
+      targetDurationSec: 25
+      maxDurationSec: 40
+      targetWpm: 135
+      cuePhrases:
+        - "silent mode"
+        - "phones"
+
   - id: slide-02-architecture
     slug: introduction
     section: "02 · Introduction 👋"
@@ -144,16 +191,16 @@ slides:
         type: bullet-list
         heading: "👥 Hosts, Follow-Up & Recorded Videos"
         items:
-          - title: "👨‍🏫 Instructor — Rifat Erdem Sahin"
+          - title: "👨‍✈️ Delivery Pilot Co-Pilot — Rifat Erdem Sahin"
             detail: "Connect on LinkedIn: linkedin.com/in/rifaterdemsahin 🔗 — Scan the QR code to stay in touch & follow AI engineering updates! 🚀"
-            tag: "INSTRUCTOR"
+            tag: "CO-PILOT"
             qrCode:
               payload: "https://www.linkedin.com/in/rifaterdemsahin/"
               label: "🔗 Rifat LinkedIn"
               caption: "Scan to connect"
-          - title: "🌟 Co-Host — Marianna"
-            detail: "Connect with Marianna on LinkedIn 🤝 — Scan the QR code to connect with our Cambridge AI Academy team! ✨"
-            tag: "HOST"
+          - title: "🛫 Boarding — Marianna"
+            detail: "Connect with Marianna (Boarding) on LinkedIn 🤝 — Scan the QR code to connect with our Cambridge AI Academy team! ✨"
+            tag: "BOARDING"
             qrCode:
               payload: "https://www.linkedin.com/search/results/all/?keywords=Marianna%20Cambridge%20AI%20Academy"
               label: "🔗 Marianna"
@@ -219,7 +266,7 @@ slides:
         duration: 0.6
         stagger: 0.1
         ease: power3.out
-        presenterCue: "✨ Step 2 (Fade previous, fade in hosts): Connect with Rifat & Marianna on LinkedIn."
+        presenterCue: "✨ Step 2 (Fade previous, fade in hosts): Connect with Rifat (Delivery Pilot Co-Pilot) & Marianna (Boarding) on LinkedIn."
         beatBudgetSec: 30
       - id: rev-arch-image
         targetIds: ["arch-image"]
@@ -326,6 +373,82 @@ slides:
         - "vision"
         - "mission"
         - "simple to adapt"
+
+  - id: slide-02c-why-mission-vision
+    slug: why-we-do-this-mission-vision
+    section: "02c · Why We Do This 🧭"
+    layout: center-stage
+    accent: violet
+    transition:
+      preset: zoom-depth
+      duration: 0.7
+      ease: power4.out
+    narrative:
+      title: "💡 Why We Do This — Mission & Vision"
+      summary: "Rapid AI increases skills expectations — and our vision is that high-tech, high-touch self-learning is the key."
+      speakerNotes: "Connect the why directly to the room: AI is evolving rapidly and raising skills expectations for everyone. Our vision is that pairing high-tech tools with high-touch human self-learning is the key to thriving."
+    audienceQuestion:
+      id: q-mission-vision
+      prompt: "🧭 What helps you learn AI fastest: high-tech tools, hands-on mentors, or peer cohorts?"
+      placeholder: "e.g. Building alongside a mentor and peer feedback."
+      maxLength: 300
+    blocks:
+      - id: why-hero
+        type: hero
+        eyebrow: "🧭 WHY WE DO THIS · MISSION & VISION"
+        headline: "⚡ Rapid AI Increases Skills Expectations"
+        subheadline: "Our vision: High-Tech, High-Touch self-learning is the key to staying ahead and building real AI capability together. 🚀"
+        waveEmoji: false
+        badges:
+          - "📈 Rapid AI = Higher Bar"
+          - "🤖 High-Tech Tools"
+          - "🤝 High-Touch Self-Learning"
+      - id: why-mission-callout
+        type: callout
+        tone: info
+        title: "🎯 Our Mission"
+        body: "Help people keep pace as Rapid AI increases skills expectations — turning fast change into hands-on confidence. 🧠✨"
+      - id: why-vision-callout
+        type: callout
+        tone: dynamic
+        title: "🌅 Our Vision"
+        body: "High-Tech, High-Touch self-learning is the key: modern AI tools paired with real mentors, peer feedback, and live community practice. 🤝🚀"
+    reveals:
+      - id: rev-why-hero
+        targetIds: ["why-hero"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.65
+        ease: power3.out
+        presenterCue: "💡 Frame the why: Rapid AI increases skills expectations."
+        beatBudgetSec: 15
+      - id: rev-why-mission
+        targetIds: ["why-mission-callout"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🎯 Mission: turn rising skills expectations into hands-on confidence."
+        beatBudgetSec: 15
+      - id: rev-why-vision
+        targetIds: ["why-vision-callout"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🌅 Vision: High-Tech, High-Touch self-learning is the key!"
+        beatBudgetSec: 20
+    pacing:
+      minDurationSec: 25
+      targetDurationSec: 50
+      maxDurationSec: 75
+      targetWpm: 140
+      cuePhrases:
+        - "rapid ai"
+        - "skills expectations"
+        - "high tech"
+        - "high touch"
+        - "self learning"
 
   - id: slide-03-clicker-fsm
     slug: delivery-pilot-skool
@@ -814,6 +937,84 @@ slides:
       cuePhrases:
         - "content in schema"
         - "motion in gsap"
+
+  - id: slide-06b-how-we-deliver
+    slug: how-we-deliver
+    section: "06b · How We Deliver 🚀"
+    layout: center-stage
+    accent: emerald
+    transition:
+      preset: slide-left
+      duration: 0.65
+      ease: power3.out
+    narrative:
+      title: "🔄 How We Are Going to Deliver Tonight"
+      summary: "Tell & Show → Delivery Pilot demos live on their machine → We ask a question → You apply it on your phone."
+      speakerNotes: "Walk through the 4-step live delivery loop so everyone knows the rhythm before the quizzes and live demos begin."
+    audienceQuestion:
+      id: q-delivery-loop
+      prompt: "📱 Which real workflow do you want to test on your phone during tonight's questions?"
+      placeholder: "e.g. Triaging client emails or weekly reporting."
+      maxLength: 300
+    blocks:
+      - id: deliver-hero
+        type: hero
+        eyebrow: "🔄 LIVE LEARNING RHYTHM · 4 STEPS"
+        headline: "🎬 How We Are Going to Deliver"
+        subheadline: "Every concept follows a practical, high-tech high-touch loop — no passive lectures! 🚀"
+        waveEmoji: false
+        badges:
+          - "1️⃣ Tell & Show"
+          - "2️⃣ Live on Machine"
+          - "3️⃣ Question & Phone"
+      - id: deliver-flow
+        type: architecture-flow
+        heading: "🔁 Our 4-Step Delivery Loop"
+        nodes:
+          - id: del-1
+            label: "🗣️ 1 · Tell & Show"
+            role: "We explain the core idea and show the pattern clearly on screen ✨"
+            emphasis: true
+          - id: del-2
+            label: "💻 2 · Delivery Pilot Live"
+            role: "A Delivery Pilot shows how they apply it in the real world on their own machine 🛠️"
+            emphasis: true
+          - id: del-3
+            label: "❓ 3 · Ask a Question"
+            role: "We challenge the room with a practical question tied to real workflows 🎯"
+            emphasis: true
+          - id: del-4
+            label: "📱 4 · Apply on Your Phone"
+            role: "You apply the idea and respond live right from your mobile phone! 🚀"
+            emphasis: true
+    reveals:
+      - id: rev-deliver-hero
+        targetIds: ["deliver-hero"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "🎬 Introduce the 4-step rhythm of how we deliver tonight."
+        beatBudgetSec: 15
+      - id: rev-deliver-flow
+        targetIds: ["deliver-flow"]
+        preset: stagger-children
+        trigger: clicker-next
+        duration: 0.6
+        stagger: 0.1
+        ease: power3.out
+        presenterCue: "🔁 Step through: Tell & Show → Delivery Pilot on their machine → Ask a question → Audience applies on their phone!"
+        beatBudgetSec: 30
+    pacing:
+      minDurationSec: 25
+      targetDurationSec: 45
+      maxDurationSec: 70
+      targetWpm: 140
+      cuePhrases:
+        - "tell and show"
+        - "delivery pilot"
+        - "machine"
+        - "phone"
 
   - id: slide-07-interactive
     slug: interactive-training

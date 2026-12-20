@@ -214,3 +214,45 @@ slides:
         ease: power3.out
         presenterCue: "🚀 Reveal Modules 06–10."
     pacing: { minDurationSec: 25, targetDurationSec: 50, maxDurationSec: 80, targetWpm: 140, cuePhrases: ["10 modules", "series roadmap"] }
+
+  - id: outro-04-networking-mentors
+    slug: networking-delivery-pilot-mentors
+    section: "Outro · Networking & Mentors 🤝"
+    layout: center-stage
+    accent: emerald
+    transition: { preset: zoom-depth, duration: 0.7, ease: power4.out }
+    narrative:
+      title: "🤝 Networking & Delivery Pilot Mentors"
+      summary: "Stick around, meet fellow builders, and connect directly with our Delivery Pilot mentors!"
+      speakerNotes: "Invite everyone to stay and network, and call forward the Delivery Pilot mentors so attendees know who to approach for guidance on their real-world AI workflows."
+    blocks:
+      - id: outro-net-hero
+        type: hero
+        eyebrow: "🤝 OPEN NETWORKING · MEET THE TEAM"
+        headline: "🧑‍✈️ Meet Our Delivery Pilot Mentors"
+        subheadline: "Stay, connect with fellow builders, and chat with our Delivery Pilot mentors about applying AI to your own workflows! 🚀✨"
+        badges:
+          - "🤝 Stay & Network"
+          - "🧑‍✈️ Delivery Pilot Mentors"
+          - "💡 Share Your AI Bottleneck"
+      - id: outro-net-callout
+        type: callout
+        tone: dynamic
+        title: "🚀 Calling Our Delivery Pilot Mentors!"
+        body: "Raise your hand or step forward — ask a mentor about your first agent pilot, Skool peer reviews, or how to adapt AI in your team. High-tech, high-touch learning happens right here! 🧠🤝"
+    reveals:
+      - id: outro-r-net-1
+        targetIds: ["outro-net-hero"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.7
+        ease: power3.out
+        presenterCue: "🤝 Open the floor for networking and thank everyone for staying!"
+      - id: outro-r-net-2
+        targetIds: ["outro-net-callout"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🧑‍✈️ Call Delivery Pilot mentors forward to introduce themselves & help the room!"
+    pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 90, targetWpm: 135, cuePhrases: ["networking", "delivery pilot mentors"] }
