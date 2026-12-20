@@ -378,15 +378,15 @@ slides:
         nodes:
           - id: ci-node
             label: "🧩 CI · Continuous Integration"
-            role: "Merge code frequently — auto-build, lint & run tests on every commit ✅"
+            role: "AI is taking over integration — and it takes more time and effort than people think ⚡"
             emphasis: true
           - id: cdel-node
             label: "📦 CD · Continuous Delivery"
-            role: "Every passing build is release-ready and staged behind a safe approval gate 🛡️"
+            role: "Often discarded, but R.A.I.S.E. is here — rapid AI increases skills expectations; once people know they can do it, the status quo changes 📈"
             emphasis: true
           - id: cdep-node
             label: "🚀 CD · Continuous Deployment"
-            role: "Validated changes ship straight to live production automatically 🌍"
+            role: "What lives in the real world — and it won't just be the past jobs/enterprises, but the future ones 🌍"
             emphasis: true
     reveals:
       - id: r-ci-cd-cd-img
@@ -498,3 +498,55 @@ slides:
         ease: power3.out
         presenterCue: "🧑‍🚀 Click 1/4 → 4/4 to reveal the One-Person Company visual (img-30cec0ef)."
     pacing: { minDurationSec: 15, targetDurationSec: 35, maxDurationSec: 60, targetWpm: 140, cuePhrases: ["one person company", "solo builder"] }
+
+  - id: s02-transformation-i-t-x
+    slug: transformation-i-t-x
+    section: "Session 02 · Transformation ✨"
+    layout: center-stage
+    accent: violet
+    transition: { preset: zoom-depth, duration: 0.65, ease: power4.out }
+    narrative:
+      title: "✨ Transformation: I-Shaped → T-Shaped → X-Shaped"
+      summary: "As AI handles repetitive execution, expectations shift toward creative, cross-disciplinary, and meaningful work."
+      speakerNotes: "Walk through how people evolve from I-shaped specialists to T-shaped generalists to X-shaped creative builders (img-a91a5bb5)."
+    blocks:
+      - id: img-a91a5bb5
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/devops.jpeg"
+        alt: "Skills transformation from I-shaped to T-shaped to X-shaped people"
+        caption: "✨ I → T → X Transformation · Azure Gallery ID: img-a91a5bb5"
+        verticalRevealStages: 4
+        maxHeightPx: 440
+        align: center
+      - id: itx-flow
+        type: architecture-flow
+        heading: "🚀 Evolution of Skills Expectations"
+        nodes:
+          - id: shape-i
+            label: "I · I-Shaped"
+            role: "Deep in one narrow silo — vulnerable when AI automates routine execution 📏"
+            emphasis: false
+          - id: shape-t
+            label: "T · T-Shaped"
+            role: "Deep expertise plus broad cross-team collaboration across workflows 🧭"
+            emphasis: true
+          - id: shape-x
+            label: "X · X-Shaped"
+            role: "Creative, multi-disciplinary leaders focused on meaningful problems & real outcomes ✨"
+            emphasis: true
+    reveals:
+      - id: r-itx-img
+        targetIds: ["img-a91a5bb5"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "🖼️ Click 1/4 → 4/4 to reveal the I → T → X transformation visual (img-a91a5bb5)."
+      - id: r-itx-flow
+        targetIds: ["itx-flow"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "✨ Explain the shift: I-shaped → T-shaped → X-shaped creative, meaningful work."
+    pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 75, targetWpm: 140, cuePhrases: ["i shaped", "t shaped", "x shaped", "meaningful"] }
