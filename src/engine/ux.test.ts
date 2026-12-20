@@ -454,3 +454,12 @@ describe('ux-presenter-timing', () => {
     expect(computePacing(keynote, 0, 0).totalTargetSec).toBe(keynote.meta.totalTargetDurationSec);
   });
 });
+
+describe('ux-backspace-prev', () => {
+  it('Backspace no longer emits PREV; B, PageUp and ArrowLeft still do', () => {
+    expect(resolveClickerCommand('Backspace')).toBeUndefined();
+    for (const code of ['KeyB', 'PageUp', 'ArrowLeft']) {
+      expect(resolveClickerCommand(code)).toBe('PREV');
+    }
+  });
+});

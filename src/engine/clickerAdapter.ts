@@ -46,7 +46,6 @@ export const KEY_TO_COMMAND: Readonly<Record<string, ClickerCommand>> = {
   PageUp: 'PREV',
   ArrowLeft: 'PREV',
   ArrowUp: 'PREV',
-  Backspace: 'PREV',
   KeyB: 'PREV',
   // Jump to the first / last slide (via FSM GOTO_SLIDE)
   Home: 'FIRST_SLIDE',
