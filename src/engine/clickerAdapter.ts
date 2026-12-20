@@ -17,7 +17,9 @@ export type ClickerCommand =
   | 'TOGGLE_DRAWING'
   | 'TOGGLE_ADMIN'
   | 'TOGGLE_REVIEW'
-  | 'TOGGLE_SHORTCUTS';
+  | 'TOGGLE_SHORTCUTS'
+  | 'FIRST_SLIDE'
+  | 'LAST_SLIDE';
 
 export interface ClickerSignal {
   command: ClickerCommand;
@@ -45,6 +47,9 @@ export const KEY_TO_COMMAND: Readonly<Record<string, ClickerCommand>> = {
   ArrowUp: 'PREV',
   Backspace: 'PREV',
   KeyB: 'PREV',
+  // Jump to the first / last slide (via FSM GOTO_SLIDE)
+  Home: 'FIRST_SLIDE',
+  End: 'LAST_SLIDE',
   // Blackout curtain shortcut: C or Period (.)
   KeyC: 'BLACKOUT',
   Period: 'BLACKOUT',
@@ -184,7 +189,10 @@ export function attachClickerHardware(
     const now = Date.now();
     // Debounce rapid NEXT/PREV hardware bounces from mechanical clicker switches
     if (
-      (command === 'NEXT' || command === 'PREV') &&
+      (command === 'NEXT' ||
+        command === 'PREV' ||
+        command === 'FIRST_SLIDE' ||
+        command === 'LAST_SLIDE') &&
       now - lastTriggerMs < options.debounceMs
     ) {
       event.preventDefault();

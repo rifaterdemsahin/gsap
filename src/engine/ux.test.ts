@@ -14,7 +14,13 @@ import {
   KEY_TO_COMMAND,
   resolveClickerCommand,
 } from './clickerAdapter';
-import { buildShortcutList, groupShortcuts, keyCodeLabel } from './shortcuts';
+import {
+  boundKeyLabels,
+  buildShortcutList,
+  groupShortcuts,
+  keyCodeLabel,
+  NON_KEY_SHORTCUT_HINTS,
+} from './shortcuts';
 
 const keynote = parsePresentationSource(
   fs.readFileSync(
@@ -124,5 +130,41 @@ describe('ux-error-boundary', () => {
     expect(next.error?.message).toBe('excalidraw boom');
     // The boundary only owns {error, resetKey}; slide position lives in the FSM above it.
     expect(Object.keys(next)).toEqual(['error']);
+  });
+});
+
+describe('ux-tooltip-home-shortcut', () => {
+  it('binds Home / End to first / last slide through the FSM', () => {
+    expect(resolveClickerCommand('Home')).toBe('FIRST_SLIDE');
+    expect(resolveClickerCommand('End')).toBe('LAST_SLIDE');
+    let s = createInitialPresentationState(keynote, 0);
+    s = presentationReducer(s, { type: 'GOTO_SLIDE', slideIndex: keynote.slides.length - 1 });
+    expect(s.slideIndex).toBe(keynote.slides.length - 1);
+    s = presentationReducer(s, { type: 'GOTO_SLIDE', slideIndex: 0 });
+    expect(s.slideIndex).toBe(0);
+  });
+
+  it('fails if any Tooltip advertises an unbound key', () => {
+    const bound = boundKeyLabels();
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of fs.readdirSync(dir)) {
+        const full = path.join(dir, name);
+        if (fs.statSync(full).isDirectory()) walk(full);
+        else if (full.endsWith('.tsx')) files.push(full);
+      }
+    };
+    walk(path.resolve(process.cwd(), 'src'));
+    const unbound: string[] = [];
+    for (const file of files) {
+      const src = fs.readFileSync(file, 'utf-8');
+      for (const m of src.matchAll(/shortcut="([^"]+)"/g)) {
+        if (NON_KEY_SHORTCUT_HINTS.has(m[1])) continue;
+        for (const token of m[1].split(' / ').map((t) => t.trim())) {
+          if (!bound.has(token)) unbound.push(`${path.basename(file)}: ${token}`);
+        }
+      }
+    }
+    expect(unbound).toEqual([]);
   });
 });

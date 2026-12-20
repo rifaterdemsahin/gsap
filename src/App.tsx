@@ -429,6 +429,12 @@ export function App() {
           case 'PREV':
             dispatch({ type: 'PREV' });
             break;
+          case 'FIRST_SLIDE':
+            dispatch({ type: 'GOTO_SLIDE', slideIndex: 0 });
+            break;
+          case 'LAST_SLIDE':
+            dispatch({ type: 'GOTO_SLIDE', slideIndex: state.deck.slides.length - 1 });
+            break;
           case 'BLACKOUT':
             dispatch({ type: 'TOGGLE_BLACKOUT' });
             break;

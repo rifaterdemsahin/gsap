@@ -20,6 +20,8 @@ export const SHORTCUT_GROUP_ORDER: ShortcutGroup[] = [
 export const COMMAND_META: Record<ClickerCommand, { label: string; group: ShortcutGroup }> = {
   NEXT: { label: 'Next reveal / slide', group: 'Navigate' },
   PREV: { label: 'Previous reveal / slide', group: 'Navigate' },
+  FIRST_SLIDE: { label: 'First slide', group: 'Navigate' },
+  LAST_SLIDE: { label: 'Last slide', group: 'Navigate' },
   EXIT_OVERLAY: { label: 'Close the top-most layer', group: 'Navigate' },
   TOGGLE_SLIDES: { label: 'Slide navigator', group: 'Navigate' },
   TOGGLE_DECKS: { label: 'Switch deck', group: 'Navigate' },
@@ -58,6 +60,14 @@ const CODE_LABELS: Record<string, string> = {
   PageDown: 'PgDn',
   PageUp: 'PgUp',
 };
+
+/** Tooltip words that describe a mouse action rather than a key. */
+export const NON_KEY_SHORTCUT_HINTS = new Set(['Click', 'Click twice']);
+
+/** Every key label a tooltip may advertise (bindings + zoom keys). */
+export function boundKeyLabels(): Set<string> {
+  return new Set(buildShortcutList().flatMap((e) => e.keys));
+}
 
 export function keyCodeLabel(code: string): string {
   if (CODE_LABELS[code]) return CODE_LABELS[code];
