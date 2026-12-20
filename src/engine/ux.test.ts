@@ -7,6 +7,7 @@ import {
   presentationReducer,
 } from './presentationMachine';
 import { isArmed, pressTwoStep } from './twoStepConfirm';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import {
   ACTIVATION_CODES,
   isInteractiveElement,
@@ -114,5 +115,14 @@ describe('ux-shortcut-cheatsheet', () => {
       'Audience',
       'Operator',
     ]);
+  });
+});
+
+describe('ux-error-boundary', () => {
+  it('captures render errors into state without touching FSM state', () => {
+    const next = ErrorBoundary.getDerivedStateFromError(new Error('excalidraw boom'));
+    expect(next.error?.message).toBe('excalidraw boom');
+    // The boundary only owns {error, resetKey}; slide position lives in the FSM above it.
+    expect(Object.keys(next)).toEqual(['error']);
   });
 });

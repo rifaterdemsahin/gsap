@@ -3324,3 +3324,23 @@ body,
   background: var(--bg-elevated);
   color: var(--text-primary);
 }
+
+/* ux-error-boundary */
+.error-boundary-fallback.is-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 32px;
+}
+.error-boundary-fallback.is-overlay {
+  position: fixed;
+  right: 24px;
+  top: 72px;
+  z-index: 9600;
+  max-width: 420px;
+}
+.error-boundary-fallback .btn {
+  margin-top: 12px;
+}

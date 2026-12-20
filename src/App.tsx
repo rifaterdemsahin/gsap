@@ -71,6 +71,7 @@ import { ChangelogDrawer } from './components/ChangelogDrawer';
 import { QuickReviewBar } from './components/QuickReviewBar';
 import { Tooltip } from './components/Tooltip';
 import { ShortcutCheatSheet } from './components/ShortcutCheatSheet';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import {
   clearDeckReviews,
   formatReviewsForAiAgent,
@@ -940,6 +941,7 @@ export function App() {
             transform: stageZoom === 1 ? undefined : `scale(${stageZoom})`,
           }}
         >
+        <ErrorBoundary name="Stage">
         <SlideStage
           slide={activeSlide}
           slideIndex={state.slideIndex}
@@ -959,6 +961,7 @@ export function App() {
             }
           }}
         />
+        </ErrorBoundary>
         </div>
       </main>
 
@@ -1315,7 +1318,13 @@ export function App() {
       />
 
       {drawingOpen && (
-        <DrawingBoardOverlay onClose={() => setDrawingOpen(false)} />
+        <ErrorBoundary
+          name="Drawing board"
+          variant="overlay"
+          onRecover={() => setDrawingOpen(false)}
+        >
+          <DrawingBoardOverlay onClose={() => setDrawingOpen(false)} />
+        </ErrorBoundary>
       )}
 
       <ShortcutCheatSheet
@@ -1324,6 +1333,11 @@ export function App() {
       />
 
       {/* Operator Drawers */}
+      <ErrorBoundary
+        name="Drawer"
+        variant="overlay"
+        onRecover={() => setActiveDrawer('none')}
+      >
       <DynamicBufferDrawer
         open={activeDrawer === 'qa'}
         items={bufferItems}
@@ -1481,7 +1495,13 @@ export function App() {
         open={activeDrawer === 'admin'}
         onClose={() => setActiveDrawer('none')}
       />
+      </ErrorBoundary>
 
+      <ErrorBoundary
+        name="Review tools"
+        variant="overlay"
+        onRecover={() => setActiveDrawer('none')}
+      >
       {/* Floating Quick-Review Bar docked while presenting */}
       {uiSettings.showOperatorTools && !isDynamicShow && state.phase === 'PRESENTING' && (
         <QuickReviewBar
@@ -1521,6 +1541,7 @@ export function App() {
         onSelectSlide={(slideIndex) => dispatch({ type: 'GOTO_SLIDE', slideIndex })}
         onClose={() => setActiveDrawer('none')}
       />
+      </ErrorBoundary>
     </div>
   );
 }
