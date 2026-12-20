@@ -18,7 +18,11 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import type { PresentationDeck } from './schema/presentationSchema';
-import { loadPresentationFromUrl } from './engine/schemaLoader';
+import {
+  describeLoadError,
+  loadPresentationFromUrl,
+  type LoadErrorSummary,
+} from './engine/schemaLoader';
 import {
   createInitialPresentationState,
   getActiveRevealIndex,
@@ -147,7 +151,9 @@ function formatRelativeAge(isoTimestamp: string, nowMs: number): string {
 }
 
 export function App() {
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<
+    (LoadErrorSummary & { url: string; slideIndex?: number }) | null
+  >(null);
   const [activeFormat, setActiveFormat] = useState<'yaml' | 'json'>('yaml');
   const [activeDeckUrl, setActiveDeckUrl] = useState<string>(DEFAULT_DECK_URL);
   const [deckCatalog, setDeckCatalog] = useState<DeckCatalogEntry[]>([]);
@@ -166,6 +172,7 @@ export function App() {
   );
 
   const [activeDrawer, setActiveDrawer] = useState<DrawerType>('none');
+  const [deckPickerOpen, setDeckPickerOpen] = useState(false);
   const [uiSettings, setUiSettings] = useState<UiSettings>(loadSavedUiSettings);
   const [lastSignal, setLastSignal] = useState<ClickerSignal | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -344,7 +351,11 @@ export function App() {
         dispatch({ type: 'GOTO_SLIDE', slideIndex: clamped });
       }
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : String(err));
+      setLoadError({
+        ...describeLoadError(url, err),
+        url,
+        slideIndex: restoreSlideIndex,
+      });
     }
   }, []);
 
@@ -623,14 +634,78 @@ export function App() {
   );
 
   if (loadError) {
+    // ux-load-error-recovery: never leave the presenter at a dead end.
     return (
       <div
         className="app-shell"
         style={{ alignItems: 'center', justifyContent: 'center', padding: 32 }}
       >
-        <div className="callout-card tone-warning" style={{ maxWidth: 540 }}>
+        <div
+          className="callout-card tone-warning load-error-card"
+          role="alert"
+          style={{ maxWidth: 620 }}
+        >
           <div className="callout-title">Failed to Load Presentation Schema</div>
-          <p className="callout-body">{loadError}</p>
+          <p className="callout-body">
+            File: <code>{loadError.file}</code>
+          </p>
+          <p className="callout-body">{loadError.message}</p>
+          {loadError.firstIssue && (
+            <p className="callout-body">
+              First issue: <code>{loadError.firstIssue}</code>
+            </p>
+          )}
+          <div className="load-error-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => void loadDeckUrl(loadError.url, loadError.slideIndex)}
+            >
+              Retry
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                try {
+                  window.localStorage.removeItem(LAST_POSITION_KEY);
+                } catch {
+                  // ignore storage errors
+                }
+                void loadDeckUrl(DEFAULT_DECK_URL);
+              }}
+            >
+              Open default deck
+            </button>
+            <button
+              type="button"
+              className="btn"
+              aria-expanded={deckPickerOpen}
+              onClick={() => setDeckPickerOpen((v) => !v)}
+            >
+              Pick another deck
+            </button>
+          </div>
+          {deckPickerOpen && (
+            <ul className="load-error-deck-list">
+              {deckCatalog.length === 0 && <li>No deck catalog available.</li>}
+              {deckCatalog.map((entry) => (
+                <li key={entry.id}>
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={entry.url === loadError.url}
+                    onClick={() => {
+                      setDeckPickerOpen(false);
+                      void loadDeckUrl(entry.url);
+                    }}
+                  >
+                    {entry.title}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     );

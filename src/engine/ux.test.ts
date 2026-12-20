@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { parsePresentationSource } from './schemaLoader';
+import { describeLoadError, parsePresentationSource } from './schemaLoader';
 import {
   createInitialPresentationState,
   presentationReducer,
@@ -66,5 +66,25 @@ describe('ux-enter-space-on-buttons', () => {
     expect(ACTIVATION_CODES.has('Space')).toBe(true);
     expect(ACTIVATION_CODES.has('PageDown')).toBe(false);
     expect(ACTIVATION_CODES.has('ArrowRight')).toBe(false);
+  });
+});
+
+describe('ux-load-error-recovery', () => {
+  it('names the failing file and the first Zod issue path', () => {
+    let caught: unknown;
+    try {
+      parsePresentationSource('meta:\n  id: broken\nslides: []\n', 'yaml');
+    } catch (err) {
+      caught = err;
+    }
+    const summary = describeLoadError('./presentations/broken.yaml', caught);
+    expect(summary.file).toBe('public/presentations/broken.yaml');
+    expect(summary.firstIssue).toMatch(/^[\w.<>]+: /);
+  });
+
+  it('handles plain fetch failures', () => {
+    const summary = describeLoadError('./presentations/gone.yaml', new Error('HTTP 404'));
+    expect(summary.file).toBe('public/presentations/gone.yaml');
+    expect(summary.firstIssue).toBeNull();
   });
 });
