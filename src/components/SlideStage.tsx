@@ -281,32 +281,153 @@ function ImageRevealBlock({
   );
 }
 
+const TIME_PATTERN = /\b(\d{1,2}:\d{2})\b/;
+
+function HeroBlock({
+  block,
+}: {
+  block: Extract<VisualBlock, { type: 'hero' }>;
+}) {
+  const storageKey = `kineticdeck_hero_time_v1:${block.id}`;
+  const defaultTime =
+    block.subheadline?.match(TIME_PATTERN)?.[1] ??
+    block.badges.find((b) => TIME_PATTERN.test(b))?.match(TIME_PATTERN)?.[1] ??
+    null;
+
+  const [customTime, setCustomTime] = useState<string | null>(() => {
+    if (!defaultTime || typeof window === 'undefined') return null;
+    try {
+      return window.localStorage.getItem(storageKey);
+    } catch {
+      return null;
+    }
+  });
+  const [editing, setEditing] = useState(false);
+  const [draftTime, setDraftTime] = useState(customTime || defaultTime || '18:45');
+
+  const activeTime = customTime || defaultTime;
+  const applyTime = (text: string) =>
+    activeTime && defaultTime && TIME_PATTERN.test(text)
+      ? text.replace(TIME_PATTERN, activeTime)
+      : text;
+
+  const saveTime = (next: string) => {
+    const trimmed = next.trim();
+    if (!trimmed) return;
+    setCustomTime(trimmed);
+    setEditing(false);
+    try {
+      window.localStorage.setItem(storageKey, trimmed);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const resetTime = () => {
+    setCustomTime(null);
+    setDraftTime(defaultTime || '18:45');
+    setEditing(false);
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  return (
+    <div key={block.id} data-block-id={block.id} className="block-hero">
+      {block.eyebrow && <span className="hero-eyebrow">{block.eyebrow}</span>}
+      <h1 className="hero-headline">
+        {renderHeroHeadline(block.headline, block.waveEmoji)}
+      </h1>
+      {block.subheadline && (
+        <p className="hero-subheadline">{applyTime(block.subheadline)}</p>
+      )}
+      {block.badges.length > 0 && (
+        <div className="hero-badges">
+          {block.badges.map((badge) => {
+            const hasTime = Boolean(defaultTime) && TIME_PATTERN.test(badge);
+            const displayBadge = applyTime(badge);
+            if (!hasTime) {
+              return (
+                <span key={badge} data-stagger-item className="hero-badge">
+                  {displayBadge}
+                </span>
+              );
+            }
+            return (
+              <span
+                key={badge}
+                data-stagger-item
+                className="hero-badge hero-badge-editable"
+                title="Click to update time"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDraftTime(activeTime || '18:45');
+                  setEditing(true);
+                }}
+              >
+                {displayBadge}{' '}
+                <span className="hero-badge-edit-icon" aria-hidden="true">
+                  ✎
+                </span>
+              </span>
+            );
+          })}
+        </div>
+      )}
+      {editing && defaultTime && (
+        <div
+          className="hero-time-editor"
+          onClick={(e) => e.stopPropagation()}
+          role="group"
+          aria-label="Update session time"
+        >
+          <input
+            type="time"
+            className="hero-time-input"
+            value={draftTime}
+            autoFocus
+            onChange={(e) => setDraftTime(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') saveTime(draftTime);
+              if (e.key === 'Escape') setEditing(false);
+            }}
+          />
+          <button
+            type="button"
+            className="hero-time-btn save"
+            onClick={() => saveTime(draftTime)}
+          >
+            Save
+          </button>
+          <button
+            type="button"
+            className="hero-time-btn"
+            onClick={resetTime}
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            className="hero-time-btn"
+            onClick={() => setEditing(false)}
+          >
+            Cancel
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function renderVisualBlock(
   block: VisualBlock,
   onBlockAction?: (action: 'open-send-email') => void,
 ) {
   switch (block.type) {
     case 'hero':
-      return (
-        <div key={block.id} data-block-id={block.id} className="block-hero">
-          {block.eyebrow && <span className="hero-eyebrow">{block.eyebrow}</span>}
-          <h1 className="hero-headline">
-            {renderHeroHeadline(block.headline, block.waveEmoji)}
-          </h1>
-          {block.subheadline && (
-            <p className="hero-subheadline">{block.subheadline}</p>
-          )}
-          {block.badges.length > 0 && (
-            <div className="hero-badges">
-              {block.badges.map((badge) => (
-                <span key={badge} data-stagger-item className="hero-badge">
-                  {badge}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      );
+      return <HeroBlock block={block} />;
 
     case 'architecture-flow':
       return (

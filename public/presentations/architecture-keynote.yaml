@@ -213,9 +213,9 @@ slides:
               action: open-send-email
       - id: arch-image
         type: image
-        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1795817317627-clipboard-image.png"
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1797809486376-image.png"
         alt: "Cambridge AI Academy hosts and community links"
-        caption: "🔗 Meet the hosts — connect on LinkedIn & join the community"
+        caption: "🔗 Meet the hosts — Azure Gallery ID: img-905a5956"
         maxHeightPx: 320
         align: center
     reveals:
@@ -967,9 +967,29 @@ slides:
           - "1️⃣ Tell & Show"
           - "2️⃣ Live on Machine"
           - "3️⃣ Question & Phone"
+      - id: deliver-step-1
+        type: callout
+        tone: info
+        title: "🗣️ 1 · Tell & Show"
+        body: "We explain the core idea and show the pattern clearly on screen ✨"
+      - id: deliver-step-2
+        type: callout
+        tone: info
+        title: "💻 2 · Delivery Pilot Live"
+        body: "A Delivery Pilot shows how they apply it in the real world on their own machine 🛠️"
+      - id: deliver-step-3
+        type: callout
+        tone: insight
+        title: "❓ 3 · Ask a Question"
+        body: "We challenge the room with a practical question tied to real workflows 🎯"
+      - id: deliver-step-4
+        type: callout
+        tone: dynamic
+        title: "📱 4 · Apply on Your Phone"
+        body: "You apply the idea and respond live right from your mobile phone! 🚀"
       - id: deliver-flow
         type: architecture-flow
-        heading: "🔁 Our 4-Step Delivery Loop"
+        heading: "🔁 All 4 Steps — Our Delivery Loop"
         nodes:
           - id: del-1
             label: "🗣️ 1 · Tell & Show"
@@ -995,16 +1015,47 @@ slides:
         duration: 0.6
         ease: power3.out
         presenterCue: "🎬 Introduce the 4-step rhythm of how we deliver tonight."
-        beatBudgetSec: 15
+        beatBudgetSec: 12
+      - id: rev-deliver-1
+        targetIds: ["deliver-step-1"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🗣️ Step 1/4: Tell & Show."
+        beatBudgetSec: 10
+      - id: rev-deliver-2
+        targetIds: ["deliver-step-2"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "💻 Step 2/4: Delivery Pilot shows how they apply it live on their machine."
+        beatBudgetSec: 10
+      - id: rev-deliver-3
+        targetIds: ["deliver-step-3"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "❓ Step 3/4: Ask a practical question to the audience."
+        beatBudgetSec: 10
+      - id: rev-deliver-4
+        targetIds: ["deliver-step-4"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "📱 Step 4/4: Audience applies it live on their mobile phone!"
+        beatBudgetSec: 10
       - id: rev-deliver-flow
         targetIds: ["deliver-flow"]
-        preset: stagger-children
+        preset: focus-dim-others
         trigger: clicker-next
         duration: 0.6
-        stagger: 0.1
         ease: power3.out
-        presenterCue: "🔁 Step through: Tell & Show → Delivery Pilot on their machine → Ask a question → Audience applies on their phone!"
-        beatBudgetSec: 30
+        presenterCue: "🔁 Recap: All 4 steps together side by side!"
+        beatBudgetSec: 20
     pacing:
       minDurationSec: 25
       targetDurationSec: 45

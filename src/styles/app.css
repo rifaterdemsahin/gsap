@@ -547,6 +547,65 @@ body,
   text-align: right;
 }
 
+/* Editable time badge on hero slides (e.g. Welcome Networking til 18:45) */
+.hero-badge-editable {
+  cursor: pointer;
+  border-color: rgba(34, 211, 238, 0.55) !important;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.hero-badge-editable:hover {
+  transform: translateY(-1px);
+  border-color: #22d3ee !important;
+  background: rgba(34, 211, 238, 0.18) !important;
+}
+
+.hero-badge-edit-icon {
+  opacity: 0.7;
+  font-size: 11px;
+  margin-left: 2px;
+}
+
+.hero-time-editor {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.hero-time-input {
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.hero-time-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: transparent;
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hero-time-btn.save {
+  background: rgba(34, 211, 238, 0.22);
+  border-color: #22d3ee;
+  color: #e0f2fe;
+}
+
 .image-reveal-btn {
   padding: 5px 10px;
   border-radius: 999px;
