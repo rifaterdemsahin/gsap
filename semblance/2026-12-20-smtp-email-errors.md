@@ -40,16 +40,16 @@ Scanning secret **names** in `dp-kv-deliverypilot` matching `pexabo|zoho|deliver
 
 ---
 
-## 2. How to Fix Next Time
+## 2. Resolution (2026-12-20 10:27 UTC) ✅
 
-1. **Generate a fresh Zoho App-Specific Password** for `info@deliverypilot.net` (and verify SMTP Access is enabled in Zoho Mail).
-2. Update `cambridgeaiacademy-smtp-password` in Azure Key Vault `dp-kv-deliverypilot` (and sync to `.env.local` + Fly.io secrets via `fly secrets set SMTP_PASS=... SMTP_HOST=smtppro.zoho.eu SMTP_PORT=465` if paid custom domain, or `smtp.zoho.eu`).
-3. To enable the **`info@pexabo.com`** fallback automatically, add `pexabo-smtp-user` and `pexabo-smtp-password` (plus optional `pexabo-smtp-host`) to `dp-kv-deliverypilot`.
-4. Verify via:
-   ```bash
-   curl -sS http://127.0.0.1:30417/api/health
-   ```
-   and confirm `smtpHost` is `smtp.zoho.eu` (or `smtppro.zoho.eu`).
+- **Found working `info@pexabo.com` SMTP credentials in Key Vault (`dp-kv-deliverypilot`)**:
+  - Secret pair: `clearedjobs-smtp-user` / `clearedjobs-smtp-pass` (domain `pexabo.com`, 19-char Google Workspace App Password).
+  - Verified live via `nodemailer.verify()` against `smtp.gmail.com:587` → **SUCCESS**.
+  - Updated local `.env.local` (gitignored) with `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM="Cambridge AI Academy <info@pexabo.com>"`.
+  - Verified end-to-end via `POST /api/send-email` → `{"ok":true,"provider":"smtp:smtp.gmail.com","accepted":["info@pexabo.com"]}`.
+- **Note for Fly.io deploy:** Sync the same `SMTP_*` secrets to Fly.io before deploying (`fly secrets set SMTP_HOST=smtp.gmail.com SMTP_PORT=587 SMTP_USER=... SMTP_PASS=... SMTP_FROM="Cambridge AI Academy <info@pexabo.com>"`).
+- **Secondary working option:** `GMAIL-OAUTH-CLIENT-ID` / `GMAIL-OAUTH-CLIENT-SECRET` / `GMAIL-OAUTH-REFRESH-TOKEN` also verified (`access_token` issued).
+- **Still pending for Zoho (`info@deliverypilot.net`):** Regenerate a fresh Zoho App-Specific Password in `cambridgeaiacademy-smtp-password` if you want to switch back from `info@pexabo.com`.
 
 ---
 
