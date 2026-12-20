@@ -669,26 +669,31 @@ export function App() {
                 >
                   {(
                     [
-                      { label: '← Previous slide', idx: state.slideIndex - 1 },
-                      { label: '• Current slide', idx: state.slideIndex },
-                      { label: '→ Next slide', idx: state.slideIndex + 1 },
+                      { label: '← Previous slide', idx: state.slideIndex - 1, isAddNew: false },
+                      { label: '• Current slide', idx: state.slideIndex, isAddNew: false },
+                      {
+                        label: '→ Next slide',
+                        idx: state.slideIndex + 1,
+                        isAddNew: state.slideIndex + 1 >= totalSlides,
+                      },
                     ] as const
                   ).map((opt) => {
                     const target = state.deck.slides[opt.idx];
+                    const disabled = !target && !opt.isAddNew;
                     return (
                       <button
                         key={opt.label}
                         type="button"
                         className="btn"
-                        disabled={!target}
+                        disabled={disabled}
                         style={{
                           justifyContent: 'flex-start',
                           fontSize: 12,
-                          opacity: target ? 1 : 0.4,
+                          opacity: disabled ? 0.4 : 1,
                         }}
                         onClick={() => {
                           setSlideFeedbackMenuOpen(false);
-                          if (!target) return;
+                          if (disabled) return;
                           const api = (
                             window as unknown as {
                               KineticFeedback?: {
@@ -699,6 +704,14 @@ export function App() {
                               };
                             }
                           ).KineticFeedback;
+                          if (opt.isAddNew) {
+                            api?.openComposer?.({
+                              quote: `[${activeSlide.id}:after] Add a new slide after "${activeSlide.narrative.title}"`,
+                              section: 'Add a new slide',
+                            });
+                            return;
+                          }
+                          if (!target) return;
                           api?.openComposer?.({
                             quote: `[${target.id}:header] ${target.narrative.title}`,
                             section: target.narrative.title,
@@ -706,7 +719,11 @@ export function App() {
                         }}
                       >
                         💬 {opt.label}
-                        {target ? ` (${opt.idx + 1})` : ''}
+                        {opt.isAddNew
+                          ? ' (Add new slide)'
+                          : target
+                            ? ` (${opt.idx + 1})`
+                            : ''}
                       </button>
                     );
                   })}
