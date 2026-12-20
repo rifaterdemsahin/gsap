@@ -114,7 +114,11 @@ function inferSmtpConfig() {
     if (domain.includes('gmail.com') || domain.includes('googlemail.com')) {
       host = 'smtp.gmail.com';
       port = 587;
-    } else if (domain.includes('zoho')) {
+    } else if (
+      domain.includes('zoho') ||
+      domain.includes('deliverypilot.net') ||
+      domain.includes('cambridgeaiacademy')
+    ) {
       host = 'smtp.zoho.eu';
       port = 465;
     } else if (domain.includes('outlook') || domain.includes('hotmail') || domain.includes('office365')) {
