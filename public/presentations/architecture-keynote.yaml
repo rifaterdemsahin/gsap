@@ -274,15 +274,31 @@ slides:
           caption: "Scan for videos"
       - id: skool-step-1
         type: metric-grid
-        heading: "✨ Inside Delivery Pilot Skool (1/4)"
+        heading: "✨ Inside Delivery Pilot Skool (1/6)"
         metrics:
           - label: "🎥 Recorded Videos"
             value: "100%"
             delta: "Every session archived"
             accent: emerald
+      - id: skool-step-assignments
+        type: metric-grid
+        heading: "✨ Inside Delivery Pilot Skool (2/6)"
+        metrics:
+          - label: "📝 Custom Assignments"
+            value: "All Courses"
+            delta: "Hands-on custom assignment on every AI course"
+            accent: amber
+      - id: skool-step-community
+        type: metric-grid
+        heading: "✨ Inside Delivery Pilot Skool (3/6)"
+        metrics:
+          - label: "🧠 Peer Learning"
+            value: "Together"
+            delta: "A community to learn from each other"
+            accent: cyan
       - id: skool-step-2
         type: metric-grid
-        heading: "✨ Inside Delivery Pilot Skool (2/4)"
+        heading: "✨ Inside Delivery Pilot Skool (4/6)"
         metrics:
           - label: "🔗 Links & Templates"
             value: "All-in-1"
@@ -290,7 +306,7 @@ slides:
             accent: cyan
       - id: skool-step-3
         type: metric-grid
-        heading: "✨ Inside Delivery Pilot Skool (3/4)"
+        heading: "✨ Inside Delivery Pilot Skool (5/6)"
         metrics:
           - label: "💬 Community Q&A"
             value: "24/7"
@@ -298,7 +314,7 @@ slides:
             accent: violet
       - id: skool-step-4
         type: metric-grid
-        heading: "✨ Inside Delivery Pilot Skool (4/4)"
+        heading: "✨ Inside Delivery Pilot Skool (6/6)"
         metrics:
           - label: "🤝 Sunday Networking"
             value: "13:30 BST"
@@ -326,7 +342,23 @@ slides:
         trigger: clicker-next
         duration: 0.55
         ease: power3.out
-        presenterCue: "🎥 Step 2/6: 100% Recorded Videos — every session archived."
+        presenterCue: "🎥 1/6: 100% Recorded Videos — every session archived."
+        beatBudgetSec: 8
+      - id: rev-skool-assignments
+        targetIds: ["skool-step-assignments"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "📝 2/6: Custom assignments on all AI courses."
+        beatBudgetSec: 8
+      - id: rev-skool-community
+        targetIds: ["skool-step-community"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🧠 3/6: A peer community to learn from each other."
         beatBudgetSec: 8
       - id: rev-skool-2
         targetIds: ["skool-step-2"]
@@ -334,7 +366,7 @@ slides:
         trigger: clicker-next
         duration: 0.55
         ease: power3.out
-        presenterCue: "🔗 Step 3/6: All-in-1 Links & Templates — slides, repos & prompts."
+        presenterCue: "🔗 4/6: All-in-1 Links & Templates — slides, repos & prompts."
         beatBudgetSec: 8
       - id: rev-skool-3
         targetIds: ["skool-step-3"]
@@ -342,7 +374,7 @@ slides:
         trigger: clicker-next
         duration: 0.55
         ease: power3.out
-        presenterCue: "💬 Step 4/6: 24/7 Community Q&A — peer & mentor feedback."
+        presenterCue: "💬 5/6: 24/7 Community Q&A — peer & mentor feedback."
         beatBudgetSec: 8
       - id: rev-skool-4
         targetIds: ["skool-step-4"]
@@ -350,7 +382,7 @@ slides:
         trigger: clicker-next
         duration: 0.55
         ease: power3.out
-        presenterCue: "🤝 Step 5/6: Sunday Networking 13:30 BST — free cohorts!"
+        presenterCue: "🤝 6/6: Sunday Networking 13:30 BST — free cohorts!"
         beatBudgetSec: 10
       - id: rev-image
         targetIds: ["fsm-image"]
