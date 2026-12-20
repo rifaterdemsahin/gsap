@@ -7,6 +7,7 @@ import {
   presentationReducer,
 } from './presentationMachine';
 import { isArmed, pressTwoStep } from './twoStepConfirm';
+import { ACTIVATION_CODES, isInteractiveElement } from './clickerAdapter';
 
 const keynote = parsePresentationSource(
   fs.readFileSync(
@@ -37,5 +38,33 @@ describe('ux-restart-guard', () => {
     expect(s.slideIndex).toBe(0);
     s = presentationReducer(s, { type: 'RESTORE_POSITION', ...before, nowMs: 11 });
     expect({ slideIndex: s.slideIndex, revealIndex: s.revealIndex }).toEqual(before);
+  });
+});
+
+describe('ux-enter-space-on-buttons', () => {
+  const fakeEl = (tagName: string, opts: { role?: string; inDrawer?: boolean } = {}) => ({
+    tagName,
+    getAttribute: (n: string) => (n === 'role' ? (opts.role ?? null) : null),
+    closest: (sel: string) => (opts.inDrawer && sel.includes('.drawer-panel') ? {} : null),
+  });
+
+  it('treats buttons, links, role=button and drawer content as interactive', () => {
+    expect(isInteractiveElement(fakeEl('BUTTON'))).toBe(true);
+    expect(isInteractiveElement(fakeEl('A'))).toBe(true);
+    expect(isInteractiveElement(fakeEl('DIV', { role: 'button' }))).toBe(true);
+    expect(isInteractiveElement(fakeEl('SPAN', { inDrawer: true }))).toBe(true);
+    expect(isInteractiveElement(fakeEl('DIV'))).toBe(false);
+    expect(isInteractiveElement(null)).toBe(false);
+    // Mouse-clicked HUD button (no :focus-visible) keeps Space = Next
+    expect(
+      isInteractiveElement({ ...fakeEl('BUTTON'), matches: () => false }),
+    ).toBe(false);
+  });
+
+  it('only skips activation keys, so clicker PageDown still advances', () => {
+    expect(ACTIVATION_CODES.has('Enter')).toBe(true);
+    expect(ACTIVATION_CODES.has('Space')).toBe(true);
+    expect(ACTIVATION_CODES.has('PageDown')).toBe(false);
+    expect(ACTIVATION_CODES.has('ArrowRight')).toBe(false);
   });
 });

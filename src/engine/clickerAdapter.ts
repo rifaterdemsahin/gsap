@@ -68,16 +68,74 @@ const KEY_TO_COMMAND: Record<string, ClickerCommand> = {
   KeyF: 'TOGGLE_REVIEW',
 };
 
-function isEditableElement(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) {
-    return false;
+/** Minimal element shape so the guards work in the DOM and in node tests. */
+interface ElementLike {
+  tagName: string;
+  isContentEditable?: boolean;
+  getAttribute?: (name: string) => string | null;
+  closest?: (selector: string) => unknown;
+  matches?: (selector: string) => boolean;
+}
+
+function asElementLike(target: EventTarget | ElementLike | null): ElementLike | null {
+  if (!target || typeof (target as ElementLike).tagName !== 'string') {
+    return null;
   }
-  const tag = target.tagName.toLowerCase();
+  return target as ElementLike;
+}
+
+export function isEditableElement(target: EventTarget | ElementLike | null): boolean {
+  const el = asElementLike(target);
+  if (!el) return false;
+  const tag = el.tagName.toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select') {
     return true;
   }
-  return target.isContentEditable;
+  return Boolean(el.isContentEditable);
 }
+
+const INTERACTIVE_ROLES = new Set([
+  'button',
+  'link',
+  'menuitem',
+  'checkbox',
+  'switch',
+  'tab',
+  'option',
+]);
+
+/**
+ * True when Enter/Space should activate the focused control instead of
+ * advancing the slide: buttons, links, [role=button] and anything inside
+ * a drawer or dialog.
+ */
+export function isInteractiveElement(target: EventTarget | ElementLike | null): boolean {
+  const el = asElementLike(target);
+  if (!el) return false;
+  if (el.closest?.('.drawer-panel, [role="dialog"], [role="menu"]')) return true;
+  const tag = el.tagName.toLowerCase();
+  const role = el.getAttribute?.('role');
+  const isControl =
+    tag === 'button' ||
+    tag === 'a' ||
+    tag === 'summary' ||
+    Boolean(role && INTERACTIVE_ROLES.has(role));
+  if (!isControl) return false;
+  // A HUD button that merely kept focus after a mouse click should not
+  // swallow Space/Enter; only keyboard focus (:focus-visible) counts.
+  try {
+    return el.matches ? el.matches(':focus-visible') : true;
+  } catch {
+    return true;
+  }
+}
+
+/** Keys that activate focused controls natively (and must not be hijacked). */
+export const ACTIVATION_CODES: ReadonlySet<string> = new Set([
+  'Enter',
+  'NumpadEnter',
+  'Space',
+]);
 
 /**
  * Binds hardware presentation clicker HID events (and keyboard equivalents)
@@ -93,6 +151,10 @@ export function attachClickerHardware(
       return;
     }
     if (isEditableElement(event.target)) {
+      return;
+    }
+    // Let Enter/Space click focused buttons; PageDown/arrows keep working.
+    if (ACTIVATION_CODES.has(event.code) && isInteractiveElement(event.target)) {
       return;
     }
 
