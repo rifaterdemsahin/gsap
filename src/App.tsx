@@ -1073,6 +1073,7 @@ export function App() {
               <button
                 type="button"
                 className="btn"
+                aria-label="Blackout curtain"
                 onClick={() => dispatch({ type: 'TOGGLE_BLACKOUT' })}
               >
                 <EyeOff size={15} />

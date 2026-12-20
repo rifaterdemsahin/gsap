@@ -8,6 +8,8 @@ import {
 } from './presentationMachine';
 import { isArmed, pressTwoStep } from './twoStepConfirm';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { tooltipTriggerA11yProps } from '../components/Tooltip';
+import { createElement } from 'react';
 import {
   ACTIVATION_CODES,
   isInteractiveElement,
@@ -189,5 +191,31 @@ describe('ux-native-confirm', () => {
     };
     walk(path.resolve(process.cwd(), 'src'));
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('ux-icon-button-labels', () => {
+  it('names icon-only triggers and links the tooltip with aria-describedby', () => {
+    const icon = createElement('svg');
+    const iconOnly = tooltipTriggerA11yProps({ children: icon }, 'Blackout Curtain', 't1', true);
+    expect(iconOnly['aria-label']).toBe('Blackout Curtain');
+    expect(iconOnly['aria-describedby']).toBe('t1');
+
+    const withText = tooltipTriggerA11yProps(
+      { children: [icon, ' Prev'] },
+      'Previous Step',
+      't2',
+      false,
+    );
+    expect(withText['aria-label']).toBeUndefined();
+    expect(withText['aria-describedby']).toBeUndefined();
+
+    const labelled = tooltipTriggerA11yProps(
+      { children: icon, 'aria-label': 'Restart deck' },
+      'Restart Deck',
+      't3',
+      false,
+    );
+    expect(labelled['aria-label']).toBeUndefined();
   });
 });
