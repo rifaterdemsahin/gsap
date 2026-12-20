@@ -369,6 +369,66 @@ body,
   color: #f8fafc;
 }
 
+/* On-screen Stage Zoom Controls */
+.stage-zoom-frame {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  transition: transform 0.16s ease;
+}
+
+.stage-zoom-controls {
+  position: fixed;
+  right: 16px;
+  bottom: 72px;
+  z-index: 8400;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(10, 15, 28, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.stage-zoom-btn,
+.stage-zoom-readout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.stage-zoom-btn {
+  width: 28px;
+}
+
+.stage-zoom-readout {
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #7dd3fc;
+}
+
+.stage-zoom-btn:hover,
+.stage-zoom-readout:hover {
+  background: rgba(34, 211, 238, 0.16);
+  color: #f8fafc;
+}
+
 .block-copy-btn.copied {
   color: var(--accent-emerald);
   border-color: var(--accent-emerald);

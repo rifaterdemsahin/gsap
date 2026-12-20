@@ -20,6 +20,8 @@ import {
   Handshake,
   Star,
   History,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import type { PresentationDeck } from './schema/presentationSchema';
 import { loadPresentationFromUrl } from './engine/schemaLoader';
@@ -156,6 +158,8 @@ export function App() {
   const [drawingOpen, setDrawingOpen] = useState(false);
   const [reviews, setReviews] = useState<ReviewStorageMap>(loadAllReviews);
   const [copiedReviewForAi, setCopiedReviewForAi] = useState(false);
+
+  const [stageZoom, setStageZoom] = useState(1);
 
   const toggleNetworking = useCallback(() => {
     setActiveDrawer('none');
@@ -572,6 +576,12 @@ export function App() {
 
       {/* Main Animated GSAP Stage */}
       <main className="stage-viewport">
+        <div
+          className="stage-zoom-frame"
+          style={{
+            transform: stageZoom === 1 ? undefined : `scale(${stageZoom})`,
+          }}
+        >
         <SlideStage
           slide={activeSlide}
           slideIndex={state.slideIndex}
@@ -591,7 +601,42 @@ export function App() {
             }
           }}
         />
+        </div>
       </main>
+
+      {/* On-screen Zoom Controls (bottom-right) */}
+      <div className="stage-zoom-controls" role="group" aria-label="Stage zoom controls">
+        <button
+          type="button"
+          className="stage-zoom-btn"
+          title="Zoom out"
+          aria-label="Zoom out"
+          onClick={() =>
+            setStageZoom((z) => Math.max(0.5, Math.round((z - 0.1) * 10) / 10))
+          }
+        >
+          <ZoomOut size={15} />
+        </button>
+        <button
+          type="button"
+          className="stage-zoom-readout"
+          title="Reset zoom to 100%"
+          onClick={() => setStageZoom(1)}
+        >
+          {Math.round(stageZoom * 100)}%
+        </button>
+        <button
+          type="button"
+          className="stage-zoom-btn"
+          title="Zoom in"
+          aria-label="Zoom in"
+          onClick={() =>
+            setStageZoom((z) => Math.min(1.8, Math.round((z + 0.1) * 10) / 10))
+          }
+        >
+          <ZoomIn size={15} />
+        </button>
+      </div>
 
       {/* Bottom Presenter HUD & Controls */}
       {uiSettings.showBottomHud && (
