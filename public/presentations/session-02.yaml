@@ -324,6 +324,58 @@ slides:
         presenterCue: "🚀 Walk through the Forward Deployed Engineer visual (img-4ed50f3a) — click 1/4 → 4/4 to reveal!"
     pacing: { minDurationSec: 15, targetDurationSec: 35, maxDurationSec: 60, targetWpm: 140, cuePhrases: ["forward deployed engineer"] }
 
+  - id: s02-ci-cd-cd
+    slug: ci-cd-cd
+    section: "Session 02 · CI · CD · CD 🔄"
+    layout: center-stage
+    accent: emerald
+    transition: { preset: zoom-depth, duration: 0.65, ease: power4.out }
+    narrative:
+      title: "🔄 CI / CD / CD — Continuous Integration · Delivery · Deployment"
+      summary: "How teams move from merged code to tested, release-ready artifacts and live production automatically."
+      speakerNotes: "Explain the three stages clearly: Continuous Integration (merge & test automatically), Continuous Delivery (always ready to release with a safe approval gate), and Continuous Deployment (every passing change ships straight to production)."
+    blocks:
+      - id: img-7e8cba1c
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1797765043954-gemini_generated_image_9ab2f8ee79404a7e.jpeg"
+        alt: "CI CD CD pipeline overview"
+        caption: "🔄 CI / CD / CD · Azure Gallery ID: img-7e8cba1c"
+        verticalRevealStages: 4
+        maxHeightPx: 460
+        align: center
+      - id: ci-cd-cd-flow
+        type: architecture-flow
+        heading: "🚀 From Commit to Production"
+        nodes:
+          - id: ci-node
+            label: "🧩 CI · Continuous Integration"
+            role: "Merge code frequently — auto-build, lint & run tests on every commit ✅"
+            emphasis: true
+          - id: cdel-node
+            label: "📦 CD · Continuous Delivery"
+            role: "Every passing build is release-ready and staged behind a safe approval gate 🛡️"
+            emphasis: true
+          - id: cdep-node
+            label: "🚀 CD · Continuous Deployment"
+            role: "Validated changes ship straight to live production automatically 🌍"
+            emphasis: true
+    reveals:
+      - id: r-ci-cd-cd-img
+        targetIds: ["img-7e8cba1c"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "🖼️ Click 1/4 → 4/4 to reveal the CI / CD / CD visual (img-7e8cba1c)."
+      - id: r-ci-cd-cd-flow
+        targetIds: ["ci-cd-cd-flow"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "🔄 Walk through Continuous Integration → Continuous Delivery → Continuous Deployment."
+    pacing: { minDurationSec: 25, targetDurationSec: 50, maxDurationSec: 80, targetWpm: 140, cuePhrases: ["continuous integration", "continuous delivery", "continuous deployment"] }
+
   - id: s02-cicd-cd
     slug: ci-cd-cd
     section: "Session 02 · CI / CD / CD 🔁"
