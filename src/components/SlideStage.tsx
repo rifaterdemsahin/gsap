@@ -61,6 +61,85 @@ function revealTouchesHero(
   return targetIds.some((id) => waveHeroIds.includes(id));
 }
 
+function ImageRevealBlock({
+  block,
+}: {
+  block: Extract<VisualBlock, { type: 'image' }>;
+}) {
+  const totalStages = block.verticalRevealStages ?? 4;
+  const [stage, setStage] = useState(
+    block.verticalRevealStages ? 1 : totalStages,
+  );
+  const pct = Math.min(100, Math.round((stage / totalStages) * 100));
+  const clipInset = `inset(0 0 ${100 - pct}% 0)`;
+
+  return (
+    <figure
+      key={block.id}
+      data-block-id={block.id}
+      className={`image-block-card align-${block.align}`}
+    >
+      <div
+        className="image-reveal-frame"
+        onClick={(e) => {
+          if (!block.verticalRevealStages) return;
+          e.stopPropagation();
+          setStage((s) => (s < totalStages ? s + 1 : 1));
+        }}
+        title={
+          block.verticalRevealStages
+            ? `Click to reveal stage ${stage < totalStages ? stage + 1 : 1}/${totalStages}`
+            : undefined
+        }
+        style={{ cursor: block.verticalRevealStages ? 'pointer' : undefined }}
+      >
+        <img
+          src={block.src}
+          alt={block.alt}
+          className="image-block-img"
+          style={{
+            maxHeight: block.maxHeightPx,
+            clipPath: stage < totalStages ? clipInset : 'inset(0 0 0% 0)',
+            transition: 'clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        />
+      </div>
+      {block.caption && (
+        <figcaption className="image-block-caption">{block.caption}</figcaption>
+      )}
+      {block.verticalRevealStages && (
+        <div
+          className="image-reveal-controls"
+          onClick={(e) => e.stopPropagation()}
+          role="group"
+          aria-label="Vertical image reveal stages"
+        >
+          {Array.from({ length: totalStages }, (_, idx) => {
+            const s = idx + 1;
+            return (
+              <button
+                key={s}
+                type="button"
+                className={`image-reveal-btn ${stage === s ? 'active' : ''}`}
+                onClick={() => setStage(s)}
+              >
+                {s}/{totalStages}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            className="image-reveal-btn"
+            onClick={() => setStage((s) => (s < totalStages ? s + 1 : 1))}
+          >
+            {stage < totalStages ? 'Reveal Next ↓' : 'Restart ↻'}
+          </button>
+        </div>
+      )}
+    </figure>
+  );
+}
+
 function renderVisualBlock(
   block: VisualBlock,
   onBlockAction?: (action: 'open-send-email') => void,
@@ -233,23 +312,7 @@ function renderVisualBlock(
       );
 
     case 'image':
-      return (
-        <figure
-          key={block.id}
-          data-block-id={block.id}
-          className={`image-block-card align-${block.align}`}
-        >
-          <img
-            src={block.src}
-            alt={block.alt}
-            className="image-block-img"
-            style={{ maxHeight: block.maxHeightPx }}
-          />
-          {block.caption && (
-            <figcaption className="image-block-caption">{block.caption}</figcaption>
-          )}
-        </figure>
-      );
+      return <ImageRevealBlock key={block.id} block={block} />;
   }
 }
 

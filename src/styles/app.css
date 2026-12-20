@@ -429,6 +429,42 @@ body,
   color: #f8fafc;
 }
 
+/* 4-Stage Vertical Image Reveal Controls */
+.image-reveal-frame {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.image-reveal-controls {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.image-reveal-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.image-reveal-btn:hover,
+.image-reveal-btn.active {
+  background: rgba(34, 211, 238, 0.2);
+  border-color: #22d3ee;
+  color: #f8fafc;
+}
+
 .block-copy-btn.copied {
   color: var(--accent-emerald);
   border-color: var(--accent-emerald);

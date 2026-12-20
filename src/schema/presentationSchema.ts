@@ -147,6 +147,7 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
     language: z.string().default('typescript'),
     code: z.string(),
     caption: z.string().optional(),
+    verticalRevealStages: z.number().int().min(2).max(8).optional(),
   }),
   z.object({
     id: z.string().min(1),
@@ -160,6 +161,7 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
         payload: z.string().min(1),
         label: z.string().optional(),
         caption: z.string().optional(),
+    verticalRevealStages: z.number().int().min(2).max(8).optional(),
       })
       .optional(),
     countdown: z
@@ -183,6 +185,7 @@ export const VisualBlockSchema = z.discriminatedUnion('type', [
     src: z.string().min(1),
     alt: z.string().default('Presentation image'),
     caption: z.string().optional(),
+    verticalRevealStages: z.number().int().min(2).max(8).optional(),
     maxHeightPx: z.number().positive().max(900).default(440),
     align: z.enum(['left', 'center', 'right']).default('left'),
   }),

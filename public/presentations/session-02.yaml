@@ -281,8 +281,9 @@ slides:
         type: image
         src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1797764132807-deliverypilot.jpeg"
         alt: "Delivery Pilot visual overview"
-        caption: "🧭 Delivery Pilot · Azure Gallery ID: img-b968ecba"
-        maxHeightPx: 520
+        caption: "🧭 Delivery Pilot · Azure Gallery ID: img-b968ecba (click image or 1/4–4/4 to reveal vertically)"
+        verticalRevealStages: 4
+        maxHeightPx: 500
         align: center
     reveals:
       - id: r-dp-visual
@@ -291,5 +292,34 @@ slides:
         trigger: auto-after-enter
         duration: 0.6
         ease: power3.out
-        presenterCue: "🖼️ Walk through the Delivery Pilot visual (img-b968ecba)."
+        presenterCue: "🖼️ Click the image or stage pills (1/4 → 4/4) to reveal Delivery Pilot vertically!"
     pacing: { minDurationSec: 15, targetDurationSec: 35, maxDurationSec: 60, targetWpm: 140, cuePhrases: ["delivery pilot"] }
+
+  - id: s02-fde-visual
+    slug: forward-deployed-engineer-visual
+    section: "Session 02 · Forward Deployed Engineer 🚀"
+    layout: center-stage
+    accent: violet
+    transition: { preset: zoom-depth, duration: 0.65, ease: power4.out }
+    narrative:
+      title: "🚀 Forward Deployed Engineer"
+      summary: "How Forward Deployed Engineers take field learnings and ship reliable production systems."
+      speakerNotes: "Walk through the Forward Deployed Engineer visual (Azure ID: img-4ed50f3a)."
+    blocks:
+      - id: img-4ed50f3a
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1797764454675-gemini_generated_image_77b5365b0cf0daad.jpeg"
+        alt: "Forward Deployed Engineer visual overview"
+        caption: "🚀 Forward Deployed Engineer · Azure Gallery ID: img-4ed50f3a"
+        verticalRevealStages: 4
+        maxHeightPx: 500
+        align: center
+    reveals:
+      - id: r-fde-visual
+        targetIds: ["img-4ed50f3a"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "🚀 Walk through the Forward Deployed Engineer visual (img-4ed50f3a) — click 1/4 → 4/4 to reveal!"
+    pacing: { minDurationSec: 15, targetDurationSec: 35, maxDurationSec: 60, targetWpm: 140, cuePhrases: ["forward deployed engineer"] }
