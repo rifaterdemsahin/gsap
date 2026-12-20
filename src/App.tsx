@@ -2,18 +2,12 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
-  Sparkles,
-  FileText,
-  Code2,
   Radio,
   EyeOff,
   RotateCcw,
   Settings,
-  Image as ImageIcon,
   Layers,
   BookOpen,
-  ShieldCheck,
-  MessageSquareText,
   Coffee,
   QrCode,
   PenTool,
@@ -571,12 +565,6 @@ export function App() {
   const isDynamicShow = state.phase === 'DYNAMIC_SHOW_BUFFER';
   const totalSlides = state.deck.slides.length;
   const progressPct = ((state.slideIndex + 1) / totalSlides) * 100;
-  const readyCount = bufferItems.filter((i) => i.status === 'ready').length;
-
-  const currentRevealCue =
-    activeRevealIndex >= 0
-      ? activeSlide.reveals[activeRevealIndex]?.presenterCue
-      : undefined;
 
   const handleSaveReview = (review: SlideReview) => {
     const updated = saveSlideReview(review);
@@ -979,129 +967,25 @@ export function App() {
                 <RotateCcw size={15} />
               </button>
             </Tooltip>
-          </div>
-
-          {uiSettings.showPresenterCue && (
-            <div className="hud-cue">
-              <span className="hud-cue-label">
-                Presenter Cue · Budget {activeSlide.pacing.targetDurationSec}s
-              </span>
-              <span
-                className="hud-cue-text"
-                title={activeSlide.narrative.speakerNotes}
-              >
-                {currentRevealCue || activeSlide.narrative.speakerNotes}
-              </span>
-            </div>
-          )}
-
-          <div className="hud-controls">
-            {uiSettings.showOperatorTools && (
-              <>
-                <Tooltip
-                  label="Review Presentation"
-                  shortcut="F"
-                  description="Rate slides & log bulk feedback for AI agent auto-refactoring"
-                >
-                  <button
-                    type="button"
-                    className="btn btn-amber"
-                    onClick={() => setActiveDrawer('review')}
-                  >
-                    <Star size={15} fill="#f59e0b" color="#f59e0b" /> Review (F)
-                    {deckReviewedCount > 0 ? ` (${deckReviewedCount})` : ''}
-                  </button>
-                </Tooltip>
-
-                <Tooltip
-                  label="Audience Answers"
-                  shortcut="R"
-                  description="Reveal and spotlight audience answers submitted from phones"
-                >
-                  <button
-                    type="button"
-                    className="btn btn-emerald"
-                    onClick={() => setActiveDrawer('responses')}
-                  >
-                    <MessageSquareText size={15} /> Answers
-                  </button>
-                </Tooltip>
-
-                <Tooltip
-                  label="Ask AI (Dynamic Show)"
-                  shortcut="Q"
-                  description="Transform attendee questions into dynamic LLM detours & infographics"
-                >
-                  <button
-                    type="button"
-                    className="btn btn-amber"
-                    onClick={() => setActiveDrawer('qa')}
-                  >
-                    <Sparkles size={15} /> Ask AI
-                    {readyCount > 0 ? ` (${readyCount})` : ''}
-                  </button>
-                </Tooltip>
-
-                <Tooltip
-                  label="Transcript Lab"
-                  shortcut="T"
-                  description="Upload speech transcript (VTT/SRT) and auto-patch slide pacing"
-                >
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => setActiveDrawer('transcript')}
-                  >
-                    <FileText size={15} /> Transcript Lab
-                  </button>
-                </Tooltip>
-
-                <Tooltip
-                  label="Media Library"
-                  shortcut="M"
-                  description="Upload images to Azure Blob Storage & insert directly into slides"
-                >
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => setActiveDrawer('media')}
-                  >
-                    <ImageIcon size={15} /> Media
-                  </button>
-                </Tooltip>
-
-                <Tooltip
-                  label="Schema Inspector"
-                  shortcut="I"
-                  description="Inspect or live-edit presentation YAML/JSON schema with instant reload"
-                >
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => setActiveDrawer('schema')}
-                  >
-                    <Code2 size={15} /> Schema ({activeFormat.toUpperCase()})
-                  </button>
-                </Tooltip>
-              </>
-            )}
-
+          {uiSettings.showOperatorTools && (
             <Tooltip
-              label="System Admin"
-              shortcut="A"
-              description="Inspect architecture health, TODO roadmap, and engineering status"
+              label="Review Presentation"
+              shortcut="F"
+              description="Rate slides & log bulk feedback for AI agent auto-refactoring"
             >
               <button
                 type="button"
-                className="btn"
-                onClick={() => setActiveDrawer('admin')}
+                className="btn btn-amber"
+                onClick={() => setActiveDrawer('review')}
               >
-                <ShieldCheck size={15} /> Admin
+                <Star size={15} fill="#f59e0b" color="#f59e0b" /> Review (F)
+                {deckReviewedCount > 0 ? ` (${deckReviewedCount})` : ''}
               </button>
             </Tooltip>
+          )}
 
-            <Tooltip
-              label="Toggle Debug IDs & Action Buttons"
+          <Tooltip
+            label="Toggle Debug IDs & Action Buttons"
               description="Show or hide unique ID badges, Feedback, Location & JSON buttons"
             >
               <button
