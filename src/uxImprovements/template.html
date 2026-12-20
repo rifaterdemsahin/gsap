@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UX Improvements Picker — KineticDeck</title>
+    <style>
+      :root {
+        --bg: #050914;
+        --panel: rgba(15, 23, 42, 0.9);
+        --border: rgba(148, 163, 184, 0.22);
+        --cyan: #22d3ee;
+        --text: #f1f5f9;
+        --muted: #a5b4c8;
+        --high: #f87171;
+        --medium: #fbbf24;
+        --low: #34d399;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top left, rgba(34, 211, 238, 0.12), transparent 45%), var(--bg);
+        color: var(--text);
+        font: 15px/1.5 Inter, system-ui, -apple-system, sans-serif;
+      }
+      .wrap { max-width: 1320px; margin: 0 auto; padding: 28px 20px 60px; }
+      h1 { font-size: 28px; margin: 0 0 6px; }
+      .lede { color: var(--muted); margin: 0 0 20px; max-width: 760px; }
+      .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+      @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .prompt-panel { position: static !important; } }
+      .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+      button, select {
+        font: inherit; color: var(--text); background: rgba(30, 41, 59, 0.9);
+        border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px; cursor: pointer;
+      }
+      button:hover:not(:disabled) { border-color: var(--cyan); }
+      button:disabled { opacity: 0.45; cursor: not-allowed; }
+      :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+      .primary { background: var(--cyan); color: #04121a; font-weight: 700; border-color: var(--cyan); }
+      .count { margin-left: auto; color: var(--muted); font-size: 14px; }
+      #ux-list { display: grid; gap: 10px; }
+      .card {
+        display: block; background: var(--panel); border: 1px solid var(--border);
+        border-left: 4px solid var(--border); border-radius: 14px; padding: 14px 16px; cursor: pointer;
+        transition: border-color 0.15s, background 0.15s;
+      }
+      .card.impact-high { border-left-color: var(--high); }
+      .card.impact-medium { border-left-color: var(--medium); }
+      .card.impact-low { border-left-color: var(--low); }
+      .card.is-selected { background: rgba(34, 211, 238, 0.09); border-color: rgba(34, 211, 238, 0.6); }
+      .card-head { display: flex; gap: 10px; align-items: flex-start; }
+      .card-head input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--cyan); flex: none; }
+      .card-title { font-weight: 700; font-size: 16px; }
+      .card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0 28px; }
+      .chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); color: var(--muted); }
+      .impact-high .chip.impact { color: var(--high); }
+      .impact-medium .chip.impact { color: var(--medium); }
+      .impact-low .chip.impact { color: var(--low); }
+      .card-problem, .card-proposal { margin: 8px 0 0 28px; color: var(--muted); font-size: 14px; }
+      .card-proposal strong { color: var(--text); }
+      .card-files { margin: 8px 0 0 28px; display: flex; flex-wrap: wrap; gap: 6px; }
+      code { font: 12px/1.4 "JetBrains Mono", ui-monospace, monospace; background: rgba(2, 6, 23, 0.8); padding: 2px 6px; border-radius: 6px; color: #7dd3fc; }
+      .prompt-panel {
+        position: sticky; top: 16px; background: var(--panel); border: 1px solid var(--border);
+        border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+      }
+      .prompt-panel h2 { margin: 0; font-size: 18px; }
+      label.field { font-size: 13px; color: var(--muted); display: block; }
+      textarea {
+        width: 100%; font: 13px/1.5 "JetBrains Mono", ui-monospace, monospace; color: var(--text);
+        background: rgba(2, 6, 23, 0.85); border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      }
+      #ux-notes { min-height: 70px; font-family: inherit; font-size: 14px; }
+      #ux-prompt { min-height: 52vh; resize: vertical; }
+      .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+      #ux-copy { font-size: 16px; padding: 10px 18px; }
+      #ux-status { color: var(--low); font-size: 14px; min-height: 1.5em; }
+      .empty { color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <main class="wrap" id="ux-app">
+      <h1>🧭 KineticDeck · UX improvements picker</h1>
+      <p class="lede">
+        Findings from a scan of the whole repo, each pointing at the file and lines to change. Tick the ones you
+        want, add notes, and copy the generated prompt into your AI coding agent.
+      </p>
+      <div class="layout">
+        <section aria-label="Improvements">
+          <div class="toolbar">
+            <select id="ux-filter-category" aria-label="Filter by category">
+              <option value="all">All categories</option>
+            </select>
+            <select id="ux-filter-impact" aria-label="Filter by impact">
+              <option value="all">All impact</option>
+              <option value="high">High impact</option>
+              <option value="medium">Medium impact</option>
+              <option value="low">Low impact</option>
+            </select>
+            <button type="button" id="ux-select-quick" title="Small effort, medium or high impact">⚡ Quick wins</button>
+            <button type="button" id="ux-select-visible">Select shown</button>
+            <button type="button" id="ux-select-none">Clear</button>
+            <span class="count" id="ux-count" aria-live="polite"></span>
+          </div>
+          <div id="ux-list"></div>
+        </section>
+        <aside class="prompt-panel" aria-label="Generated prompt">
+          <h2>📝 Implementation prompt</h2>
+          <label class="field" for="ux-notes">Notes to include (optional)</label>
+          <textarea id="ux-notes" placeholder="e.g. Ship before Sunday's session; keep the HUD look the same."></textarea>
+          <label class="field"><input type="checkbox" id="ux-guardrails" checked /> Include AGENTS.md guardrails</label>
+          <textarea id="ux-prompt" readonly aria-label="Generated prompt"></textarea>
+          <div class="row">
+            <button type="button" class="primary" id="ux-copy" disabled>📋 Copy all</button>
+            <span id="ux-status" role="status" aria-live="polite"></span>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <script>
+      /*__UX_PICKER_BUNDLE__*/
+    </script>
+  </body>
+</html>

@@ -10,7 +10,9 @@
     "preview": "PORT=30417 node server/index.mjs",
     "start": "node server/index.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:ux": "node scripts/build-ux-page.mjs",
+    "eval": "vitest run --config vitest.eval.config.ts"
   },
   "dependencies": {
     "@azure/storage-blob": "^12.34.0",

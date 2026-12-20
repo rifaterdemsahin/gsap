@@ -1486,6 +1486,12 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (pathname === '/ux' || pathname === '/ux/') {
+    req.url = '/ux-improvements.html';
+    serveStatic(req, res);
+    return;
+  }
+
   if (pathname === '/gallery' || pathname === '/gallery/') {
     req.url = '/gallery.html';
     serveStatic(req, res);

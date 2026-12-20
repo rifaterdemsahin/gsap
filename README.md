@@ -49,6 +49,14 @@ A production-ready template for an interactive, animation-driven presentation we
 
 ---
 
+## 🧭 UX Improvements Picker
+
+- Open [`/ux`](https://kineticdeck-gsap.fly.dev/ux) (file: `public/ux-improvements.html`): 22 repo-grounded UX findings you can tick, plus a generated implementation prompt with a **📋 Copy all** button. Selection is kept in `localStorage` and the URL hash (`#sel=…`) so a pick can be shared.
+- Source lives in `src/uxImprovements/` (`catalog.ts` findings, `promptBuilder.ts` prompt, `page.ts` UI). Rebuild the page with `npm run build:ux`.
+- `npm test` covers the catalog and prompt builder; `npm run eval` checks every evidence path/line still exists, the quoted slide-budget numbers still match the decks, the prompt rubric, and that the built page is fresh.
+
+---
+
 ## ⚡ Quick Start
 
 ```bash
