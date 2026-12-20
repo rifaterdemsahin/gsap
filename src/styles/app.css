@@ -730,6 +730,7 @@ body,
   font-size: 14px;
   color: var(--text-secondary);
   line-height: 1.5;
+  white-space: pre-line;
 }
 
 /* Bottom Presenter HUD & Controls */

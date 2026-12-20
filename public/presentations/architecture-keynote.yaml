@@ -44,7 +44,9 @@ slides:
         type: callout
         tone: info
         title: "🚀 We Are Starting Soon!"
-        body: "📱 Please join using the QR code on the table or on the screen! ✨🎓  •  📶 Network: HRSFC Wi-Fi  •  🔑 Password: Hills@Road1974"
+        body: |-
+          📱 Please join using the QR code on the table or on the screen! ✨🎓
+          📶 Network: HRSFC Wi-Fi  •  🔑 Password: Hills@Road1974
         qrCode:
           payload: "WIFI:T:WPA;S:HRSFC Wi-Fi;P:Hills@Road1974;;"
           label: "📶 HRSFC Wi-Fi"
@@ -98,26 +100,26 @@ slides:
       placeholder: "e.g. Sam, marketing lead — I want to automate campaign reporting."
       maxLength: 350
     blocks:
-      - id: arch-pipeline
-        type: architecture-flow
-        heading: "💬 Share 3 Quick Things About Yourself"
-        nodes:
-          - id: n-schema
-            label: "👤 1 · Who Are You?"
-            role: "Your name, background & what you're working on or studying 🚀"
-            emphasis: true
-          - id: n-fsm
-            label: "🧭 2 · Why Are You Here?"
-            role: "What inspired you to join Cambridge AI Academy tonight? 💡"
-            emphasis: true
-          - id: n-gsap
-            label: "🎯 3 · What Do You Want to Learn?"
-            role: "One AI skill, tool, or project goal you want to build 🧠✨"
-            emphasis: true
-          - id: n-telemetry
-            label: "🤝 4 · Connect & Team Up"
-            role: "Spot someone with a shared goal and collaborate during the session! 🌐"
-            emphasis: false
+      - id: intro-step-1
+        type: callout
+        tone: info
+        title: "👤 1 · Who Are You?"
+        body: "Your name, background & what you're working on or studying 🚀"
+      - id: intro-step-2
+        type: callout
+        tone: info
+        title: "🧭 2 · Why Are You Here?"
+        body: "What inspired you to join Cambridge AI Academy tonight? 💡"
+      - id: intro-step-3
+        type: callout
+        tone: info
+        title: "🎯 3 · What Do You Want to Learn?"
+        body: "One AI skill, tool, or project goal you want to build 🧠✨"
+      - id: intro-step-4
+        type: callout
+        tone: insight
+        title: "🤝 4 · Connect & Team Up"
+        body: "Spot someone with a shared goal and collaborate during the session! 🌐"
       - id: arch-bullets
         type: bullet-list
         heading: "👥 Hosts, Follow-Up & Recorded Videos"
@@ -150,15 +152,38 @@ slides:
         maxHeightPx: 320
         align: center
     reveals:
-      - id: rev-pipeline
-        targetIds: ["arch-pipeline"]
-        preset: stagger-children
+      - id: rev-intro-step-1
+        targetIds: ["intro-step-1"]
+        preset: fade-up
         trigger: auto-after-enter
-        duration: 0.65
-        stagger: 0.12
+        duration: 0.55
         ease: power3.out
-        presenterCue: "🎤 Step 1: Go around the room — Who are you, why are you here, and what do you want to learn?"
-        beatBudgetSec: 25
+        presenterCue: "👤 Step 1/4: Who are you? Share your name, background & what you work on."
+        beatBudgetSec: 12
+      - id: rev-intro-step-2
+        targetIds: ["intro-step-2"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🧭 Step 2/4: Why are you here tonight?"
+        beatBudgetSec: 12
+      - id: rev-intro-step-3
+        targetIds: ["intro-step-3"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🎯 Step 3/4: What do you want to learn or build?"
+        beatBudgetSec: 12
+      - id: rev-intro-step-4
+        targetIds: ["intro-step-4"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🤝 Step 4/4: Spot someone with a shared goal and connect!"
+        beatBudgetSec: 12
       - id: rev-bullets
         targetIds: ["arch-bullets"]
         preset: focus-dim-others

@@ -869,6 +869,21 @@ export function App() {
                 <Settings size={15} /> Settings
               </button>
             </Tooltip>
+
+            <Tooltip
+              label="Live Deployed Website"
+              description="Open KineticDeck production deployment on Fly.io"
+            >
+              <a
+                href="https://kineticdeck-gsap.fly.dev/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn"
+                style={{ textDecoration: 'none' }}
+              >
+                🚀 Live (Fly.io) ↗
+              </a>
+            </Tooltip>
           </div>
         </footer>
       )}
