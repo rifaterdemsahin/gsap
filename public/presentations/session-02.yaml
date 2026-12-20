@@ -176,6 +176,35 @@ slides:
         presenterCue: "📊 Recap: All 4 prioritization lens criteria together."
     pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["copy-paste", "prioritization"] }
 
+  - id: s02-translation-example
+    slug: ai-translation-example
+    section: "Session 02 · Real-World Example 🌐"
+    layout: center-stage
+    accent: amber
+    transition: { preset: zoom-depth, duration: 0.65, ease: power4.out }
+    narrative:
+      title: "🌐 Example: How AI Is Taking Translation Jobs"
+      summary: "A real-world look at how AI agents replace repetitive manual translation workflows while humans shift to oversight and taste."
+      speakerNotes: "Use translation as the concrete example of how AI disrupts high-repetition workflows (img-f7e46d71)."
+    blocks:
+      - id: img-f7e46d71
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1797765395602-gemini_generated_image_03132038e2b602f1.jpeg"
+        alt: "How AI is taking translation jobs"
+        caption: "🌐 AI & Translation Jobs · Azure Gallery ID: img-f7e46d71"
+        verticalRevealStages: 4
+        maxHeightPx: 500
+        align: center
+    reveals:
+      - id: r-translation-visual
+        targetIds: ["img-f7e46d71"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "🌐 Click 1/4 → 4/4 to reveal the AI translation jobs example (img-f7e46d71)."
+    pacing: { minDurationSec: 15, targetDurationSec: 35, maxDurationSec: 60, targetWpm: 140, cuePhrases: ["translation", "real-world example"] }
+
   - id: s02-enterprise-roles
     slug: emerging-enterprise-roles
     section: "Session 02 · Emerging Roles 🧭🚀"
@@ -440,3 +469,32 @@ slides:
         ease: power3.out
         presenterCue: "🖼️ Walk through the CI / CD / CD visual (img-7e8cba1c) — click 1/4 → 4/4 to reveal!"
     pacing: { minDurationSec: 25, targetDurationSec: 50, maxDurationSec: 80, targetWpm: 140, cuePhrases: ["continuous integration", "continuous delivery", "continuous deployment"] }
+
+  - id: s02-one-person-company
+    slug: one-person-company
+    section: "Session 02 · One-Person Company 🧑‍🚀"
+    layout: center-stage
+    accent: cyan
+    transition: { preset: zoom-depth, duration: 0.65, ease: power4.out }
+    narrative:
+      title: "🧑‍🚀 The One-Person Company"
+      summary: "When one builder pairs clear judgment with AI agents and automated CI/CD/CD, a single person can operate like a full company."
+      speakerNotes: "Introduce the One-Person Company concept powered by AI agents and automation (img-30cec0ef)."
+    blocks:
+      - id: img-30cec0ef
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1797764955089-gemini_generated_image_a3904991a3ecb3af.jpeg"
+        alt: "The One-Person Company powered by AI"
+        caption: "🧑‍🚀 One-Person Company · Azure Gallery ID: img-30cec0ef"
+        verticalRevealStages: 4
+        maxHeightPx: 500
+        align: center
+    reveals:
+      - id: r-one-person-visual
+        targetIds: ["img-30cec0ef"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "🧑‍🚀 Click 1/4 → 4/4 to reveal the One-Person Company visual (img-30cec0ef)."
+    pacing: { minDurationSec: 15, targetDurationSec: 35, maxDurationSec: 60, targetWpm: 140, cuePhrases: ["one person company", "solo builder"] }
