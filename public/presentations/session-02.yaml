@@ -323,3 +323,68 @@ slides:
         ease: power3.out
         presenterCue: "🚀 Walk through the Forward Deployed Engineer visual (img-4ed50f3a) — click 1/4 → 4/4 to reveal!"
     pacing: { minDurationSec: 15, targetDurationSec: 35, maxDurationSec: 60, targetWpm: 140, cuePhrases: ["forward deployed engineer"] }
+
+  - id: s02-cicd-cd
+    slug: ci-cd-cd
+    section: "Session 02 · CI / CD / CD 🔁"
+    layout: center-stage
+    accent: emerald
+    transition: { preset: zoom-depth, duration: 0.65, ease: power4.out }
+    narrative:
+      title: "🔁 CI / CD / CD — Continuous Integration, Delivery & Deployment"
+      summary: "How modern teams continuously integrate changes, keep every release ready, and deploy safely to production."
+      speakerNotes: "Walk through Continuous Integration, Continuous Delivery, and Continuous Deployment step by step, then show the visual (img-7e8cba1c)."
+    blocks:
+      - id: cicd-step-1
+        type: callout
+        tone: info
+        title: "🔧 CI · Continuous Integration"
+        body: "Automatically merge, build, and test every code change continuously so issues surface immediately. ✅"
+      - id: cicd-step-2
+        type: callout
+        tone: insight
+        title: "📦 CD · Continuous Delivery"
+        body: "Keep every verified build always in a deployable, release-ready state — ready to ship at any moment. 🎯"
+      - id: cicd-step-3
+        type: callout
+        tone: dynamic
+        title: "🚀 CD · Continuous Deployment"
+        body: "Automatically release every passing change straight to live production — closing the loop at high speed. ⚡"
+      - id: img-7e8cba1c
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1797765043954-gemini_generated_image_9ab2f8ee79404a7e.jpeg"
+        alt: "CI / CD / CD — Continuous Integration, Continuous Delivery, Continuous Deployment"
+        caption: "🔁 CI / CD / CD · Azure Gallery ID: img-7e8cba1c"
+        verticalRevealStages: 4
+        maxHeightPx: 500
+        align: center
+    reveals:
+      - id: r-cicd-1
+        targetIds: ["cicd-step-1"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🔧 CI: Continuous Integration — merge & test automatically."
+      - id: r-cicd-2
+        targetIds: ["cicd-step-2"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "📦 CD: Continuous Delivery — always release-ready."
+      - id: r-cicd-3
+        targetIds: ["cicd-step-3"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🚀 CD: Continuous Deployment — ship passing changes live."
+      - id: r-cicd-visual
+        targetIds: ["img-7e8cba1c"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "🖼️ Walk through the CI / CD / CD visual (img-7e8cba1c) — click 1/4 → 4/4 to reveal!"
+    pacing: { minDurationSec: 25, targetDurationSec: 50, maxDurationSec: 80, targetWpm: 140, cuePhrases: ["continuous integration", "continuous delivery", "continuous deployment"] }

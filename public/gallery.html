@@ -131,6 +131,15 @@
         </div>
       </header>
 
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+        <input
+          type="text"
+          id="uploadNameInput"
+          placeholder="Optional name for next upload / paste (e.g. cicd-pipeline, delivery-pilot)…"
+          style="flex:1;min-width:240px;padding:9px 12px;border-radius:9px;border:1px solid var(--border);background:rgba(15,23,42,0.92);color:var(--text);font:400 13px/1 Inter,system-ui,sans-serif;"
+        />
+      </div>
+
       <div class="dropzone" id="dropzone" role="button" tabindex="0">
         <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden />
         <strong>⬆️ Click to upload, drag &amp; drop, or paste (Cmd+V)</strong>
@@ -202,7 +211,15 @@
         function uploadFile(file) {
           if (!file) return;
           var hint = document.getElementById('uploadHint');
-          hint.textContent = 'Uploading ' + file.name + ' to Azure Storage…';
+          var nameInput = document.getElementById('uploadNameInput');
+          var customName = nameInput ? nameInput.value.trim() : '';
+          var origName = file.name || 'clipboard-image.png';
+          var extMatch = origName.match(/\.[a-z0-9]+$/i);
+          var ext = extMatch ? extMatch[0].toLowerCase() : '.png';
+          var finalName = customName
+            ? (/\.[a-z0-9]+$/i.test(customName) ? customName : customName + ext)
+            : origName;
+          hint.textContent = 'Uploading ' + finalName + ' to Azure Storage…';
           var reader = new FileReader();
           reader.onload = async function () {
             try {
@@ -212,14 +229,15 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                  filename: file.name || 'clipboard-image.png',
+                  filename: finalName,
                   contentType: file.type || 'image/png',
                   dataBase64: base64,
                 }),
               });
               var data = await res.json().catch(function () { return {}; });
               if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
-              toast('✅ Uploaded to Azure Storage');
+              if (nameInput) nameInput.value = '';
+              toast('✅ Uploaded as ' + finalName);
               hint.textContent = 'PNG, JPEG, WEBP, GIF, or SVG (max 10 MB) — uploaded directly to Azure Blob Storage';
               await load();
             } catch (err) {
@@ -228,6 +246,24 @@
             }
           };
           reader.readAsDataURL(file);
+        }
+
+        async function renameBlob(oldName) {
+          var next = prompt('Enter a name for this image:', oldName.replace(/^\d+-/, ''));
+          if (!next || !next.trim()) return;
+          try {
+            var res = await fetch('/api/media/rename', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ oldName: oldName, newName: next.trim() }),
+            });
+            var data = await res.json().catch(function () { return {}; });
+            if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+            toast('✏️ Renamed to ' + (data.item?.name || next.trim()));
+            await load();
+          } catch (err) {
+            toast('❌ Rename failed: ' + (err.message || err));
+          }
         }
 
         async function deleteBlob(name) {
@@ -272,6 +308,7 @@
               '    <div class="meta">' + esc(formatBytes(it.size)) + (date ? ' · ' + esc(date) : '') + '</div>',
               '    <div class="actions">',
               '      <button type="button" class="btn primary" data-copy-id="' + esc(uid) + '">📋 Copy ID</button>',
+              '      <button type="button" class="btn" data-rename="' + esc(it.name) + '">✏️ Name</button>',
               '      <button type="button" class="btn" data-copy-url="' + esc(it.url) + '">🔗 URL</button>',
               '      <button type="button" class="btn" data-copy-yaml="' + esc(yamlBlock) + '">YAML</button>',
               '      <button type="button" class="btn danger" data-del="' + esc(it.name) + '">🗑</button>',
@@ -285,6 +322,11 @@
             btn.addEventListener('click', function () {
               var id = btn.getAttribute('data-copy-id');
               copyText(id, '📋 Copied ID: ' + id);
+            });
+          });
+          grid.querySelectorAll('[data-rename]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              renameBlob(btn.getAttribute('data-rename'));
             });
           });
           grid.querySelectorAll('[data-copy-url]').forEach(function (btn) {
