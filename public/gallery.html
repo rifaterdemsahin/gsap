@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Azure Image Gallery — KineticDeck</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #050914;
+        --panel: rgba(15, 23, 42, 0.86);
+        --border: rgba(148, 163, 184, 0.2);
+        --cyan: #22d3ee;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top right, rgba(34,211,238,0.12), transparent 45%), var(--bg);
+        color: var(--text);
+        font-family: Inter, system-ui, sans-serif;
+      }
+      .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 20px 64px; }
+      header {
+        display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+        margin-bottom: 22px;
+      }
+      h1 {
+        margin: 0; font-family: 'Space Grotesk', Inter, sans-serif;
+        font-size: 26px; letter-spacing: -0.02em;
+      }
+      .subtitle { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+      .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        padding: 8px 13px; border-radius: 9px; font: 600 12.5px/1 Inter, system-ui, sans-serif;
+        border: 1px solid var(--border); background: rgba(30,41,59,0.75);
+        color: var(--text); cursor: pointer; text-decoration: none;
+        transition: border-color 0.14s, background 0.14s;
+      }
+      .btn:hover { background: rgba(51,65,85,0.92); border-color: rgba(148,163,184,0.45); }
+      .btn.primary { background: var(--cyan); color: #04111a; border-color: var(--cyan); }
+      .btn.primary:hover { background: #67e8f9; border-color: #67e8f9; }
+      .btn.danger:hover { border-color: rgba(248,113,113,0.7); color: #fecaca; }
+      .dropzone {
+        border: 1.5px dashed rgba(34,211,238,0.45);
+        border-radius: 16px;
+        background: rgba(15,23,42,0.7);
+        padding: 26px 20px;
+        text-align: center;
+        margin-bottom: 22px;
+        transition: border-color 0.15s, background 0.15s;
+        cursor: pointer;
+      }
+      .dropzone.dragover {
+        border-color: var(--cyan);
+        background: rgba(34,211,238,0.1);
+      }
+      .dropzone strong { color: #f8fafc; font-size: 15px; }
+      .dropzone p { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
+      .toolbar {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+      input[type="search"] {
+        min-width: 240px; flex: 1; max-width: 380px;
+        padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border);
+        background: rgba(15,23,42,0.92); color: var(--text); font: 400 13px/1 Inter, system-ui, sans-serif;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        border-radius: 14px; background: var(--panel); border: 1px solid var(--border);
+        overflow: hidden; display: flex; flex-direction: column;
+      }
+      .thumb {
+        width: 100%; height: 180px; background: rgba(2,6,23,0.9);
+        display: flex; align-items: center; justify-content: center; overflow: hidden;
+      }
+      .thumb img {
+        width: 100%; height: 100%; object-fit: contain;
+      }
+      .card-body { padding: 13px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+      .uid-pill {
+        display: inline-flex; align-items: center; gap: 5px; width: fit-content;
+        padding: 4px 8px; border-radius: 6px;
+        background: rgba(34,211,238,0.14); border: 1px solid rgba(34,211,238,0.42);
+        color: #67e8f9; font: 700 11.5px/1 'JetBrains Mono', monospace;
+      }
+      .fname {
+        font-size: 12.5px; font-weight: 600; color: #f8fafc;
+        word-break: break-all;
+      }
+      .meta { font-size: 11px; color: var(--muted); }
+      .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+      .actions .btn { padding: 6px 9px; font-size: 11.5px; }
+      .empty {
+        padding: 40px 20px; text-align: center; color: var(--muted);
+        border: 1px dashed var(--border); border-radius: 14px;
+      }
+      .toast {
+        position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+        padding: 9px 16px; border-radius: 999px; background: #0f172a;
+        border: 1px solid rgba(34,211,238,0.5); color: #f8fafc;
+        font: 600 12.5px/1 Inter, system-ui, sans-serif; opacity: 0; pointer-events: none;
+        transition: opacity 0.16s ease;
+      }
+      .toast.show { opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>🖼️ KineticDeck Azure Image Gallery</h1>
+          <div class="subtitle">Upload images directly to Azure Blob Storage (<code>kineticdeck-media</code>) and copy each image's unique ID to reference it in slides or feedback.</div>
+        </div>
+        <div class="nav-links">
+          <a class="btn" href="/feedback">💬 Feedback Hub</a>
+          <a class="btn" href="/">← Back to Deck</a>
+        </div>
+      </header>
+
+      <div class="dropzone" id="dropzone" role="button" tabindex="0">
+        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden />
+        <strong>⬆️ Click to upload, drag &amp; drop, or paste (Cmd+V)</strong>
+        <p id="uploadHint">PNG, JPEG, WEBP, GIF, or SVG (max 10 MB) — uploaded directly to Azure Blob Storage</p>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="searchInput" placeholder="Filter by unique ID (img-...) or filename…" />
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span id="countLabel" class="meta">0 images</span>
+          <button type="button" class="btn" id="refreshBtn">↻ Refresh</button>
+        </div>
+      </div>
+
+      <section id="galleryGrid" class="grid"></section>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      (function () {
+        var items = [];
+        var query = '';
+
+        function esc(s) {
+          return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function toast(msg) {
+          var el = document.getElementById('toast');
+          el.textContent = msg;
+          el.classList.add('show');
+          clearTimeout(toast._t);
+          toast._t = setTimeout(function () { el.classList.remove('show'); }, 2200);
+        }
+
+        async function copyText(text, label) {
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch (e) {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          toast(label);
+        }
+
+        function formatBytes(b) {
+          if (!b) return '0 B';
+          if (b < 1024) return b + ' B';
+          if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+          return (b / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        async function load() {
+          var res = await fetch('/api/media', { cache: 'no-store' });
+          var data = await res.json();
+          items = Array.isArray(data.items) ? data.items : [];
+          render();
+        }
+
+        function uploadFile(file) {
+          if (!file) return;
+          var hint = document.getElementById('uploadHint');
+          hint.textContent = 'Uploading ' + file.name + ' to Azure Storage…';
+          var reader = new FileReader();
+          reader.onload = async function () {
+            try {
+              var result = String(reader.result || '');
+              var base64 = result.includes(',') ? result.split(',')[1] : result;
+              var res = await fetch('/api/media/upload', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  filename: file.name || 'clipboard-image.png',
+                  contentType: file.type || 'image/png',
+                  dataBase64: base64,
+                }),
+              });
+              var data = await res.json().catch(function () { return {}; });
+              if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+              toast('✅ Uploaded to Azure Storage');
+              hint.textContent = 'PNG, JPEG, WEBP, GIF, or SVG (max 10 MB) — uploaded directly to Azure Blob Storage';
+              await load();
+            } catch (err) {
+              hint.textContent = 'Upload failed: ' + (err.message || err);
+              toast('❌ Upload failed');
+            }
+          };
+          reader.readAsDataURL(file);
+        }
+
+        async function deleteBlob(name) {
+          if (!confirm('Delete "' + name + '" from Azure Storage?')) return;
+          var res = await fetch('/api/media/file/' + encodeURIComponent(name), { method: 'DELETE' });
+          if (!res.ok) {
+            toast('❌ Delete failed');
+            return;
+          }
+          toast('🗑 Deleted');
+          await load();
+        }
+
+        function render() {
+          var q = query.trim().toLowerCase();
+          var filtered = items.filter(function (it) {
+            if (!q) return true;
+            return String(it.id || '').toLowerCase().includes(q) || String(it.name || '').toLowerCase().includes(q);
+          });
+          document.getElementById('countLabel').textContent = filtered.length + ' image' + (filtered.length === 1 ? '' : 's');
+          var grid = document.getElementById('galleryGrid');
+          if (filtered.length === 0) {
+            grid.innerHTML = '<div class="empty">No images found. Upload or paste an image above!</div>';
+            return;
+          }
+          grid.innerHTML = filtered.map(function (it) {
+            var uid = it.id || it.name;
+            var date = it.createdOn ? new Date(it.createdOn).toLocaleString() : '';
+            var yamlBlock =
+              '- id: ' + uid + '\n' +
+              '  type: image\n' +
+              '  src: "' + it.url + '"\n' +
+              '  alt: "' + it.name + '"\n' +
+              '  maxHeightPx: 420\n' +
+              '  align: center';
+            return [
+              '<article class="card" data-name="' + esc(it.name) + '">',
+              '  <div class="thumb"><img src="' + esc(it.url) + '" alt="' + esc(it.name) + '" loading="lazy" /></div>',
+              '  <div class="card-body">',
+              '    <span class="uid-pill">🆔 ' + esc(uid) + '</span>',
+              '    <div class="fname">' + esc(it.name) + '</div>',
+              '    <div class="meta">' + esc(formatBytes(it.size)) + (date ? ' · ' + esc(date) : '') + '</div>',
+              '    <div class="actions">',
+              '      <button type="button" class="btn primary" data-copy-id="' + esc(uid) + '">📋 Copy ID</button>',
+              '      <button type="button" class="btn" data-copy-url="' + esc(it.url) + '">🔗 URL</button>',
+              '      <button type="button" class="btn" data-copy-yaml="' + esc(yamlBlock) + '">YAML</button>',
+              '      <button type="button" class="btn danger" data-del="' + esc(it.name) + '">🗑</button>',
+              '    </div>',
+              '  </div>',
+              '</article>',
+            ].join('\n');
+          }).join('\n');
+
+          grid.querySelectorAll('[data-copy-id]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var id = btn.getAttribute('data-copy-id');
+              copyText(id, '📋 Copied ID: ' + id);
+            });
+          });
+          grid.querySelectorAll('[data-copy-url]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              copyText(btn.getAttribute('data-copy-url'), '🔗 Copied Azure URL');
+            });
+          });
+          grid.querySelectorAll('[data-copy-yaml]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              copyText(btn.getAttribute('data-copy-yaml'), '📋 Copied YAML image block');
+            });
+          });
+          grid.querySelectorAll('[data-del]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              deleteBlob(btn.getAttribute('data-del'));
+            });
+          });
+        }
+
+        var dz = document.getElementById('dropzone');
+        var fileInput = document.getElementById('fileInput');
+        dz.addEventListener('click', function () { fileInput.click(); });
+        fileInput.addEventListener('change', function () {
+          if (fileInput.files && fileInput.files[0]) uploadFile(fileInput.files[0]);
+          fileInput.value = '';
+        });
+        dz.addEventListener('dragover', function (e) { e.preventDefault(); dz.classList.add('dragover'); });
+        dz.addEventListener('dragleave', function () { dz.classList.remove('dragover'); });
+        dz.addEventListener('drop', function (e) {
+          e.preventDefault();
+          dz.classList.remove('dragover');
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+            uploadFile(e.dataTransfer.files[0]);
+          }
+        });
+        document.addEventListener('paste', function (e) {
+          var clip = e.clipboardData && e.clipboardData.items;
+          if (!clip) return;
+          for (var i = 0; i < clip.length; i++) {
+            if (clip[i].type.startsWith('image/')) {
+              uploadFile(clip[i].getAsFile());
+              break;
+            }
+          }
+        });
+        document.getElementById('searchInput').addEventListener('input', function (e) {
+          query = e.target.value;
+          render();
+        });
+        document.getElementById('refreshBtn').addEventListener('click', function () {
+          load().then(function () { toast('Refreshed'); });
+        });
+
+        load();
+      })();
+    </script>
+  </body>
+</html>

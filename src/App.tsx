@@ -964,6 +964,21 @@ export function App() {
             </Tooltip>
 
             <Tooltip
+              label="Azure Image Gallery"
+              description="Upload images to Azure Storage and copy unique image IDs"
+            >
+              <a
+                href="/gallery"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn"
+                style={{ textDecoration: 'none' }}
+              >
+                🖼️ Gallery ↗
+              </a>
+            </Tooltip>
+
+            <Tooltip
               label="Live Deployed Website"
               description={
                 flyStatus.checked && flyStatus.behind

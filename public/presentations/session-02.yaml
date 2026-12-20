@@ -66,6 +66,22 @@ slides:
         tone: insight
         title: "📄 3 · Repetitive Drafting & Summaries"
         body: "Weekly reports, proposals, meeting recaps & follow-ups written from scratch ✍️"
+      - id: s02-sig-all
+        type: architecture-flow
+        heading: "🚩 All 3 High-Value Weak Links"
+        nodes:
+          - id: sig-all-1
+            label: "📋 1 · Copy-Paste Bridges"
+            role: "Moving data manually between emails, sheets, CRMs & Slack 🔁"
+            emphasis: true
+          - id: sig-all-2
+            label: "⏳ 2 · Approval & Triage Queues"
+            role: "Leads, tickets & requests waiting hours for sorting ⚡"
+            emphasis: true
+          - id: sig-all-3
+            label: "📄 3 · Repetitive Drafting"
+            role: "Weekly reports, proposals & recaps written from scratch ✍️"
+            emphasis: true
       - id: s02-lens-1
         type: metric-grid
         heading: "📊 Prioritization Lens (1/4)"
@@ -85,6 +101,14 @@ slides:
         type: metric-grid
         heading: "📊 Prioritization Lens (4/4)"
         metrics:
+          - { label: "Payback", value: "<30d", delta: "Target quick win", accent: amber }
+      - id: s02-lens-all
+        type: metric-grid
+        heading: "📊 Prioritization Lens — All 4 Criteria"
+        metrics:
+          - { label: "Frequency", value: "Daily", delta: "High compounding value", accent: violet }
+          - { label: "Handoffs", value: "3+ Tools", delta: "Prime agent candidate", accent: cyan }
+          - { label: "Risk Level", value: "Low-Med", delta: "Fastest safe pilot", accent: emerald }
           - { label: "Payback", value: "<30d", delta: "Target quick win", accent: amber }
     reveals:
       - id: s02-r-sig-1
@@ -108,6 +132,13 @@ slides:
         duration: 0.55
         ease: power3.out
         presenterCue: "📄 Weak Link 3/3: Repetitive drafting & summaries."
+      - id: s02-r-sig-all
+        targetIds: ["s02-sig-all"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🚩 Recap: All 3 high-value weak links side by side."
       - id: s02-r-lens-1
         targetIds: ["s02-lens-1"]
         preset: focus-dim-others
@@ -136,4 +167,87 @@ slides:
         duration: 0.55
         ease: power3.out
         presenterCue: "📊 Lens 4/4: Payback — <30d quick win."
+      - id: s02-r-lens-all
+        targetIds: ["s02-lens-all"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "📊 Recap: All 4 prioritization lens criteria together."
     pacing: { minDurationSec: 30, targetDurationSec: 60, maxDurationSec: 90, targetWpm: 145, cuePhrases: ["copy-paste", "prioritization"] }
+
+  - id: s02-enterprise-roles
+    slug: emerging-enterprise-roles
+    section: "Session 02 · Emerging Roles 🧭🚀"
+    layout: split-columns
+    accent: cyan
+    transition: { preset: zoom-depth, duration: 0.65, ease: power4.out }
+    narrative:
+      title: "🆕 New Roles Emerging in Enterprise"
+      summary: "Two complementary roles are taking shape as AI handles more of the raw integration work."
+      speakerNotes: "Introduce the two emerging roles side by side: Delivery Pilots on the left, Forward Deployed Engineers on the right."
+    blocks:
+      - id: role-dp-card
+        type: callout
+        tone: info
+        title: "🧭 Delivery Pilots"
+        body: "Value-focused operators steering AI adoption across business workflows."
+      - id: role-fde-card
+        type: callout
+        tone: insight
+        title: "🚀 Forward Deployed Engineers"
+        body: "Production builders embedding directly with teams to ship real systems."
+    reveals:
+      - id: r-role-dp
+        targetIds: ["role-dp-card"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🧭 Left hand: Delivery Pilots."
+      - id: r-role-fde
+        targetIds: ["role-fde-card"]
+        preset: fade-up
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🚀 Right hand: Forward Deployed Engineers."
+    pacing: { minDurationSec: 20, targetDurationSec: 40, maxDurationSec: 60, targetWpm: 140, cuePhrases: ["delivery pilot", "forward deployed"] }
+
+  - id: s02-roles-explained
+    slug: roles-explained
+    section: "Session 02 · Role Breakdown 🔍"
+    layout: split-columns
+    accent: emerald
+    transition: { preset: fade, duration: 0.6, ease: power3.out }
+    narrative:
+      title: "🧭 Delivery Pilot vs 🚀 Forward Deployed Engineer"
+      summary: "How each role completes the AI delivery cycle from value discovery to live production."
+      speakerNotes: "Explain that AI already accelerates integration, so humans focus on value delivery and production engineering from real-world learnings."
+    blocks:
+      - id: role-dp-detail
+        type: callout
+        tone: info
+        title: "🧭 Delivery Pilot"
+        body: "Focuses on understanding and delivering the value of AI — completing the delivery cycle as AI is already doing the integration. 🎯✨"
+      - id: role-fde-detail
+        type: callout
+        tone: dynamic
+        title: "🚀 Forward Deployed Engineer"
+        body: "Deploys to production from what they learned — hardening, integrating, and shipping reliable systems based on real field discovery. 🛠️🔥"
+    reveals:
+      - id: r-dp-detail
+        targetIds: ["role-dp-detail"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🧭 Explain Delivery Pilot: value delivery & completing the cycle while AI handles integration."
+      - id: r-fde-detail
+        targetIds: ["role-fde-detail"]
+        preset: fade-up
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🚀 Explain Forward Deployed Engineer: deploys to production from what they learned."
+    pacing: { minDurationSec: 25, targetDurationSec: 50, maxDurationSec: 75, targetWpm: 140, cuePhrases: ["completes the delivery cycle", "deploys to production"] }

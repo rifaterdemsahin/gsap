@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 import { BlobServiceClient } from '@azure/storage-blob';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -233,7 +233,9 @@ async function handleListMedia(res) {
     const items = [];
     for await (const blob of container.listBlobsFlat()) {
       const azureUrl = container.getBlockBlobClient(blob.name).url;
+      const shortHash = createHash('sha1').update(blob.name).digest('hex').slice(0, 8);
       items.push({
+        id: `img-${shortHash}`,
         name: blob.name,
         url: azureUrl,
         contentType: blob.properties.contentType || 'application/octet-stream',
@@ -1364,6 +1366,12 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/feedback' || pathname === '/feedback/') {
     req.url = '/feedback.html';
+    serveStatic(req, res);
+    return;
+  }
+
+  if (pathname === '/gallery' || pathname === '/gallery/') {
+    req.url = '/gallery.html';
     serveStatic(req, res);
     return;
   }
