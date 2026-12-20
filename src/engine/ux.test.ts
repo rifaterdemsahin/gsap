@@ -10,6 +10,7 @@ import { isArmed, pressTwoStep } from './twoStepConfirm';
 import { createWakeLockManager } from './presentMode';
 import { wrapFocusIndex } from './focusTrap';
 import { computePacing } from './pacing';
+import { findNewAnswerIds, formatRefreshAge } from './answersFeed';
 import {
   isReducedMotion,
   mFromTo,
@@ -461,5 +462,18 @@ describe('ux-backspace-prev', () => {
     for (const code of ['KeyB', 'PageUp', 'ArrowLeft']) {
       expect(resolveClickerCommand(code)).toBe('PREV');
     }
+  });
+});
+
+describe('ux-answers-live-indicator', () => {
+  it('counts only answers that arrived since the previous refresh', () => {
+    expect(findNewAnswerIds(null, [{ id: 'a' }])).toEqual([]);
+    expect(findNewAnswerIds(new Set(['a']), [{ id: 'a' }, { id: 'b' }, { id: 'c' }])).toEqual(['b', 'c']);
+  });
+  it('formats the last-refresh age', () => {
+    expect(formatRefreshAge(null, 0)).toBe('connecting…');
+    expect(formatRefreshAge(0, 500)).toBe('updated just now');
+    expect(formatRefreshAge(0, 3000)).toBe('updated 3s ago');
+    expect(formatRefreshAge(0, 125000)).toBe('updated 2m ago');
   });
 });

@@ -3392,3 +3392,33 @@ html[data-reduced-motion='on'] *::after {
 .pacing-chip.tone-amber .pacing-dot { background: var(--accent-amber); color: var(--accent-amber); }
 .pacing-chip.tone-red .pacing-dot { background: var(--accent-rose); color: var(--accent-rose); }
 .pacing-chip.tone-red { border-color: rgba(251, 113, 133, 0.55); }
+
+/* ux-answers-live-indicator */
+.live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-emerald);
+}
+.live-chip.is-offline {
+  color: var(--accent-rose);
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.new-answers-badge {
+  background: rgba(34, 211, 238, 0.18);
+  border-color: rgba(34, 211, 238, 0.5);
+  color: var(--accent-cyan);
+}
+.answer-card.is-new {
+  border-color: rgba(34, 211, 238, 0.55);
+}

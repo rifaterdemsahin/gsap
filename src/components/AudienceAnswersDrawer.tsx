@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTwoStepConfirm } from '../hooks/useTwoStepConfirm';
+import { findNewAnswerIds, formatRefreshAge } from '../engine/answersFeed';
 import {
   AlertTriangle,
   Loader2,
@@ -48,6 +49,22 @@ export function AudienceAnswersDrawer({
   const [configured, setConfigured] = useState(true);
   const [clearing, setClearing] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
+  // ux-answers-live-indicator
+  const [lastRefreshMs, setLastRefreshMs] = useState<number | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [newIds, setNewIds] = useState<string[]>([]);
+  const seenIdsRef = useRef<Set<string> | null>(null);
+  const newIdsRef = useRef<string[]>([]);
+
+  // The "+N new" badge fades out 15s after the last batch arrived.
+  useEffect(() => {
+    if (newIds.length === 0) return;
+    const t = window.setTimeout(() => {
+      newIdsRef.current = [];
+      setNewIds([]);
+    }, 15000);
+    return () => window.clearTimeout(t);
+  }, [newIds]);
   const orchestratorRef = useRef<GsapOrchestrator | null>(null);
 
   const load = useCallback(
@@ -63,6 +80,13 @@ export function AudienceAnswersDrawer({
           slide.id,
           options?.signal,
         );
+        const fresh = findNewAnswerIds(seenIdsRef.current, result.answers);
+        seenIdsRef.current = new Set(result.answers.map((a) => a.id));
+        if (fresh.length > 0) {
+          newIdsRef.current = fresh;
+          setNewIds(fresh);
+        }
+        setLastRefreshMs(Date.now());
         setAnswers(result.answers);
         setConfigured(result.configured);
         setStatus('ready');
@@ -75,6 +99,21 @@ export function AudienceAnswersDrawer({
     },
     [deckId, question, slide.id],
   );
+
+  useEffect(() => {
+    if (!open) return;
+    const tick = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(tick);
+  }, [open]);
+
+  // Reset the "new" baseline when the drawer closes or the slide changes.
+  useEffect(() => {
+    if (open) return;
+    seenIdsRef.current = null;
+    newIdsRef.current = [];
+    setNewIds([]);
+    setLastRefreshMs(null);
+  }, [open, slide.id]);
 
   useEffect(() => {
     if (!open || !question) return;
@@ -100,7 +139,13 @@ export function AudienceAnswersDrawer({
       orchestratorRef.current = new GsapOrchestrator();
     }
     orchestratorRef.current.bindContainer(el);
-    orchestratorRef.current.playAnswerCascade(el);
+    // Only the new cards animate once the drawer is already showing answers.
+    orchestratorRef.current.playAnswerCascade(
+      el,
+      newIdsRef.current.length > 0
+        ? '[data-answer-card][data-new-answer]'
+        : '[data-answer-card]',
+    );
 
     return () => {
       orchestratorRef.current?.dispose();
@@ -191,6 +236,19 @@ export function AudienceAnswersDrawer({
             <div className="answer-meta-row">
               <span className="badge">{slide.id}</span>
               <span className="badge">{answers.length} response{answers.length === 1 ? '' : 's'}</span>
+              {question && (
+                <span
+                  className={`badge live-chip ${status === 'error' ? 'is-offline' : ''}`}
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span className="live-dot" aria-hidden="true" />
+                  {status === 'error' ? 'Offline' : 'Live'} · {formatRefreshAge(lastRefreshMs, nowMs)}
+                </span>
+              )}
+              {newIds.length > 0 && (
+                <span className="badge new-answers-badge">+{newIds.length} new</span>
+              )}
               {status === 'loading' && (
                 <span className="badge">
                   <Loader2 size={11} className="spin" /> loading
@@ -229,8 +287,9 @@ export function AudienceAnswersDrawer({
             {answers.map((answer) => (
               <article
                 key={answer.id}
-                className="answer-card"
+                className={`answer-card ${newIds.includes(answer.id) ? 'is-new' : ''}`}
                 data-answer-card
+                data-new-answer={newIds.includes(answer.id) ? '' : undefined}
               >
                 <div className="answer-card-head">
                   <span className="answer-author">{answer.name}</span>

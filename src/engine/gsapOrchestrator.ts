@@ -769,9 +769,12 @@ export class GsapOrchestrator {
   /**
    * Presenter reveal: cascades audience answers into view with depth.
    */
-  public playAnswerCascade(container: HTMLElement): void {
+  public playAnswerCascade(
+    container: HTMLElement,
+    selector = '[data-answer-card]',
+  ): void {
     const targets = Array.from(
-      container.querySelectorAll<HTMLElement>('[data-answer-card]'),
+      container.querySelectorAll<HTMLElement>(selector),
     );
     if (targets.length === 0) return;
 
