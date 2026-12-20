@@ -1166,6 +1166,112 @@ async function handleDeletePageFeedback(req, res) {
   }
 }
 
+const SLIDE_ORDER_BLOB = 'slide-order/orders.json';
+const SLIDE_ORDER_LOCAL_FILE = path.join(ROOT_DIR, 'data', 'slide-orders.json');
+let cachedSlideOrders = null;
+
+async function readSlideOrdersStore() {
+  if (cachedSlideOrders !== null) return cachedSlideOrders;
+  try {
+    const container = await getAzureAnswersContainerClient();
+    if (container) {
+      const blobClient = container.getBlockBlobClient(SLIDE_ORDER_BLOB);
+      if (await blobClient.exists()) {
+        const downloaded = await blobClient.download();
+        const raw = await fbStreamToString(downloaded.readableStreamBody);
+        const parsed = JSON.parse(raw || '{}');
+        cachedSlideOrders = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+        return cachedSlideOrders;
+      }
+      cachedSlideOrders = {};
+      return cachedSlideOrders;
+    }
+  } catch (err) {
+    console.warn('[slide-order] Azure read failed, falling back to local file:', err?.message || err);
+  }
+  try {
+    if (fs.existsSync(SLIDE_ORDER_LOCAL_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(SLIDE_ORDER_LOCAL_FILE, 'utf-8') || '{}');
+      cachedSlideOrders = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      return cachedSlideOrders;
+    }
+  } catch {
+    // ignore corrupt local file
+  }
+  cachedSlideOrders = {};
+  return cachedSlideOrders;
+}
+
+async function writeSlideOrdersStore(orders) {
+  cachedSlideOrders = orders;
+  const serialized = JSON.stringify(orders, null, 2);
+  try {
+    const container = await getAzureAnswersContainerClient();
+    if (container) {
+      const blobClient = container.getBlockBlobClient(SLIDE_ORDER_BLOB);
+      await blobClient.uploadData(Buffer.from(serialized, 'utf-8'), {
+        blobHTTPHeaders: { blobContentType: 'application/json; charset=utf-8' },
+      });
+      return 'azure';
+    }
+  } catch (err) {
+    console.warn('[slide-order] Azure write failed, falling back to local file:', err?.message || err);
+  }
+  fs.mkdirSync(path.dirname(SLIDE_ORDER_LOCAL_FILE), { recursive: true });
+  fs.writeFileSync(SLIDE_ORDER_LOCAL_FILE, serialized, 'utf-8');
+  return 'local';
+}
+
+async function handleGetSlideOrder(req, res) {
+  try {
+    const reqUrl = new URL(req.url || '/', 'http://localhost');
+    const deckId = (reqUrl.searchParams.get('deckId') || '').trim();
+    const orders = await readSlideOrdersStore();
+    return sendJson(res, 200, {
+      ok: true,
+      deckId: deckId || null,
+      order: deckId && Array.isArray(orders[deckId]) ? orders[deckId] : null,
+      orders,
+    });
+  } catch (err) {
+    return sendJson(res, 500, {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
+async function handlePostSlideOrder(req, res) {
+  try {
+    const body = await readJsonBody(req, 100_000);
+    const deckId = String(body?.deckId || '').trim();
+    if (!deckId) {
+      return sendJson(res, 400, { ok: false, error: 'Missing required field: deckId.' });
+    }
+    const orders = await readSlideOrdersStore();
+    if (body.order === null || (Array.isArray(body.order) && body.order.length === 0)) {
+      delete orders[deckId];
+      const storage = await writeSlideOrdersStore(orders);
+      return sendJson(res, 200, { ok: true, deckId, order: null, storage });
+    }
+    if (!Array.isArray(body.order)) {
+      return sendJson(res, 400, { ok: false, error: 'Field "order" must be an array of slide IDs.' });
+    }
+    const cleanOrder = body.order
+      .map((id) => String(id || '').trim())
+      .filter(Boolean)
+      .slice(0, 200);
+    orders[deckId] = cleanOrder;
+    const storage = await writeSlideOrdersStore(orders);
+    return sendJson(res, 200, { ok: true, deckId, order: cleanOrder, storage });
+  } catch (err) {
+    return sendJson(res, 500, {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
 function serveStatic(req, res) {
   const urlPath = (req.url || '/').split('?')[0];
   const safePath = path.normalize(urlPath);
@@ -1361,6 +1467,16 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/api/page-feedback' && req.method === 'DELETE') {
     void handleDeletePageFeedback(req, res);
+    return;
+  }
+
+  if (pathname === '/api/slide-order' && req.method === 'GET') {
+    void handleGetSlideOrder(req, res);
+    return;
+  }
+
+  if (pathname === '/api/slide-order' && req.method === 'POST') {
+    void handlePostSlideOrder(req, res);
     return;
   }
 

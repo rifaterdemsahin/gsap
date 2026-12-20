@@ -281,20 +281,63 @@ export function App() {
     apiKey: import.meta.env.VITE_LLM_API_KEY || '',
   });
 
+  const defaultDeckSlidesRef = useRef<PresentationDeck['slides']>([]);
+  const [slideOrderStatus, setSlideOrderStatus] = useState<string | null>(null);
+
+  const applySlideOrder = (
+    deck: PresentationDeck,
+    order: string[] | null,
+  ): PresentationDeck => {
+    if (!order || order.length === 0) return deck;
+    const byId = new Map(deck.slides.map((s) => [s.id, s]));
+    const ordered: PresentationDeck['slides'] = [];
+    for (const id of order) {
+      const found = byId.get(id);
+      if (found) {
+        ordered.push(found);
+        byId.delete(id);
+      }
+    }
+    // Append any new YAML slides not yet in saved order
+    for (const remaining of byId.values()) {
+      ordered.push(remaining);
+    }
+    return { ...deck, slides: ordered };
+  };
+
   const loadDeckUrl = useCallback(async (url: string, restoreSlideIndex?: number) => {
     try {
       setLoadError(null);
       const result = await loadPresentationFromUrl(url);
+      defaultDeckSlidesRef.current = result.deck.slides;
+      let orderedDeck = result.deck;
+      try {
+        const res = await fetch(
+          `/api/slide-order?deckId=${encodeURIComponent(result.deck.meta.id)}`,
+          { cache: 'no-store' },
+        );
+        if (res.ok) {
+          const data = (await res.json()) as { order?: string[] | null };
+          if (Array.isArray(data.order) && data.order.length > 0) {
+            orderedDeck = applySlideOrder(result.deck, data.order);
+            setSlideOrderStatus('Loaded from Azure');
+          } else {
+            setSlideOrderStatus(null);
+          }
+        }
+      } catch {
+        setSlideOrderStatus(null);
+      }
       setActiveFormat(result.format);
       setActiveDeckUrl(url);
       setDeckSourcePath(url.replace(/^\.\//, 'public/'));
-      dispatch({ type: 'INIT', deck: result.deck });
+      dispatch({ type: 'INIT', deck: orderedDeck });
       if (
         typeof restoreSlideIndex === 'number' &&
         restoreSlideIndex > 0 &&
-        result.deck.slides.length > 0
+        orderedDeck.slides.length > 0
       ) {
-        const clamped = Math.min(restoreSlideIndex, result.deck.slides.length - 1);
+        const clamped = Math.min(restoreSlideIndex, orderedDeck.slides.length - 1);
         dispatch({ type: 'GOTO_SLIDE', slideIndex: clamped });
       }
     } catch (err) {
@@ -1200,7 +1243,62 @@ export function App() {
         open={activeDrawer === 'slides'}
         slides={state.deck.slides}
         activeSlideIndex={state.slideIndex}
+        orderStatus={slideOrderStatus}
         onSelectSlide={(idx) => dispatch({ type: 'GOTO_SLIDE', slideIndex: idx })}
+        onReorderSlides={(nextOrderIds) => {
+          const activeId = state.deck.slides[state.slideIndex]?.id;
+          const reorderedDeck = applySlideOrder(state.deck, nextOrderIds);
+          const nextIdx = activeId
+            ? Math.max(
+                0,
+                reorderedDeck.slides.findIndex((s) => s.id === activeId),
+              )
+            : state.slideIndex;
+          dispatch({ type: 'INIT', deck: reorderedDeck });
+          dispatch({ type: 'GOTO_SLIDE', slideIndex: nextIdx });
+          setSlideOrderStatus('Saving to Azure…');
+          void fetch('/api/slide-order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              deckId: reorderedDeck.meta.id,
+              order: nextOrderIds,
+            }),
+          })
+            .then((r) => r.json())
+            .then((d: { ok?: boolean; storage?: string }) => {
+              setSlideOrderStatus(
+                d.ok
+                  ? d.storage === 'azure'
+                    ? 'Saved to Azure'
+                    : 'Saved locally'
+                  : 'Save failed',
+              );
+            })
+            .catch(() => setSlideOrderStatus('Save failed'));
+        }}
+        onResetOrder={() => {
+          const activeId = state.deck.slides[state.slideIndex]?.id;
+          const baseSlides = defaultDeckSlidesRef.current;
+          const resetDeck =
+            baseSlides.length > 0 ? { ...state.deck, slides: baseSlides } : state.deck;
+          const nextIdx = activeId
+            ? Math.max(
+                0,
+                resetDeck.slides.findIndex((s) => s.id === activeId),
+              )
+            : 0;
+          dispatch({ type: 'INIT', deck: resetDeck });
+          dispatch({ type: 'GOTO_SLIDE', slideIndex: nextIdx });
+          setSlideOrderStatus('Resetting…');
+          void fetch('/api/slide-order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ deckId: resetDeck.meta.id, order: null }),
+          })
+            .then(() => setSlideOrderStatus('Default order'))
+            .catch(() => setSlideOrderStatus('Reset failed'));
+        }}
         onClose={() => setActiveDrawer('none')}
       />
 
