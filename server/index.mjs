@@ -1259,19 +1259,40 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/api/health' && req.method === 'GET') {
     const smtp = inferSmtpConfig();
-    return sendJson(res, 200, {
-      ok: true,
-      service: 'kineticdeck-gsap',
-      smtpConfigured: Boolean(smtp.user && smtp.pass),
-      smtpHost: smtp.host || null,
-      azureStorageConfigured: Boolean(process.env.AZURE_STORAGE_CONNECTION_STRING),
-      azureContainer: AZURE_CONTAINER,
-      azureAnswersContainer: ANSWERS_CONTAINER,
-      audienceAnswersPrefix: ANSWERS_PREFIX,
-      geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
-      geminiTextModel: GEMINI_TEXT_MODEL,
-      geminiImageModel: GEMINI_IMAGE_MODEL,
+    let gitSha = process.env.GIT_SHA || null;
+    if (!gitSha) {
+      try {
+        const infoPath = path.join(DIST_DIR, 'build-info.json');
+        if (fs.existsSync(infoPath)) {
+          const parsed = JSON.parse(fs.readFileSync(infoPath, 'utf-8'));
+          gitSha = parsed.gitSha || null;
+        }
+      } catch {
+        // ignore missing build-info
+      }
+    }
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*',
     });
+    res.end(
+      JSON.stringify({
+        ok: true,
+        service: 'kineticdeck-gsap',
+        gitSha,
+        smtpConfigured: Boolean(smtp.user && smtp.pass),
+        smtpHost: smtp.host || null,
+        azureStorageConfigured: Boolean(process.env.AZURE_STORAGE_CONNECTION_STRING),
+        azureContainer: AZURE_CONTAINER,
+        azureAnswersContainer: ANSWERS_CONTAINER,
+        audienceAnswersPrefix: ANSWERS_PREFIX,
+        geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+        geminiTextModel: GEMINI_TEXT_MODEL,
+        geminiImageModel: GEMINI_IMAGE_MODEL,
+      }),
+    );
+    return;
   }
 
   if (pathname === '/api/ask' && req.method === 'POST') {

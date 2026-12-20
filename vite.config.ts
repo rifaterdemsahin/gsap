@@ -1,10 +1,22 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { execSync } from 'child_process';
+import fs from 'fs';
+import path from 'path';
 
 const buildDate = new Date();
 const buildTimestamp = buildDate.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
 const buildIso = buildDate.toISOString();
+
+function getGitSha() {
+  try {
+    return execSync('git rev-parse --short HEAD').toString().trim();
+  } catch {
+    return 'unknown';
+  }
+}
+
+const gitSha = getGitSha();
 
 function getGitChangelog() {
   try {
@@ -32,11 +44,22 @@ export default defineConfig({
         },
       },
     }),
+    {
+      name: 'write-build-info',
+      writeBundle() {
+        fs.mkdirSync('dist', { recursive: true });
+        fs.writeFileSync(
+          path.join('dist', 'build-info.json'),
+          JSON.stringify({ gitSha, builtAt: buildIso }, null, 2),
+        );
+      },
+    },
   ],
   define: {
     __APP_VERSION__: JSON.stringify('1.0.0'),
     __LAST_UPDATED__: JSON.stringify(buildTimestamp),
     __LAST_UPDATED_ISO__: JSON.stringify(buildIso),
+    __GIT_SHA__: JSON.stringify(gitSha),
     __CHANGELOG_ENTRIES__: JSON.stringify(changelogEntries),
   },
   server: {

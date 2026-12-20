@@ -160,6 +160,33 @@ export function App() {
   const [copiedReviewForAi, setCopiedReviewForAi] = useState(false);
 
   const [stageZoom, setStageZoom] = useState(1);
+  const [flyStatus, setFlyStatus] = useState<{
+    checked: boolean;
+    behind: boolean;
+    remoteSha: string | null;
+  }>({ checked: false, behind: false, remoteSha: null });
+
+  useEffect(() => {
+    const localSha = typeof __GIT_SHA__ !== 'undefined' ? __GIT_SHA__ : '';
+    const isLocal =
+      window.location.hostname === '127.0.0.1' ||
+      window.location.hostname === 'localhost';
+    if (!isLocal || !localSha || localSha === 'unknown') return;
+
+    fetch('https://kineticdeck-gsap.fly.dev/api/health', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((data: { gitSha?: string | null }) => {
+        const remoteSha = data.gitSha || null;
+        setFlyStatus({
+          checked: true,
+          behind: !remoteSha || remoteSha !== localSha,
+          remoteSha,
+        });
+      })
+      .catch(() => {
+        setFlyStatus({ checked: true, behind: true, remoteSha: null });
+      });
+  }, []);
 
   const toggleNetworking = useCallback(() => {
     setActiveDrawer('none');
@@ -938,16 +965,52 @@ export function App() {
 
             <Tooltip
               label="Live Deployed Website"
-              description="Open KineticDeck production deployment on Fly.io"
+              description={
+                flyStatus.checked && flyStatus.behind
+                  ? `Fly.io is behind local build (${flyStatus.remoteSha || 'older'} vs ${__GIT_SHA__})`
+                  : 'Open KineticDeck production deployment on Fly.io'
+              }
             >
               <a
                 href="https://kineticdeck-gsap.fly.dev/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn"
-                style={{ textDecoration: 'none' }}
+                style={{
+                  textDecoration: 'none',
+                  borderColor:
+                    flyStatus.checked && flyStatus.behind
+                      ? 'rgba(245, 158, 11, 0.7)'
+                      : undefined,
+                }}
               >
                 🚀 Live (Fly.io) ↗
+                {flyStatus.checked && flyStatus.behind && (
+                  <span
+                    style={{
+                      marginLeft: 4,
+                      padding: '2px 6px',
+                      borderRadius: 6,
+                      fontSize: 10,
+                      fontWeight: 700,
+                      background: 'rgba(245, 158, 11, 0.22)',
+                      color: '#fcd34d',
+                    }}
+                  >
+                    ⚠️ Behind
+                  </span>
+                )}
+                {flyStatus.checked && !flyStatus.behind && (
+                  <span
+                    style={{
+                      marginLeft: 4,
+                      fontSize: 10,
+                      color: '#34d399',
+                    }}
+                  >
+                    ✓
+                  </span>
+                )}
               </a>
             </Tooltip>
           </div>
