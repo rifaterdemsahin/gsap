@@ -15,6 +15,9 @@ Thank you for joining tonight's Cambridge AI Academy session! 🚀✨
 
 Here are all the links from our presentation (also printed on the 📄 paper sheet on your table):
 
+📶 Venue Wi-Fi Network: HRSFC Wi-Fi
+🔑 Wi-Fi Password: Hills@Road1974
+
 🎬 Live Interactive Presentation: https://kineticdeck-gsap.fly.dev/
 👨‍🏫 Instructor Rifat Erdem Sahin (LinkedIn): https://www.linkedin.com/in/rifaterdemsahin/
 🌟 Co-Host Marianna: https://www.linkedin.com/search/results/all/?keywords=Marianna%20Cambridge%20AI%20Academy
