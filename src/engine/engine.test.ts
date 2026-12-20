@@ -45,13 +45,13 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
   it('parses and validates the external YAML keynote schema', () => {
     const result = parsePresentationSource(keynoteYaml, 'yaml');
     expect(result.format).toBe('yaml');
-    expect(result.deck.slides.length).toBe(7);
+    expect(result.deck.slides.length).toBe(8);
     expect(result.deck.meta.id).toBe('kinetic-architecture-keynote');
   });
 
   it('adds an interactive-training slide with the answer-board QR after the closing visual', () => {
     const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
-    const slide = deck.slides[6];
+    const slide = deck.slides[7];
     expect(slide.id).toBe('slide-07-interactive');
     expect(slide.narrative.title).toContain('Interactive Training');
     expect(slide.reveals.every((reveal) => reveal.trigger.startsWith('auto-'))).toBe(
@@ -114,7 +114,7 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
       ),
     ).toBe(true);
 
-    const skoolSlide = deck.slides[2];
+    const skoolSlide = deck.slides[3];
     const image = skoolSlide.blocks.find((block) => block.type === 'image');
     expect(image?.id).toBe('fsm-image');
     if (image?.type === 'image') {
@@ -265,13 +265,13 @@ describe('Post-Delivery Transcript Parsing & Bulk Pacing Patch', () => {
     const report = analyzeTranscriptAndGeneratePatch(deck, SAMPLE_DELIVERY_VTT);
 
     expect(report.totalUtterances).toBe(7);
-    expect(report.slideMetrics.length).toBe(7);
+    expect(report.slideMetrics.length).toBe(8);
     expect(report.patchOperations.length).toBeGreaterThan(0);
 
     // Verify patched deck round-trips cleanly back to YAML
     const serializedYaml = serializePresentationDeck(report.updatedDeck, 'yaml');
     const reparsed = parsePresentationSource(serializedYaml, 'yaml');
-    expect(reparsed.deck.slides.length).toBe(7);
+    expect(reparsed.deck.slides.length).toBe(8);
   });
 });
 
