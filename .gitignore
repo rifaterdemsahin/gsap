@@ -7,3 +7,4 @@ dist
 *.mp4
 firstsession/*.mp4
 data/
+test-results/

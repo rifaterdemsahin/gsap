@@ -203,8 +203,18 @@ export class GsapOrchestrator {
           r.preset === 'fade-in-out',
       );
 
+    const isShown = (index: number) =>
+      isSequentialStage ? index === activeRevealIndex : index <= activeRevealIndex;
+
     const run = () => {
-      reveals.forEach((reveal, index) => {
+      // A block can be the target of more than one reveal (e.g. a picture shown alone,
+      // then again beside its caption). Hide pass first, show pass second, so a later
+      // reveal that is still pending never hides a block the active step shows.
+      const order = reveals
+        .map((reveal, index) => ({ reveal, index }))
+        .sort((a, b) => Number(isShown(a.index)) - Number(isShown(b.index)));
+
+      order.forEach(({ reveal, index }) => {
         const targets = this.resolveTargets(container, reveal.targetIds);
         if (targets.length === 0) return;
 
