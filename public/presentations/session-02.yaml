@@ -566,3 +566,32 @@ slides:
         ease: power3.out
         presenterCue: "✨ Explain the shift: I-shaped → T-shaped → X-shaped creative, meaningful work."
     pacing: { minDurationSec: 20, targetDurationSec: 45, maxDurationSec: 75, targetWpm: 140, cuePhrases: ["i shaped", "t shaped", "x shaped", "meaningful"] }
+
+  - id: s02-my-one-person-business
+    slug: my-one-person-business
+    section: "Session 02 · My Transformation 🧑‍🚀"
+    layout: center-stage
+    accent: emerald
+    transition: { preset: zoom-depth, duration: 0.65, ease: power4.out }
+    narrative:
+      title: "🧑‍🚀 My Own Transformation — Building a One-Person Business"
+      summary: "How I apply these exact AI agent patterns to operate, build, and scale a one-person business."
+      speakerNotes: "Walk through your own transformation story as a one-person business powered by AI agents (img-b142fb74)."
+    blocks:
+      - id: img-b142fb74
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1797767864028-gemini_generated_image_8f791c52f63648fa.jpeg"
+        alt: "My own transformation as a one-person business"
+        caption: "🧑‍🚀 My One-Person Business Transformation · Azure Gallery ID: img-b142fb74"
+        verticalRevealStages: 4
+        maxHeightPx: 500
+        align: center
+    reveals:
+      - id: r-my-opb
+        targetIds: ["img-b142fb74"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "🧑‍🚀 Click 1/4 → 4/4 to reveal my own one-person business transformation (img-b142fb74)."
+    pacing: { minDurationSec: 20, targetDurationSec: 40, maxDurationSec: 65, targetWpm: 140, cuePhrases: ["one person business", "transformation"] }

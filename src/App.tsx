@@ -209,6 +209,35 @@ export function App() {
       });
   }, []);
 
+  // Keyboard + / - / 0 stage zoom shortcuts
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        setStageZoom((z) => Math.min(1.8, Math.round((z + 0.1) * 10) / 10));
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        setStageZoom((z) => Math.max(0.5, Math.round((z - 0.1) * 10) / 10));
+      } else if (e.key === '0') {
+        e.preventDefault();
+        setStageZoom(1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const toggleNetworking = useCallback(() => {
     setActiveDrawer('none');
     setBreakActive(false);

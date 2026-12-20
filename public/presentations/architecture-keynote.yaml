@@ -843,6 +843,12 @@ slides:
           payload: "https://ahaslides-question-time-mobile.fly.dev/quiz.html"
           label: "🧠 Quiz Time"
           caption: "Scan on your phone & register your name"
+      - id: interactive-quiz-svg
+        type: image
+        src: "./assets/mobile-quiz-flow.svg"
+        alt: "Diagram: Use your mobile phone to scan, register your name, and answer live quiz questions"
+        maxHeightPx: 185
+        align: center
     reveals:
       - id: rev-interactive-hero
         targetIds: ["interactive-hero"]
@@ -853,7 +859,7 @@ slides:
         presenterCue: "🎓 Say it clearly: every module has live quizzes — use your phone to join and register your name!"
         beatBudgetSec: 20
       - id: rev-interactive-board
-        targetIds: ["interactive-board"]
+        targetIds: ["interactive-board", "interactive-quiz-svg"]
         preset: scale-pop
         trigger: auto-after-previous
         duration: 0.55

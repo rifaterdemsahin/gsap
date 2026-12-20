@@ -124,3 +124,51 @@ slides:
         ease: back.out(1.4)
         presenterCue: "📧 Optional: click Send Follow-Up Email right from stage!"
     pacing: { minDurationSec: 25, targetDurationSec: 55, maxDurationSec: 85, targetWpm: 135, cuePhrases: ["next session", "thank you"] }
+
+  - id: outro-03-all-modules
+    slug: all-10-modules
+    section: "Outro · Full 10-Module Series 🗺️"
+    layout: split-columns
+    accent: violet
+    transition: { preset: slide-up, duration: 0.65, ease: power3.out }
+    narrative:
+      title: "🗺️ All 10 Modules — Cambridge AI Academy Series"
+      summary: "Your full roadmap from bots and bottlenecks to multi-agent teams, governance, and measurable growth."
+      speakerNotes: "Show the full 10-module curriculum so attendees know what comes next and can rewatch any recorded module on Skool."
+    blocks:
+      - id: outro-mod-part1
+        type: bullet-list
+        heading: "🏗️ Part 1 · Foundations & Agent Architecture (01–05)"
+        items:
+          - { title: "🎥 🤖 01 · What Is a Bot & an Agent", detail: "New ways of working — from static scripts to goal-driven agents", tag: "01" }
+          - { title: "🔍 02 · Identifying Business Bottlenecks", detail: "Weak links, Signal vs Noise, Delivery Pilots & FDEs", tag: "02" }
+          - { title: "🧠 03 · Grounding AI in Business Memory", detail: "Docs, SOPs, CRM data & institutional context", tag: "03" }
+          - { title: "🛠️ 04 · Architecting Custom Tools", detail: "Safe, typed tools & APIs for real agent action", tag: "04" }
+          - { title: "🤝 05 · Designing Multi-Agent Teams", detail: "Specialist agents collaborating across end-to-end pipelines", tag: "05" }
+      - id: outro-mod-part2
+        type: bullet-list
+        heading: "🚀 Part 2 · Loops, Governance, Launch & Growth (06–10)"
+        items:
+          - { title: "🔄 06 · Continuous Execution Loops", detail: "Moving from one-off prompts to reliable background loops", tag: "06" }
+          - { title: "🧑‍✈️ 07 · Keeping People as Pilots", detail: "Human-in-the-loop governance & accountability", tag: "07" }
+          - { title: "🛡️ 08 · Safety Boundaries & Approval Gates", detail: "Guardrails, least-privilege permissions & sign-off gates", tag: "08" }
+          - { title: "🧪 09 · Launching Your First Small Experiment", detail: "Focused pilot tested hands-on with frontline teams", tag: "09" }
+          - { title: "📈 10 · Measuring Real Business Growth", detail: "Tracking ROI, outcomes & continuous agent iteration", tag: "10" }
+    reveals:
+      - id: outro-r-m1
+        targetIds: ["outro-mod-part1"]
+        preset: stagger-children
+        trigger: auto-after-enter
+        duration: 0.6
+        stagger: 0.08
+        ease: power3.out
+        presenterCue: "🏗️ Recap Modules 01–05."
+      - id: outro-r-m2
+        targetIds: ["outro-mod-part2"]
+        preset: stagger-children
+        trigger: clicker-next
+        duration: 0.6
+        stagger: 0.08
+        ease: power3.out
+        presenterCue: "🚀 Reveal Modules 06–10."
+    pacing: { minDurationSec: 25, targetDurationSec: 50, maxDurationSec: 80, targetWpm: 140, cuePhrases: ["10 modules", "series roadmap"] }
