@@ -1271,7 +1271,6 @@ body,
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 13.5px;
-  outline: none;
 }
 
 .text-area.mono {
@@ -1649,7 +1648,6 @@ body,
   line-height: 1.35;
   text-align: center;
   resize: none;
-  outline: none;
 }
 
 .question-spotlight-input:focus {
@@ -2930,7 +2928,6 @@ body,
   border-radius: 8px;
   color: #f8fafc;
   font-size: 12px;
-  outline: none;
   transition: border-color 0.18s ease;
 }
 
@@ -3185,7 +3182,6 @@ body,
   color: #f1f5f9;
   font-size: 12px;
   line-height: 1.4;
-  outline: none;
   resize: vertical;
   font-family: inherit;
   transition: border-color 0.18s ease;
@@ -3350,4 +3346,11 @@ body,
   background: rgba(251, 191, 36, 0.18) !important;
   border-color: rgba(251, 191, 36, 0.6) !important;
   color: var(--accent-amber) !important;
+}
+
+/* ux-focus-visible: one projector-visible focus ring for every control */
+:where(button, a, [role='button'], [role='tab'], [role='menuitem'], summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.25);
 }

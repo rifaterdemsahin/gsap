@@ -219,3 +219,11 @@ describe('ux-icon-button-labels', () => {
     expect(labelled['aria-label']).toBeUndefined();
   });
 });
+
+describe('ux-focus-visible', () => {
+  const css = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/app.css'), 'utf-8');
+  it('defines a global :focus-visible ring and never hides outlines', () => {
+    expect(css).toMatch(/button[^{]*:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--accent-cyan\)/);
+    expect(css).not.toMatch(/outline:\s*(none|0)\s*;/);
+  });
+});
