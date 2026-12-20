@@ -3422,3 +3422,23 @@ html[data-reduced-motion='on'] *::after {
 .answer-card.is-new {
   border-color: rgba(34, 211, 238, 0.55);
 }
+
+/* ux-drawer-mutual-exclusion */
+.esc-hint {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9900;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: rgba(10, 15, 28, 0.9);
+  border: 1px solid var(--border-strong);
+  pointer-events: none;
+}
+.esc-hint kbd {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}

@@ -10,6 +10,7 @@ import { isArmed, pressTwoStep } from './twoStepConfirm';
 import { createWakeLockManager } from './presentMode';
 import { wrapFocusIndex } from './focusTrap';
 import { computePacing } from './pacing';
+import { escapeHint, openOverlayStack, topOverlay } from './overlayStack';
 import { findNewAnswerIds, formatRefreshAge } from './answersFeed';
 import {
   isReducedMotion,
@@ -475,5 +476,26 @@ describe('ux-answers-live-indicator', () => {
     expect(formatRefreshAge(0, 500)).toBe('updated just now');
     expect(formatRefreshAge(0, 3000)).toBe('updated 3s ago');
     expect(formatRefreshAge(0, 125000)).toBe('updated 2m ago');
+  });
+});
+
+describe('ux-drawer-mutual-exclusion', () => {
+  it('Escape closes the visually top-most layer first', () => {
+    // Old chain closed a drawer hidden *under* the blackout curtain first.
+    expect(topOverlay({ drawer: true, blackout: true })).toBe('blackout');
+    expect(topOverlay({ drawer: true, audienceQuestion: true })).toBe('audienceQuestion');
+    expect(topOverlay({ break: true, shortcuts: true })).toBe('shortcuts');
+    expect(topOverlay({ detour: true, drawer: true })).toBe('drawer');
+    expect(topOverlay({})).toBeNull();
+    expect(openOverlayStack({ detour: true, blackout: true, drawer: true })).toEqual([
+      'blackout',
+      'drawer',
+      'detour',
+    ]);
+  });
+
+  it('shows an "Esc ×N to slides" hint only when more than one layer is open', () => {
+    expect(escapeHint({ drawer: true })).toBeNull();
+    expect(escapeHint({ drawer: true, blackout: true })).toBe('Esc ×2 to slides');
   });
 });

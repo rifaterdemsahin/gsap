@@ -47,6 +47,11 @@ import {
 import { SlideStage } from './components/SlideStage';
 import { setForcedReducedMotion } from './engine/gsapOrchestrator';
 import { computePacing } from './engine/pacing';
+import {
+  escapeHint,
+  topOverlay,
+  type OverlayFlags,
+} from './engine/overlayStack';
 import { AudienceQuestionPanel } from './components/AudienceQuestionPanel';
 import { DynamicBufferDrawer } from './components/DynamicBufferDrawer';
 import { TranscriptLabDrawer } from './components/TranscriptLabDrawer';
@@ -452,6 +457,20 @@ export function App() {
     }
   }, [state?.phase]);
 
+  const overlayFlags: OverlayFlags = {
+    shortcuts: shortcutsOpen,
+    audienceQuestion: audienceQuestionOpen,
+    break: breakActive,
+    networking: networkingActive,
+    blackout: state?.phase === 'BLACKOUT',
+    drawer: activeDrawer !== 'none',
+    detour:
+      state?.phase === 'DYNAMIC_SHOW_BUFFER' ||
+      (state?.phase === 'BLACKOUT' &&
+        state.previousPhaseBeforeBlackout === 'DYNAMIC_SHOW_BUFFER'),
+  };
+  const escHint = escapeHint(overlayFlags);
+
   // Hardware clicker & keyboard HID event binding
   useEffect(() => {
     // The drawing board owns the keyboard so Excalidraw shortcuts work.
@@ -483,20 +502,31 @@ export function App() {
             setShortcutsOpen((open) => !open);
             break;
           case 'EXIT_OVERLAY':
-            if (shortcutsOpen) {
-              setShortcutsOpen(false);
-            } else if (breakActive) {
-              setBreakActive(false);
-            } else if (networkingActive) {
-              setNetworkingActive(false);
-            } else if (audienceQuestionOpen) {
-              setAudienceQuestionOpen(false);
-            } else if (activeDrawer !== 'none') {
-              setActiveDrawer('none');
-            } else if (state.phase === 'DYNAMIC_SHOW_BUFFER') {
-              dispatch({ type: 'EXIT_DYNAMIC_SHOW' });
-            } else if (state.phase === 'BLACKOUT') {
-              dispatch({ type: 'TOGGLE_BLACKOUT' });
+            // ux-drawer-mutual-exclusion: close the visually top-most layer first
+            switch (topOverlay(overlayFlags)) {
+              case 'shortcuts':
+                setShortcutsOpen(false);
+                break;
+              case 'audienceQuestion':
+                setAudienceQuestionOpen(false);
+                break;
+              case 'break':
+                setBreakActive(false);
+                break;
+              case 'networking':
+                setNetworkingActive(false);
+                break;
+              case 'blackout':
+                dispatch({ type: 'TOGGLE_BLACKOUT' });
+                break;
+              case 'drawer':
+                setActiveDrawer('none');
+                break;
+              case 'detour':
+                dispatch({ type: 'EXIT_DYNAMIC_SHOW' });
+                break;
+              default:
+                break;
             }
             break;
           case 'TOGGLE_QA':
@@ -557,6 +587,8 @@ export function App() {
     drawingOpen,
     shortcutsOpen,
     togglePresent,
+    overlayFlags.blackout,
+    overlayFlags.detour,
   ]);
 
   useEffect(() => {
@@ -1348,6 +1380,12 @@ export function App() {
             </Tooltip>
           </div>
         </footer>
+      )}
+
+      {escHint && (
+        <div className="esc-hint" aria-live="polite">
+          <kbd>Esc</kbd> {escHint.replace('Esc ', '')}
+        </div>
       )}
 
       {undoRestart && (
