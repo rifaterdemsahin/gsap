@@ -295,6 +295,14 @@ body,
   justify-content: center;
 }
 
+/* Companion SVG/diagram visuals sit cleanly BELOW their paired callout/card */
+.slide-container.layout-center-stage .slide-blocks .block-wrapper[data-block-id$='-svg'],
+.slide-container.layout-center-stage .slide-blocks .block-wrapper[data-block-id$='-map'],
+.slide-container.layout-center-stage .slide-blocks .block-wrapper[data-block-id$='-factory'] {
+  grid-row: 2;
+  margin-top: 22px;
+}
+
 .block-actions {
   position: absolute;
   top: 10px;

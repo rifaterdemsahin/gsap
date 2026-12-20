@@ -706,6 +706,13 @@ slides:
       placeholder: "e.g. Hand over weekly reporting; keep client strategy human."
       maxLength: 500
     blocks:
+      - id: img-bd0692b1
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1797784814686-image.png"
+        alt: "Evolution of IT visual lead-in"
+        caption: "🌍 Evolution of IT · Azure Gallery ID: img-bd0692b1"
+        maxHeightPx: 480
+        align: center
       - id: closing-hero
         type: hero
         eyebrow: "🌍 EVOLUTION OF INFORMATION TECHNOLOGY · THE GREAT SHIFT"
@@ -743,10 +750,18 @@ slides:
         caption: "🌍 Visual Snapshot · Hosted on Azure Blob Storage ☁️"
         maxHeightPx: 420
     reveals:
-      - id: rev-closing
-        targetIds: ["closing-hero"]
+      - id: rev-closing-intro-img
+        targetIds: ["img-bd0692b1"]
         preset: fade-up
         trigger: auto-after-enter
+        duration: 0.65
+        ease: power3.out
+        presenterCue: "🖼️ Show the lead-in visual (img-bd0692b1) before framing the Evolution of IT!"
+        beatBudgetSec: 15
+      - id: rev-closing
+        targetIds: ["closing-hero"]
+        preset: focus-dim-others
+        trigger: clicker-next
         duration: 0.75
         ease: power4.out
         presenterCue: "🌍 Frame the big shift: from people staring into screens to AI building AI!"
