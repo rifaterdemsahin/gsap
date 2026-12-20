@@ -583,6 +583,7 @@ export function App() {
           navigationEpoch={state.navigationEpoch}
           isDynamicShow={isDynamicShow}
           showCopyButtons={uiSettings.showElementCopyButtons}
+          showUniqueIds={uiSettings.showUniqueIds}
           onExitDetour={() => dispatch({ type: 'EXIT_DYNAMIC_SHOW' })}
           onBlockAction={(action) => {
             if (action === 'open-send-email') {
@@ -853,6 +854,24 @@ export function App() {
                 onClick={() => setActiveDrawer('admin')}
               >
                 <ShieldCheck size={15} /> Admin
+              </button>
+            </Tooltip>
+
+            <Tooltip
+              label="Toggle Debug Unique IDs"
+              description="Show or hide unique slideId:blockId badges on every object"
+            >
+              <button
+                type="button"
+                className={`btn ${uiSettings.showUniqueIds ? 'btn-primary' : ''}`}
+                onClick={() =>
+                  handleUpdateUiSettings({
+                    ...uiSettings,
+                    showUniqueIds: !uiSettings.showUniqueIds,
+                  })
+                }
+              >
+                🐞 IDs {uiSettings.showUniqueIds ? 'ON' : 'OFF'}
               </button>
             </Tooltip>
 

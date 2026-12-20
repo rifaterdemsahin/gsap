@@ -2,6 +2,7 @@ import { Settings, X, Eye, EyeOff, Sparkles, Sliders } from 'lucide-react';
 
 export interface UiSettings {
   showElementCopyButtons: boolean;
+  showUniqueIds: boolean;
   showTopBar: boolean;
   showBottomHud: boolean;
   showPresenterCue: boolean;
@@ -10,6 +11,7 @@ export interface UiSettings {
 
 export const DEFAULT_UI_SETTINGS: UiSettings = {
   showElementCopyButtons: true,
+  showUniqueIds: false,
   showTopBar: true,
   showBottomHud: true,
   showPresenterCue: true,
@@ -18,6 +20,7 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
 
 export const AUDIENCE_STAGE_SETTINGS: UiSettings = {
   showElementCopyButtons: false,
+  showUniqueIds: false,
   showTopBar: false,
   showBottomHud: false,
   showPresenterCue: false,
@@ -113,6 +116,12 @@ export function SettingsDrawer({
             </div>
 
             <div className="settings-list">
+              <ToggleRow
+                label="🐞 Debug: Show Unique Object IDs"
+                description="Display clickable unique ID badges (slideId:blockId) on every slide object for instant feedback & debugging."
+                checked={settings.showUniqueIds}
+                onToggle={(v) => update('showUniqueIds', v)}
+              />
               <ToggleRow
                 label="📋 Element Copy & Location Buttons"
                 description="Show per-block 'Location' and 'Copy JSON' buttons on each slide element."

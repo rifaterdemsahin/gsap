@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Sparkles, CornerDownLeft, Copy, Check, MapPin } from 'lucide-react';
+import { Sparkles, CornerDownLeft, Copy, Check, MapPin, MessageSquarePlus } from 'lucide-react';
 import type { SlideNode, VisualBlock } from '../schema/presentationSchema';
 import { GsapOrchestrator } from '../engine/gsapOrchestrator';
 import { QrCodeBadge } from './QrCodeBadge';
@@ -19,6 +19,7 @@ interface SlideStageProps {
   navigationEpoch: number;
   isDynamicShow: boolean;
   showCopyButtons: boolean;
+  showUniqueIds: boolean;
   onExitDetour?: () => void;
   onBlockAction?: (action: 'open-send-email') => void;
 }
@@ -263,9 +264,21 @@ export function SlideStage({
   navigationEpoch,
   isDynamicShow,
   showCopyButtons,
+  showUniqueIds,
   onExitDetour,
   onBlockAction,
 }: SlideStageProps) {
+  const openObjectFeedback = (uid: string, section: string, label?: string) => {
+    const api = (
+      window as unknown as {
+        KineticFeedback?: {
+          openComposer?: (opts: { quote: string; section: string }) => void;
+        };
+      }
+    ).KineticFeedback;
+    const quote = label ? `[${uid}] ${label}` : `[${uid}]`;
+    api?.openComposer?.({ quote, section });
+  };
   const containerRef = useRef<HTMLDivElement | null>(null);
   const fitRef = useRef<HTMLDivElement | null>(null);
   const scaleRef = useRef<HTMLDivElement | null>(null);
@@ -555,9 +568,52 @@ export function SlideStage({
       )}
 
       {showHeader && (
-        <div className="block-wrapper">
+        <div
+          className="block-wrapper"
+          data-uid={`${slide.id}:header`}
+        >
+          {showUniqueIds && (
+            <button
+              type="button"
+              className="unique-id-badge"
+              title="Click to give feedback on this slide header"
+              onClick={(e) => {
+                e.stopPropagation();
+                openObjectFeedback(
+                  `${slide.id}:header`,
+                  slide.narrative.title,
+                  slide.narrative.title,
+                );
+              }}
+            >
+              #{slide.id}:header
+            </button>
+          )}
           {showCopyButtons && (
             <div className="block-actions">
+              <Tooltip
+                label="Give Slide Feedback"
+                shortcut="Click"
+                description={`Open feedback modal for "${slide.id}:header"`}
+                placement="bottom"
+              >
+                <button
+                  type="button"
+                  className="block-copy-btn fb-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openObjectFeedback(
+                      `${slide.id}:header`,
+                      slide.narrative.title,
+                      slide.narrative.title,
+                    );
+                  }}
+                >
+                  <MessageSquarePlus size={12} />
+                  <span>Feedback</span>
+                </button>
+              </Tooltip>
+
               <Tooltip
                 label="Copy Header Coordinates"
                 shortcut="Click"
@@ -629,9 +685,50 @@ export function SlideStage({
               className="block-wrapper"
               data-block-id={block.id}
               data-block-type={block.type}
+              data-uid={`${slide.id}:${block.id}`}
             >
+              {showUniqueIds && (
+                <button
+                  type="button"
+                  className="unique-id-badge"
+                  title="Click to give feedback on this object"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openObjectFeedback(
+                      `${slide.id}:${block.id}`,
+                      slide.narrative.title,
+                      block.type,
+                    );
+                  }}
+                >
+                  #{slide.id}:{block.id}
+                </button>
+              )}
               {showCopyButtons && (
                 <div className="block-actions">
+                  <Tooltip
+                    label={`Feedback on ${block.id}`}
+                    shortcut="Click"
+                    description={`Open feedback modal tagged with "${slide.id}:${block.id}"`}
+                    placement="bottom"
+                  >
+                    <button
+                      type="button"
+                      className="block-copy-btn fb-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openObjectFeedback(
+                          `${slide.id}:${block.id}`,
+                          slide.narrative.title,
+                          block.type,
+                        );
+                      }}
+                    >
+                      <MessageSquarePlus size={12} />
+                      <span>Feedback</span>
+                    </button>
+                  </Tooltip>
+
                   <Tooltip
                     label={`Copy ${block.id} Coordinates`}
                     shortcut="Click"

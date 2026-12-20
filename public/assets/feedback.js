@@ -968,6 +968,13 @@
     applyHighlights: applyHighlights,
     all: all,
     openCount: openCount,
+    openComposer: function (opts) {
+      var o = opts || {};
+      openComposerModal({
+        quote: String(o.quote || '').slice(0, 600),
+        section: String(o.section || pageLabel()).slice(0, 120),
+      });
+    },
   };
 
   if (document.readyState === 'loading') {
