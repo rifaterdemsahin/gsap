@@ -4,6 +4,149 @@ import type {
   SlideNode,
 } from '../schema/presentationSchema';
 
+/* ───────── ux-reduced-motion ─────────
+ * One switch for every GSAP timeline. When the OS asks for reduced motion
+ * (or the presenter forces it in Settings), transform-based transitions
+ * become short opacity fades (≤0.2s) and decorative loops are skipped.
+ */
+let forcedReducedMotion = false;
+
+export const REDUCED_MOTION_MAX_DURATION = 0.2;
+
+/** Presenter override from the Settings drawer (true = always reduce). */
+export function setForcedReducedMotion(forced: boolean): void {
+  forcedReducedMotion = forced;
+}
+
+export function isReducedMotion(): boolean {
+  if (forcedReducedMotion) return true;
+  return (
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  );
+}
+
+const TRANSFORM_KEYS = new Set([
+  'x',
+  'y',
+  'xPercent',
+  'yPercent',
+  'scale',
+  'scaleX',
+  'scaleY',
+  'rotation',
+  'rotate',
+  'rotateX',
+  'rotateY',
+  'skewX',
+  'skewY',
+  'filter',
+]);
+
+type TweenVars = Record<string, unknown>;
+
+/** Splits tween vars into transform props and everything else. */
+export function splitTransformVars(vars: TweenVars): {
+  transforms: TweenVars;
+  rest: TweenVars;
+} {
+  const transforms: TweenVars = {};
+  const rest: TweenVars = {};
+  for (const [key, value] of Object.entries(vars)) {
+    if (TRANSFORM_KEYS.has(key)) transforms[key] = value;
+    else rest[key] = value;
+  }
+  return { transforms, rest };
+}
+
+/** Reduced-motion version of a tween's "to" vars: opacity-only, ≤0.2s, no loops. */
+export function reduceTweenVars(vars: TweenVars, defaultDuration = 0.5): TweenVars {
+  const { rest } = splitTransformVars(vars);
+  const duration =
+    typeof vars.duration === 'number' ? vars.duration : defaultDuration;
+  const reduced: TweenVars = {
+    ...rest,
+    duration: Math.min(duration, REDUCED_MOTION_MAX_DURATION),
+  };
+  delete reduced.repeat;
+  delete reduced.yoyo;
+  delete reduced.repeatDelay;
+  if (typeof reduced.stagger === 'number') {
+    reduced.stagger = Math.min(reduced.stagger as number, 0.03);
+  }
+  return reduced;
+}
+
+interface TweenHost {
+  to: (targets: gsap.TweenTarget, vars: gsap.TweenVars, position?: gsap.Position) => unknown;
+  fromTo: (
+    targets: gsap.TweenTarget,
+    from: gsap.TweenVars,
+    to: gsap.TweenVars,
+    position?: gsap.Position,
+  ) => unknown;
+  set: (targets: gsap.TweenTarget, vars: gsap.TweenVars, position?: gsap.Position) => unknown;
+  vars?: { defaults?: { duration?: unknown } };
+}
+
+function hostDefaultDuration(host: TweenHost): number {
+  const d = host.vars?.defaults?.duration;
+  return typeof d === 'number' ? d : 0.5;
+}
+
+/** Motion-aware `to` (works on a timeline or on `gsap` itself). */
+export function mTo(
+  host: TweenHost,
+  targets: gsap.TweenTarget,
+  vars: gsap.TweenVars,
+  position?: gsap.Position,
+): void {
+  if (!isReducedMotion()) {
+    host.to(targets, vars, position);
+    return;
+  }
+  // Decorative loops / yoyo pulses end where they started: skip them.
+  if (vars.repeat === -1 || vars.yoyo) return;
+  const { transforms } = splitTransformVars(vars as TweenVars);
+  if (Object.keys(transforms).length > 0) {
+    host.set(targets, transforms as gsap.TweenVars, position);
+  }
+  const reduced = reduceTweenVars(vars as TweenVars, hostDefaultDuration(host));
+  const animated = Object.keys(reduced).filter(
+    (k) => !['duration', 'ease', 'delay', 'stagger', 'onComplete'].includes(k),
+  );
+  if (animated.length > 0 || typeof vars.onComplete === 'function') {
+    host.to(targets, reduced as gsap.TweenVars, position);
+  }
+}
+
+/** Motion-aware `fromTo`: from-transforms are dropped, to-transforms applied instantly. */
+export function mFromTo(
+  host: TweenHost,
+  targets: gsap.TweenTarget,
+  from: gsap.TweenVars,
+  to: gsap.TweenVars,
+  position?: gsap.Position,
+): void {
+  if (!isReducedMotion()) {
+    host.fromTo(targets, from, to, position);
+    return;
+  }
+  if (to.repeat === -1 || to.yoyo) return;
+  const { transforms } = splitTransformVars(to as TweenVars);
+  if (Object.keys(transforms).length > 0) {
+    host.set(targets, transforms as gsap.TweenVars, position);
+  }
+  const fromRest = splitTransformVars(from as TweenVars).rest;
+  host.fromTo(
+    targets,
+    fromRest as gsap.TweenVars,
+    reduceTweenVars(to as TweenVars, hostDefaultDuration(host)) as gsap.TweenVars,
+    position,
+  );
+}
+
+
 /**
  * GSAP Choreography Orchestrator
  *
@@ -138,11 +281,12 @@ export class GsapOrchestrator {
     const execute = () => {
       switch (transition.preset) {
         case 'fade':
-          tl.fromTo(container, { autoAlpha: 0 }, { autoAlpha: 1 });
+          mFromTo(tl, container, { autoAlpha: 0 }, { autoAlpha: 1 });
           break;
 
         case 'slide-left':
-          tl.fromTo(
+          mFromTo(
+            tl,
             container,
             { autoAlpha: 0, x: direction * 72 },
             { autoAlpha: 1, x: 0 },
@@ -150,7 +294,8 @@ export class GsapOrchestrator {
           break;
 
         case 'slide-up':
-          tl.fromTo(
+          mFromTo(
+            tl,
             container,
             { autoAlpha: 0, y: direction * 54 },
             { autoAlpha: 1, y: 0 },
@@ -158,7 +303,8 @@ export class GsapOrchestrator {
           break;
 
         case 'zoom-depth':
-          tl.fromTo(
+          mFromTo(
+            tl,
             container,
             { autoAlpha: 0, scale: direction > 0 ? 0.94 : 1.06 },
             { autoAlpha: 1, scale: 1 },
@@ -166,7 +312,8 @@ export class GsapOrchestrator {
           break;
 
         case 'morph-cut':
-          tl.fromTo(
+          mFromTo(
+            tl,
             container,
             { autoAlpha: 0, scale: 0.97, filter: 'blur(6px)' },
             { autoAlpha: 1, scale: 1, filter: 'blur(0px)' },
@@ -241,7 +388,7 @@ export class GsapOrchestrator {
 
         // Step 1: Fade out previous blocks immediately and disable pointer events
         if (outgoingBlocks.length > 0) {
-          tl.to(
+          mTo(tl,
             outgoingBlocks,
             {
               autoAlpha: 0,
@@ -257,7 +404,8 @@ export class GsapOrchestrator {
 
         // Step 2: Fade in incoming blocks into center stage cleanly
         if (incomingTargets.length > 0 && incomingReveal) {
-          tl.fromTo(
+          mFromTo(
+            tl,
             incomingTargets,
             {
               autoAlpha: 0,
@@ -327,7 +475,8 @@ export class GsapOrchestrator {
     const execute = () => {
       switch (reveal.preset) {
         case 'fade-up':
-          tl.fromTo(
+          mFromTo(
+            tl,
             targets,
             { autoAlpha: 0, y: 28 },
             { autoAlpha: 1, y: 0, stagger: reveal.stagger },
@@ -341,7 +490,8 @@ export class GsapOrchestrator {
             Array.from(el.querySelectorAll<HTMLElement>('[data-stagger-item]')),
           );
           const animTargets = children.length > 0 ? children : targets;
-          tl.fromTo(
+          mFromTo(
+            tl,
             animTargets,
             { autoAlpha: 0, y: 22, scale: 0.97 },
             { autoAlpha: 1, y: 0, scale: 1, stagger: reveal.stagger || 0.1 },
@@ -350,7 +500,8 @@ export class GsapOrchestrator {
         }
 
         case 'scale-pop':
-          tl.fromTo(
+          mFromTo(
+            tl,
             targets,
             { autoAlpha: 0, scale: 0.88, y: 12 },
             { autoAlpha: 1, scale: 1, y: 0, stagger: reveal.stagger },
@@ -358,7 +509,8 @@ export class GsapOrchestrator {
           break;
 
         case 'slide-in-right':
-          tl.fromTo(
+          mFromTo(
+            tl,
             targets,
             { autoAlpha: 0, x: 42 },
             { autoAlpha: 1, x: 0, stagger: reveal.stagger },
@@ -366,11 +518,13 @@ export class GsapOrchestrator {
           break;
 
         case 'highlight-pulse':
-          tl.fromTo(
+          mFromTo(
+            tl,
             targets,
             { autoAlpha: 0, scale: 0.96 },
             { autoAlpha: 1, scale: 1 },
-          ).to(targets, {
+          );
+          mTo(tl, targets, {
             boxShadow: '0 0 0 2px rgba(245, 158, 11, 0.7), 0 0 32px rgba(245, 158, 11, 0.25)',
             duration: 0.35,
             yoyo: true,
@@ -390,7 +544,7 @@ export class GsapOrchestrator {
           });
 
           // Stage 1: Previous step fades out and scales down smoothly
-          tl.to(
+          mTo(tl,
             others,
             {
               autoAlpha: 0,
@@ -404,7 +558,8 @@ export class GsapOrchestrator {
           );
 
           // Stage 2: New active step fades in and scales to 1 in center stage
-          tl.fromTo(
+          mFromTo(
+            tl,
             targets,
             { autoAlpha: 0, scale: 0.94, y: 12 },
             {
@@ -422,7 +577,8 @@ export class GsapOrchestrator {
         }
 
         case 'counter-roll':
-          tl.fromTo(
+          mFromTo(
+            tl,
             targets,
             { autoAlpha: 0, y: 18, scale: 0.95 },
             { autoAlpha: 1, y: 0, scale: 1, stagger: reveal.stagger },
@@ -430,7 +586,8 @@ export class GsapOrchestrator {
           break;
 
         case 'ken-burns':
-          tl.fromTo(
+          mFromTo(
+            tl,
             targets,
             { autoAlpha: 0, scale: 1.06, y: 10, filter: 'blur(2px)' },
             { autoAlpha: 1, scale: 1, y: 0, filter: 'blur(0px)' },
@@ -438,11 +595,13 @@ export class GsapOrchestrator {
           break;
 
         case 'fade-in-out':
-          tl.fromTo(
+          mFromTo(
+            tl,
             targets,
             { autoAlpha: 0, y: 12 },
             { autoAlpha: 1, y: 0 },
-          ).to(targets, {
+          );
+          mTo(tl, targets, {
             autoAlpha: 0.4,
             duration: 0.7,
             ease: 'sine.inOut',
@@ -477,7 +636,7 @@ export class GsapOrchestrator {
     if (targets.length === 0) return tl;
 
     const execute = () => {
-      tl.to(targets, {
+      mTo(tl, targets, {
         autoAlpha: 0,
         y: 16,
         duration: Math.min(0.32, reveal.duration * 0.6),
@@ -506,13 +665,15 @@ export class GsapOrchestrator {
     this.activeTimeline?.kill();
     const tl = gsap.timeline();
     const execute = () => {
-      tl.fromTo(
+      mFromTo(
+            tl,
         container,
         { autoAlpha: 0, y: 40, scale: 0.94 },
         { autoAlpha: 1, y: 0, scale: 1, duration: 0.6, ease: 'back.out(1.4)' },
       );
       if (items.length > 0) {
-        tl.fromTo(
+        mFromTo(
+            tl,
           items,
           { autoAlpha: 0, y: 16 },
           {
@@ -547,13 +708,15 @@ export class GsapOrchestrator {
     this.activeTimeline?.kill();
     const tl = gsap.timeline();
     const execute = () => {
-      tl.fromTo(
+      mFromTo(
+            tl,
         container,
         { autoAlpha: 0, y: 36, scale: 0.95 },
         { autoAlpha: 1, y: 0, scale: 1, duration: 0.6, ease: 'back.out(1.4)' },
       );
       if (items.length > 0) {
-        tl.fromTo(
+        mFromTo(
+            tl,
           items,
           { autoAlpha: 0, y: 16 },
           {
@@ -588,7 +751,8 @@ export class GsapOrchestrator {
 
     const tl = gsap.timeline({ delay });
     const execute = () => {
-      tl.fromTo(
+      mFromTo(
+            tl,
         target,
         { autoAlpha: 0, y: 18 },
         { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out' },
@@ -622,7 +786,7 @@ export class GsapOrchestrator {
         transformPerspective: 900,
         transformOrigin: '50% 0%',
       });
-      tl.to(targets, {
+      mTo(tl, targets, {
         autoAlpha: 1,
         y: 0,
         scale: 1,
@@ -651,10 +815,7 @@ export class GsapOrchestrator {
       container.querySelectorAll<HTMLElement>('[data-hand-wave]'),
     );
     if (targets.length === 0) return;
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    ) {
+    if (isReducedMotion()) {
       return;
     }
 
@@ -663,13 +824,14 @@ export class GsapOrchestrator {
     const tl = gsap.timeline({ delay });
     const execute = () => {
       gsap.set(targets, { transformOrigin: '70% 85%', rotation: 0 });
-      tl.to(targets, {
+      mTo(tl, targets, {
         rotation: 18,
         duration: 0.18,
         ease: 'sine.inOut',
         yoyo: true,
         repeat: 5,
-      }).to(targets, {
+      });
+      mTo(tl, targets, {
         rotation: 0,
         duration: 0.24,
         ease: 'power2.out',
@@ -722,15 +884,102 @@ export class GsapOrchestrator {
  */
 export function animateOverlayIn(root: HTMLElement): () => void {
   const ctx = gsap.context(() => {
-    gsap.fromTo(root, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, ease: 'power2.out' });
+    mFromTo(gsap, root, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, ease: 'power2.out' });
     const items = root.querySelectorAll<HTMLElement>('[data-overlay-item]');
     if (items.length > 0) {
-      gsap.fromTo(
+      mFromTo(gsap,
         items,
         { autoAlpha: 0, y: 12 },
         { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.05, ease: 'power3.out' },
       );
     }
   }, root);
+  return () => ctx.revert();
+}
+
+/**
+ * Blackout curtain drop / lift (moved from BlackoutCurtain.tsx so all GSAP
+ * lives here). Returns a cleanup that kills the timeline.
+ */
+export function animateBlackoutCurtain(
+  curtain: HTMLElement,
+  content: HTMLElement | null,
+  active: boolean,
+  onLifted: () => void,
+): () => void {
+  if (active) {
+    const tl = gsap.timeline();
+    mFromTo(
+      tl,
+      curtain,
+      { yPercent: -100, autoAlpha: 0.4 },
+      { yPercent: 0, autoAlpha: 1, duration: 0.55, ease: 'power4.out' },
+    );
+    if (content) {
+      mFromTo(
+        tl,
+        content,
+        { autoAlpha: 0, y: 18, scale: 0.96 },
+        { autoAlpha: 1, y: 0, scale: 1, duration: 0.35, ease: 'power3.out' },
+        '-=0.2',
+      );
+    }
+    return () => {
+      tl.kill();
+    };
+  }
+  const tl = gsap.timeline({ onComplete: onLifted });
+  if (content) {
+    mTo(tl, content, { autoAlpha: 0, y: -12, duration: 0.18, ease: 'power2.in' });
+  }
+  mTo(
+    tl,
+    curtain,
+    { yPercent: -100, autoAlpha: 0.3, duration: 0.45, ease: 'power3.inOut' },
+    '-=0.08',
+  );
+  return () => {
+    tl.kill();
+  };
+}
+
+/**
+ * Big question spotlight entrance (moved from QuestionSpotlightOverlay.tsx).
+ * Returns a cleanup that reverts the scoped context.
+ */
+export function animateQuestionSpotlight(
+  backdrop: HTMLElement | null,
+  card: HTMLElement | null,
+  mark: HTMLElement | null,
+): () => void {
+  const ctx = gsap.context(() => {
+    if (backdrop) {
+      mFromTo(gsap, backdrop, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.28, ease: 'power2.out' });
+    }
+    if (card) {
+      mFromTo(
+        gsap,
+        card,
+        { autoAlpha: 0, scale: 0.9, y: 24 },
+        { autoAlpha: 1, scale: 1, y: 0, duration: 0.45, ease: 'power3.out' },
+      );
+    }
+    if (mark) {
+      mFromTo(
+        gsap,
+        mark,
+        { scale: 0.3, rotation: -18, autoAlpha: 0 },
+        { scale: 1, rotation: 0, autoAlpha: 1, duration: 0.65, ease: 'back.out(1.7)' },
+      );
+      mTo(gsap, mark, {
+        y: -10,
+        duration: 1.8,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+        delay: 0.65,
+      });
+    }
+  });
   return () => ctx.revert();
 }

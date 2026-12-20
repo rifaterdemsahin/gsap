@@ -45,6 +45,7 @@ import {
   type LlmProviderConfig,
 } from './services/llmShowGenerator';
 import { SlideStage } from './components/SlideStage';
+import { setForcedReducedMotion } from './engine/gsapOrchestrator';
 import { AudienceQuestionPanel } from './components/AudienceQuestionPanel';
 import { DynamicBufferDrawer } from './components/DynamicBufferDrawer';
 import { TranscriptLabDrawer } from './components/TranscriptLabDrawer';
@@ -305,6 +306,12 @@ export function App() {
     }
     setBreakActive(true);
   }, [breakActive, state?.phase]);
+
+  // ux-reduced-motion: presenter override feeds the orchestrator + CSS
+  useEffect(() => {
+    setForcedReducedMotion(uiSettings.reducedMotion);
+    document.documentElement.dataset.reducedMotion = uiSettings.reducedMotion ? 'on' : 'off';
+  }, [uiSettings.reducedMotion]);
 
   const handleUpdateUiSettings = useCallback((next: UiSettings) => {
     setUiSettings(next);

@@ -9,6 +9,8 @@ export interface UiSettings {
   showBottomHud: boolean;
   showPresenterCue: boolean;
   showOperatorTools: boolean;
+  /** ux-reduced-motion: force short opacity fades even if the OS allows motion. */
+  reducedMotion: boolean;
 }
 
 export const DEFAULT_UI_SETTINGS: UiSettings = {
@@ -18,6 +20,7 @@ export const DEFAULT_UI_SETTINGS: UiSettings = {
   showBottomHud: true,
   showPresenterCue: true,
   showOperatorTools: true,
+  reducedMotion: false,
 };
 
 export const AUDIENCE_STAGE_SETTINGS: UiSettings = {
@@ -27,6 +30,7 @@ export const AUDIENCE_STAGE_SETTINGS: UiSettings = {
   showBottomHud: false,
   showPresenterCue: false,
   showOperatorTools: false,
+  reducedMotion: false,
 };
 
 interface SettingsDrawerProps {
@@ -153,6 +157,12 @@ export function SettingsDrawer({
                 description="Show Q&A Buffer, Transcript Lab, and Schema Inspector buttons in the bottom bar."
                 checked={settings.showOperatorTools}
                 onToggle={(v) => update('showOperatorTools', v)}
+              />
+              <ToggleRow
+                label="🧘 Reduce Motion"
+                description="Replace slide transitions with short fades and skip decorative loops (also follows the OS setting)."
+                checked={settings.reducedMotion}
+                onToggle={(v) => update('reducedMotion', v)}
               />
             </div>
           </div>

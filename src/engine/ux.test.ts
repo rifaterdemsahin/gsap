@@ -10,6 +10,15 @@ import { isArmed, pressTwoStep } from './twoStepConfirm';
 import { createWakeLockManager } from './presentMode';
 import { wrapFocusIndex } from './focusTrap';
 import {
+  isReducedMotion,
+  mFromTo,
+  mTo,
+  REDUCED_MOTION_MAX_DURATION,
+  reduceTweenVars,
+  setForcedReducedMotion,
+  splitTransformVars,
+} from './gsapOrchestrator';
+import {
   audienceDraftKey,
   loadAudienceDraft,
   saveAudienceDraft,
@@ -373,5 +382,62 @@ describe('ux-drawer-a11y', () => {
     expect(shell).toContain('role="dialog"');
     expect(shell).toContain('aria-modal="true"');
     expect(shell).toContain('aria-labelledby');
+  });
+});
+
+describe('ux-reduced-motion', () => {
+  it('turns transform tweens into ≤0.2s opacity fades', () => {
+    const reduced = reduceTweenVars({ autoAlpha: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.12 });
+    expect(reduced).not.toHaveProperty('y');
+    expect(reduced).not.toHaveProperty('scale');
+    expect(reduced.autoAlpha).toBe(1);
+    expect(reduced.duration).toBeLessThanOrEqual(REDUCED_MOTION_MAX_DURATION);
+    expect(reduced.stagger).toBeLessThanOrEqual(0.03);
+    expect(splitTransformVars({ x: 4, filter: 'blur(2px)', opacity: 1 }).transforms).toEqual({
+      x: 4,
+      filter: 'blur(2px)',
+    });
+  });
+
+  it('runs no transform-based transitions when reduced motion is forced', () => {
+    setForcedReducedMotion(true);
+    expect(isReducedMotion()).toBe(true);
+    const calls: { kind: string; vars: Record<string, unknown> }[] = [];
+    const host = {
+      vars: { defaults: { duration: 0.75 } },
+      to: (_t: unknown, vars: Record<string, unknown>) => calls.push({ kind: 'to', vars }),
+      fromTo: (_t: unknown, from: Record<string, unknown>, to: Record<string, unknown>) =>
+        calls.push({ kind: 'fromTo', vars: { ...from, ...to } }),
+      set: (_t: unknown, vars: Record<string, unknown>) => calls.push({ kind: 'set', vars }),
+    };
+    // zoom-depth slide entrance, fade-up reveal, decorative float loop, yoyo pulse
+    mFromTo(host, null, { autoAlpha: 0, scale: 0.94 }, { autoAlpha: 1, scale: 1 });
+    mFromTo(host, null, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.6 });
+    mTo(host, null, { y: -10, repeat: -1, yoyo: true, duration: 1.8 });
+    mTo(host, null, { autoAlpha: 0.4, yoyo: true, repeat: 3 });
+    const animated = calls.filter((c) => c.kind !== 'set');
+    expect(animated).toHaveLength(2);
+    for (const c of animated) {
+      expect(Object.keys(c.vars).some((k) => ['x', 'y', 'scale', 'rotation'].includes(k))).toBe(false);
+      expect(c.vars.duration as number).toBeLessThanOrEqual(0.2);
+    }
+    // Final transforms are applied instantly so nothing is left offset.
+    expect(calls.filter((c) => c.kind === 'set').map((c) => c.vars)).toEqual([{ scale: 1 }, { y: 0 }]);
+    setForcedReducedMotion(false);
+  });
+
+  it('keeps all GSAP imports inside gsapOrchestrator.ts', () => {
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of fs.readdirSync(dir)) {
+        const full = path.join(dir, name);
+        if (fs.statSync(full).isDirectory()) walk(full);
+        else if (/\.tsx?$/.test(full) && !full.endsWith('gsapOrchestrator.ts')) {
+          if (/from ['"]gsap['"]/.test(fs.readFileSync(full, 'utf-8'))) offenders.push(name);
+        }
+      }
+    };
+    walk(path.resolve(process.cwd(), 'src'));
+    expect(offenders).toEqual([]);
   });
 });
