@@ -951,6 +951,215 @@ async function handleAsk(req, res) {
   }
 }
 
+const PAGE_FEEDBACK_BLOB = 'page-feedback/items.json';
+const PAGE_FEEDBACK_LOCAL_FILE = path.join(ROOT_DIR, 'data', 'page-feedback.json');
+const PAGE_FEEDBACK_MAX_ITEMS = 500;
+const PAGE_FEEDBACK_STATUSES = new Set(['open', 'done', 'wont']);
+const PAGE_FEEDBACK_PRIORITIES = new Set(['', 'P0', 'P1', 'P2']);
+
+let cachedPageFeedback = null;
+
+async function fbStreamToString(readable) {
+  if (!readable) return '';
+  const chunks = [];
+  for await (const chunk of readable) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks).toString('utf-8');
+}
+
+async function readPageFeedbackStore() {
+  if (cachedPageFeedback !== null) {
+    return cachedPageFeedback;
+  }
+
+  try {
+    const container = await getAzureAnswersContainerClient();
+    if (container) {
+      const blobClient = container.getBlockBlobClient(PAGE_FEEDBACK_BLOB);
+      if (await blobClient.exists()) {
+        const downloaded = await blobClient.download();
+        const raw = await fbStreamToString(downloaded.readableStreamBody);
+        const parsed = JSON.parse(raw || '[]');
+        cachedPageFeedback = Array.isArray(parsed) ? parsed : [];
+        return cachedPageFeedback;
+      }
+      cachedPageFeedback = [];
+      return cachedPageFeedback;
+    }
+  } catch (err) {
+    console.warn('[page-feedback] Azure read failed, falling back to local file:', err?.message || err);
+  }
+
+  try {
+    if (fs.existsSync(PAGE_FEEDBACK_LOCAL_FILE)) {
+      const raw = fs.readFileSync(PAGE_FEEDBACK_LOCAL_FILE, 'utf-8');
+      const parsed = JSON.parse(raw || '[]');
+      cachedPageFeedback = Array.isArray(parsed) ? parsed : [];
+      return cachedPageFeedback;
+    }
+  } catch (err) {
+    console.warn('[page-feedback] Local read failed:', err?.message || err);
+  }
+
+  cachedPageFeedback = [];
+  return cachedPageFeedback;
+}
+
+async function writePageFeedbackStore(items) {
+  cachedPageFeedback = items;
+  const serialized = JSON.stringify(items, null, 2);
+
+  try {
+    const container = await getAzureAnswersContainerClient();
+    if (container) {
+      const blobClient = container.getBlockBlobClient(PAGE_FEEDBACK_BLOB);
+      const buf = Buffer.from(serialized, 'utf-8');
+      await blobClient.uploadData(buf, {
+        blobHTTPHeaders: { blobContentType: 'application/json; charset=utf-8' },
+      });
+      return;
+    }
+  } catch (err) {
+    console.warn('[page-feedback] Azure write failed, falling back to local file:', err?.message || err);
+  }
+
+  try {
+    fs.mkdirSync(path.dirname(PAGE_FEEDBACK_LOCAL_FILE), { recursive: true });
+    fs.writeFileSync(PAGE_FEEDBACK_LOCAL_FILE, serialized, 'utf-8');
+  } catch (err) {
+    console.warn('[page-feedback] Local write failed:', err?.message || err);
+  }
+}
+
+async function handleGetPageFeedback(res) {
+  try {
+    const items = await readPageFeedbackStore();
+    return sendJson(res, 200, { items });
+  } catch (err) {
+    return sendJson(res, 500, {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+      items: [],
+    });
+  }
+}
+
+async function handlePostPageFeedback(req, res) {
+  try {
+    const body = await readJsonBody(req, 500_000);
+    const items = await readPageFeedbackStore();
+
+    // Update existing item if id is provided
+    if (body && typeof body.id === 'string' && body.id.trim()) {
+      const targetId = body.id.trim();
+      const idx = items.findIndex((it) => it && it.id === targetId);
+      if (idx === -1) {
+        return sendJson(res, 404, { ok: false, error: 'Feedback item not found.' });
+      }
+      const existing = items[idx];
+      const next = { ...existing };
+
+      if (body.note !== undefined) {
+        next.note = String(body.note).slice(0, 2000).trim();
+      }
+      if (body.status !== undefined) {
+        const st = String(body.status).trim().toLowerCase();
+        if (!PAGE_FEEDBACK_STATUSES.has(st)) {
+          return sendJson(res, 400, { ok: false, error: 'Invalid status. Use open, done, or wont.' });
+        }
+        next.status = st;
+      }
+      if (body.priority !== undefined) {
+        const pr = String(body.priority).trim().toUpperCase();
+        if (!PAGE_FEEDBACK_PRIORITIES.has(pr)) {
+          return sendJson(res, 400, { ok: false, error: 'Invalid priority. Use P0, P1, P2, or empty string.' });
+        }
+        next.priority = pr;
+      }
+      next.updatedAt = new Date().toISOString();
+
+      items[idx] = next;
+      await writePageFeedbackStore(items);
+      return sendJson(res, 200, { ok: true, item: next });
+    }
+
+    // Create new item
+    const page = String(body?.page || '').trim();
+    const quote = String(body?.quote || '').slice(0, 600).trim();
+    const note = String(body?.note || '').slice(0, 2000).trim();
+    const section = String(body?.section || '').slice(0, 200).trim();
+    const pageLabel = String(body?.pageLabel || page).slice(0, 200).trim();
+    const rawPriority = String(body?.priority || '').trim().toUpperCase();
+    const priority = PAGE_FEEDBACK_PRIORITIES.has(rawPriority) ? rawPriority : '';
+
+    if (!page.startsWith('/') || page.length > 160) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'Field "page" must start with "/" and be at most 160 characters.',
+      });
+    }
+    if (!quote && !note) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'Provide at least a "quote" (≤600 chars) or a "note" (≤2000 chars).',
+      });
+    }
+    if (items.length >= PAGE_FEEDBACK_MAX_ITEMS) {
+      return sendJson(res, 429, {
+        ok: false,
+        error: `Feedback cap reached (${PAGE_FEEDBACK_MAX_ITEMS} items). Delete resolved items first.`,
+      });
+    }
+
+    const now = new Date().toISOString();
+    const item = {
+      id: randomUUID(),
+      page,
+      pageLabel: pageLabel || page,
+      section: section || 'Whole page',
+      quote,
+      note,
+      priority,
+      status: 'open',
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    items.unshift(item);
+    await writePageFeedbackStore(items);
+    return sendJson(res, 201, { ok: true, item });
+  } catch (err) {
+    return sendJson(res, 500, {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
+async function handleDeletePageFeedback(req, res) {
+  try {
+    const reqUrl = new URL(req.url || '/', 'http://localhost');
+    const id = (reqUrl.searchParams.get('id') || '').trim();
+    if (!id) {
+      return sendJson(res, 400, { ok: false, error: 'Missing required query param: id.' });
+    }
+    const items = await readPageFeedbackStore();
+    const idx = items.findIndex((it) => it && it.id === id);
+    if (idx === -1) {
+      return sendJson(res, 404, { ok: false, error: 'Feedback item not found.' });
+    }
+    items.splice(idx, 1);
+    await writePageFeedbackStore(items);
+    return sendJson(res, 200, { ok: true, removed: id });
+  } catch (err) {
+    return sendJson(res, 500, {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
 function serveStatic(req, res) {
   const urlPath = (req.url || '/').split('?')[0];
   const safePath = path.normalize(urlPath);
@@ -1111,6 +1320,27 @@ const server = http.createServer((req, res) => {
       void handleDeleteMediaFile(blobName, res);
       return;
     }
+  }
+
+  if (pathname === '/api/page-feedback' && req.method === 'GET') {
+    void handleGetPageFeedback(res);
+    return;
+  }
+
+  if (pathname === '/api/page-feedback' && req.method === 'POST') {
+    void handlePostPageFeedback(req, res);
+    return;
+  }
+
+  if (pathname === '/api/page-feedback' && req.method === 'DELETE') {
+    void handleDeletePageFeedback(req, res);
+    return;
+  }
+
+  if (pathname === '/feedback' || pathname === '/feedback/') {
+    req.url = '/feedback.html';
+    serveStatic(req, res);
+    return;
   }
 
   serveStatic(req, res);

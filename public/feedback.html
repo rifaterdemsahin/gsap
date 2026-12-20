@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page Feedback Hub — KineticDeck</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #050914;
+        --panel: rgba(15, 23, 42, 0.86);
+        --border: rgba(148, 163, 184, 0.2);
+        --cyan: #22d3ee;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top left, rgba(34,211,238,0.12), transparent 45%), var(--bg);
+        color: var(--text);
+        font-family: Inter, system-ui, sans-serif;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
+      header {
+        display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+      h1 {
+        margin: 0; font-family: 'Space Grotesk', Inter, sans-serif;
+        font-size: 26px; letter-spacing: -0.02em;
+      }
+      .subtitle { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        padding: 8px 13px; border-radius: 9px; font: 600 13px/1 Inter, system-ui, sans-serif;
+        border: 1px solid var(--border); background: rgba(30,41,59,0.75);
+        color: var(--text); cursor: pointer; text-decoration: none;
+        transition: border-color 0.14s, background 0.14s;
+      }
+      .btn:hover { background: rgba(51,65,85,0.9); border-color: rgba(148,163,184,0.45); }
+      .btn.primary { background: var(--cyan); color: #04111a; border-color: var(--cyan); }
+      .btn.primary:hover { background: #67e8f9; border-color: #67e8f9; }
+      .btn.danger:hover { border-color: rgba(248,113,113,0.7); color: #fecaca; }
+      .stats {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px;
+        margin-bottom: 20px;
+      }
+      .stat {
+        padding: 15px 16px; border-radius: 14px; background: var(--panel);
+        border: 1px solid var(--border);
+      }
+      .stat-val { font: 700 28px/1.1 'Space Grotesk', Inter, sans-serif; color: #f8fafc; }
+      .stat-val.accent { color: var(--cyan); }
+      .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+      .prompt-card {
+        padding: 16px; border-radius: 14px; background: var(--panel);
+        border: 1px solid rgba(34,211,238,0.28); margin-bottom: 20px;
+      }
+      .prompt-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .prompt-head h2 { margin: 0; font-size: 14.5px; }
+      .prompt-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      textarea#promptPreview {
+        width: 100%; border-radius: 10px; border: 1px solid var(--border);
+        background: rgba(2,6,23,0.8); color: #cbd5e1;
+        padding: 12px; font: 400 12px/1.5 'JetBrains Mono', monospace; resize: vertical;
+      }
+      .filters {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;
+      }
+      select {
+        padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border);
+        background: rgba(15,23,42,0.92); color: var(--text); font: 500 13px/1 Inter, system-ui, sans-serif;
+      }
+      .status-pills { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+      .pill {
+        padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
+        background: rgba(15,23,42,0.8); color: var(--muted); cursor: pointer;
+        font: 600 12.5px/1 Inter, system-ui, sans-serif;
+      }
+      .pill.active { background: rgba(34,211,238,0.16); color: var(--cyan); border-color: rgba(34,211,238,0.5); }
+      .list { display: flex; flex-direction: column; gap: 12px; }
+      .item {
+        padding: 15px 16px; border-radius: 14px; background: var(--panel);
+        border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px;
+      }
+      .item.done, .item.wont { opacity: 0.62; }
+      .item-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+      .page-tag {
+        padding: 3px 8px; border-radius: 6px; background: rgba(56,189,248,0.12);
+        color: #7dd3fc; font: 600 11.5px/1 'JetBrains Mono', monospace;
+      }
+      .prio { padding: 3px 7px; border-radius: 6px; font: 700 11px/1 'JetBrains Mono', monospace; }
+      .prio.P0 { background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+      .prio.P1 { background: rgba(245,158,11,0.22); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+      .prio.P2 { background: rgba(56,189,248,0.2); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
+      .quote {
+        margin: 0; padding: 8px 11px; border-left: 3px solid rgba(250,204,21,0.75);
+        background: rgba(250,204,21,0.06); border-radius: 0 8px 8px 0;
+        color: #fef08a; font-size: 13px; line-height: 1.45;
+      }
+      .note { margin: 0; font-size: 14px; color: #f8fafc; line-height: 1.5; white-space: pre-wrap; }
+      .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .empty {
+        padding: 36px 20px; text-align: center; color: var(--muted);
+        border: 1px dashed var(--border); border-radius: 14px;
+      }
+      .toast {
+        position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+        padding: 9px 16px; border-radius: 999px; background: #0f172a;
+        border: 1px solid rgba(34,211,238,0.5); color: #f8fafc;
+        font: 600 12.5px/1 Inter, system-ui, sans-serif; opacity: 0; pointer-events: none;
+        transition: opacity 0.16s ease;
+      }
+      .toast.show { opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>💬 KineticDeck Page Feedback Hub</h1>
+          <div class="subtitle">Review select-to-annotate notes, filter by status/page, and export bulk prompts for your coding agent.</div>
+        </div>
+        <a class="btn" href="/">← Back to Deck</a>
+      </header>
+
+      <section class="stats" aria-label="Feedback summary">
+        <div class="stat"><div class="stat-val accent" id="statOpen">0</div><div class="stat-lbl">Open</div></div>
+        <div class="stat"><div class="stat-val" id="statPages">0</div><div class="stat-lbl">Pages</div></div>
+        <div class="stat"><div class="stat-val" id="statDone">0</div><div class="stat-lbl">Done</div></div>
+        <div class="stat"><div class="stat-val" id="statTotal">0</div><div class="stat-lbl">Total</div></div>
+      </section>
+
+      <section class="prompt-card">
+        <div class="prompt-head">
+          <h2>📋 Bulk Prompt Preview (Open Items)</h2>
+          <div class="prompt-actions">
+            <button type="button" class="btn" id="refreshBtn">↻ Refresh</button>
+            <button type="button" class="btn" id="downloadBtn">⬇ Download .md</button>
+            <button type="button" class="btn primary" id="copyBtn">📋 Copy bulk prompt</button>
+          </div>
+        </div>
+        <textarea id="promptPreview" rows="8" readonly></textarea>
+      </section>
+
+      <div class="filters">
+        <div class="status-pills" id="statusPills">
+          <button type="button" class="pill active" data-status="open">Open</button>
+          <button type="button" class="pill" data-status="all">All</button>
+          <button type="button" class="pill" data-status="done">Done</button>
+          <button type="button" class="pill" data-status="wont">Won't do</button>
+        </div>
+        <select id="pageFilter" aria-label="Filter by page">
+          <option value="all">All pages</option>
+        </select>
+      </div>
+
+      <section class="list" id="feedbackList"></section>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      (function () {
+        var API = '/api/page-feedback';
+        var allItems = [];
+        var statusFilter = 'open';
+        var pageFilter = 'all';
+
+        function esc(s) {
+          return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function toast(msg) {
+          var el = document.getElementById('toast');
+          el.textContent = msg;
+          el.classList.add('show');
+          clearTimeout(toast._t);
+          toast._t = setTimeout(function () { el.classList.remove('show'); }, 2200);
+        }
+
+        function formatPrompt(items) {
+          var open = items.filter(function (it) { return it && it.status === 'open'; });
+          open.sort(function (a, b) {
+            var c = String(a.page || '').localeCompare(String(b.page || ''));
+            return c !== 0 ? c : String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+          });
+          var groups = new Map();
+          open.forEach(function (it) {
+            var k = it.page || '/';
+            if (!groups.has(k)) groups.set(k, []);
+            groups.get(k).push(it);
+          });
+          var lines = [
+            '# KineticDeck — page feedback to implement',
+            '',
+            open.length + ' open annotation' + (open.length === 1 ? '' : 's') +
+              ' across ' + groups.size + ' page' + (groups.size === 1 ? '' : 's') +
+              '. Collected ' + new Date().toISOString() + '.',
+            '',
+          ];
+          groups.forEach(function (list, page) {
+            var label = list[0].pageLabel || page;
+            lines.push('## ' + label + ' — ' + location.origin + page);
+            list.forEach(function (it, idx) {
+              var prio = it.priority ? '[' + it.priority + '] ' : '';
+              var quote = it.quote ? '“' + it.quote + '” ' : '';
+              var section = it.section ? '(' + it.section + ') ' : '';
+              var note = it.note ? '— ' + it.note : '';
+              lines.push((idx + 1) + '. ' + prio + quote + section + note);
+            });
+            lines.push('');
+          });
+          lines.push('Apply these page changes in bulk, then mark each item done on /feedback.');
+          return lines.join('\n');
+        }
+
+        async function load() {
+          var res = await fetch(API, { cache: 'no-store' });
+          var data = await res.json();
+          allItems = Array.isArray(data.items) ? data.items : [];
+          render();
+        }
+
+        async function patchItem(id, patch) {
+          var res = await fetch(API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({ id: id }, patch)),
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var data = await res.json();
+          var idx = allItems.findIndex(function (it) { return it.id === id; });
+          if (idx !== -1 && data.item) allItems[idx] = data.item;
+          render();
+        }
+
+        async function deleteItem(id) {
+          var res = await fetch(API + '?id=' + encodeURIComponent(id), { method: 'DELETE' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          allItems = allItems.filter(function (it) { return it.id !== id; });
+          render();
+        }
+
+        function render() {
+          var openItems = allItems.filter(function (i) { return i.status === 'open'; });
+          var doneItems = allItems.filter(function (i) { return i.status === 'done'; });
+          var pages = new Set(openItems.map(function (i) { return i.page; }));
+          var allPages = Array.from(new Set(allItems.map(function (i) { return i.page; }))).sort();
+
+          document.getElementById('statOpen').textContent = String(openItems.length);
+          document.getElementById('statPages').textContent = String(pages.size);
+          document.getElementById('statDone').textContent = String(doneItems.length);
+          document.getElementById('statTotal').textContent = String(allItems.length);
+
+          var select = document.getElementById('pageFilter');
+          var prevVal = pageFilter;
+          select.innerHTML = '<option value="all">All pages</option>' +
+            allPages.map(function (p) {
+              return '<option value="' + esc(p) + '"' + (p === prevVal ? ' selected' : '') + '>' + esc(p) + '</option>';
+            }).join('');
+
+          document.getElementById('promptPreview').value = formatPrompt(allItems);
+
+          var filtered = allItems.filter(function (it) {
+            if (statusFilter !== 'all' && it.status !== statusFilter) return false;
+            if (pageFilter !== 'all' && it.page !== pageFilter) return false;
+            return true;
+          });
+
+          var listEl = document.getElementById('feedbackList');
+          if (filtered.length === 0) {
+            listEl.innerHTML = '<div class="empty">No feedback items match this filter.</div>';
+            return;
+          }
+
+          listEl.innerHTML = filtered.map(function (it) {
+            var isDone = it.status === 'done';
+            var prio = it.priority
+              ? '<span class="prio ' + esc(it.priority) + '">' + esc(it.priority) + '</span>'
+              : '';
+            var created = it.createdAt ? new Date(it.createdAt).toLocaleString() : '';
+            return [
+              '<article class="item ' + esc(it.status) + '" data-id="' + esc(it.id) + '">',
+              '  <div class="item-top">',
+              '    <div class="meta">',
+              prio,
+              '      <span class="page-tag">' + esc(it.page) + '</span>',
+              '      <span>' + esc(it.section || 'Whole page') + '</span>',
+              '      <span>· ' + esc(it.status) + '</span>',
+              created ? '      <span>· ' + esc(created) + '</span>' : '',
+              '    </div>',
+              '  </div>',
+              it.quote ? '  <blockquote class="quote">“' + esc(it.quote) + '”</blockquote>' : '',
+              it.note ? '  <p class="note">' + esc(it.note) + '</p>' : '',
+              '  <div class="actions">',
+              '    <button type="button" class="btn" data-act="toggle">' + (isDone ? '↩ Reopen' : '✓ Done') + '</button>',
+              it.status !== 'wont' ? '    <button type="button" class="btn" data-act="wont">🚫 Won\'t do</button>' : '',
+              '    <button type="button" class="btn danger" data-act="delete">🗑 Delete</button>',
+              '  </div>',
+              '</article>',
+            ].join('\n');
+          }).join('\n');
+
+          listEl.querySelectorAll('.item').forEach(function (card) {
+            var id = card.getAttribute('data-id');
+            var it = allItems.find(function (x) { return x.id === id; });
+            if (!it) return;
+            var toggleBtn = card.querySelector('[data-act="toggle"]');
+            if (toggleBtn) {
+              toggleBtn.addEventListener('click', function () {
+                patchItem(id, { status: it.status === 'done' ? 'open' : 'done' })
+                  .then(function () { toast('Updated status'); });
+              });
+            }
+            var wontBtn = card.querySelector('[data-act="wont"]');
+            if (wontBtn) {
+              wontBtn.addEventListener('click', function () {
+                patchItem(id, { status: 'wont' })
+                  .then(function () { toast('Marked won\'t do'); });
+              });
+            }
+            var delBtn = card.querySelector('[data-act="delete"]');
+            if (delBtn) {
+              delBtn.addEventListener('click', function () {
+                deleteItem(id).then(function () { toast('Deleted item'); });
+              });
+            }
+          });
+        }
+
+        document.querySelectorAll('#statusPills .pill').forEach(function (pill) {
+          pill.addEventListener('click', function () {
+            document.querySelectorAll('#statusPills .pill').forEach(function (p) { p.classList.remove('active'); });
+            pill.classList.add('active');
+            statusFilter = pill.getAttribute('data-status');
+            render();
+          });
+        });
+
+        document.getElementById('pageFilter').addEventListener('change', function (e) {
+          pageFilter = e.target.value;
+          render();
+        });
+
+        document.getElementById('refreshBtn').addEventListener('click', function () {
+          load().then(function () { toast('Refreshed'); });
+        });
+
+        document.getElementById('copyBtn').addEventListener('click', async function () {
+          var text = document.getElementById('promptPreview').value;
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch (e) {
+            var ta = document.getElementById('promptPreview');
+            ta.select();
+            document.execCommand('copy');
+          }
+          toast('📋 Bulk prompt copied');
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', function () {
+          var text = document.getElementById('promptPreview').value;
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'kineticdeck-feedback-' + new Date().toISOString().slice(0, 10) + '.md';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        });
+
+        load();
+      })();
+    </script>
+  </body>
+</html>
