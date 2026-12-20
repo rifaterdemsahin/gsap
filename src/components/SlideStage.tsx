@@ -67,16 +67,91 @@ function ImageRevealBlock({
   block: Extract<VisualBlock, { type: 'image' }>;
 }) {
   const totalStages = block.verticalRevealStages ?? 4;
-  const [stage, setStage] = useState(
-    block.verticalRevealStages ? 1 : totalStages,
+  const hasReveal = Boolean(block.verticalRevealStages);
+  const direction = block.revealDirection ?? 'top-to-bottom';
+  const [revealPct, setRevealPct] = useState(
+    hasReveal ? Math.round((1 / totalStages) * 100) : 100,
   );
-  const pct = Math.min(100, Math.round((stage / totalStages) * 100));
+  const [isDragging, setIsDragging] = useState(false);
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const dragMovedRef = useRef(false);
+
+  const stage = Math.max(
+    1,
+    Math.min(totalStages, Math.round((revealPct / 100) * totalStages) || 1),
+  );
+  const pct = Math.max(0, Math.min(100, Math.round(revealPct)));
+
   const clipInset =
-    block.revealDirection === 'right-to-left'
+    direction === 'right-to-left'
       ? `inset(0 0 0 ${100 - pct}%)`
-      : block.revealDirection === 'left-to-right'
+      : direction === 'left-to-right'
         ? `inset(0 ${100 - pct}% 0 0)`
         : `inset(0 0 ${100 - pct}% 0)`;
+
+  const updatePctFromPointer = (clientX: number, clientY: number) => {
+    const el = frameRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    let ratio = 1;
+    if (direction === 'left-to-right') {
+      ratio = rect.width > 0 ? (clientX - rect.left) / rect.width : 1;
+    } else if (direction === 'right-to-left') {
+      ratio = rect.width > 0 ? (rect.right - clientX) / rect.width : 1;
+    } else {
+      ratio = rect.height > 0 ? (clientY - rect.top) / rect.height : 1;
+    }
+    const clamped = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+    setRevealPct(clamped);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!hasReveal) return;
+    e.stopPropagation();
+    e.preventDefault();
+    dragMovedRef.current = true;
+    setIsDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    updatePctFromPointer(e.clientX, e.clientY);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging) return;
+    e.stopPropagation();
+    updatePctFromPointer(e.clientX, e.clientY);
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging) return;
+    e.stopPropagation();
+    setIsDragging(false);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  const handleStageSelect = (s: number) => {
+    setRevealPct(Math.min(100, Math.round((s / totalStages) * 100)));
+  };
+
+  const handleAdvance = () => {
+    const nextStage = stage < totalStages ? stage + 1 : 1;
+    handleStageSelect(nextStage);
+  };
+
+  const handlePosStyle: React.CSSProperties =
+    direction === 'left-to-right'
+      ? { left: `${pct}%` }
+      : direction === 'right-to-left'
+        ? { right: `${pct}%` }
+        : { top: `${pct}%` };
+
+  const directionArrow =
+    direction === 'left-to-right'
+      ? '↔'
+      : direction === 'right-to-left'
+        ? '↔'
+        : '↕';
 
   return (
     <figure
@@ -84,60 +159,121 @@ function ImageRevealBlock({
       data-block-id={block.id}
       className={`image-block-card align-${block.align}`}
     >
-      <div
-        className="image-reveal-frame"
-        onClick={(e) => {
-          if (!block.verticalRevealStages) return;
-          e.stopPropagation();
-          setStage((s) => (s < totalStages ? s + 1 : 1));
-        }}
-        title={
-          block.verticalRevealStages
-            ? `Click to reveal stage ${stage < totalStages ? stage + 1 : 1}/${totalStages}`
-            : undefined
-        }
-        style={{ cursor: block.verticalRevealStages ? 'pointer' : undefined }}
-      >
-        <img
-          src={block.src}
-          alt={block.alt}
-          className="image-block-img"
-          style={{
-            maxHeight: block.maxHeightPx,
-            clipPath: stage < totalStages ? clipInset : 'inset(0 0 0% 0)',
-            transition: 'clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1)',
+      <div className="image-reveal-frame">
+        <div
+          ref={frameRef}
+          className="image-reveal-inner"
+          onClick={(e) => {
+            if (!hasReveal) return;
+            if (dragMovedRef.current) {
+              dragMovedRef.current = false;
+              return;
+            }
+            e.stopPropagation();
+            handleAdvance();
           }}
-        />
+          title={
+            hasReveal
+              ? `Drag handle to adjust reveal (${pct}%) or click to advance`
+              : undefined
+          }
+          style={{ cursor: hasReveal ? 'pointer' : undefined }}
+        >
+          <img
+            src={block.src}
+            alt={block.alt}
+            className="image-block-img"
+            draggable={false}
+            style={{
+              maxHeight: block.maxHeightPx,
+              clipPath: pct < 100 ? clipInset : 'inset(0 0 0% 0)',
+              transition: isDragging
+                ? 'none'
+                : 'clip-path 0.45s cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+          />
+          {hasReveal && (
+            <div
+              role="slider"
+              aria-label="Drag to adjust image reveal"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={pct}
+              tabIndex={0}
+              className={`image-reveal-handle dir-${direction} ${isDragging ? 'dragging' : ''}`}
+              style={handlePosStyle}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  setRevealPct((p) => Math.min(100, p + 5));
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  setRevealPct((p) => Math.max(0, p - 5));
+                }
+              }}
+            >
+              <span className="image-reveal-handle-pill">
+                {directionArrow} {pct}%
+              </span>
+            </div>
+          )}
+        </div>
       </div>
       {block.caption && (
         <figcaption className="image-block-caption">{block.caption}</figcaption>
       )}
-      {block.verticalRevealStages && (
+      {hasReveal && (
         <div
           className="image-reveal-controls"
           onClick={(e) => e.stopPropagation()}
           role="group"
-          aria-label="Vertical image reveal stages"
+          aria-label="Image reveal controls"
         >
           {Array.from({ length: totalStages }, (_, idx) => {
             const s = idx + 1;
+            const stageTargetPct = Math.min(
+              100,
+              Math.round((s / totalStages) * 100),
+            );
             return (
               <button
                 key={s}
                 type="button"
-                className={`image-reveal-btn ${stage === s ? 'active' : ''}`}
-                onClick={() => setStage(s)}
+                className={`image-reveal-btn ${Math.abs(pct - stageTargetPct) <= 2 ? 'active' : ''}`}
+                onClick={() => handleStageSelect(s)}
               >
                 {s}/{totalStages}
               </button>
             );
           })}
+          <label className="image-reveal-slider-wrap" title="Drag to adjust image reveal percentage">
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={pct}
+              className="image-reveal-slider"
+              aria-label="Image reveal percentage"
+              onChange={(e) => {
+                setIsDragging(true);
+                setRevealPct(Number(e.target.value));
+              }}
+              onPointerUp={() => setIsDragging(false)}
+              onBlur={() => setIsDragging(false)}
+            />
+            <span className="image-reveal-pct">{pct}%</span>
+          </label>
           <button
             type="button"
             className="image-reveal-btn"
-            onClick={() => setStage((s) => (s < totalStages ? s + 1 : 1))}
+            onClick={handleAdvance}
           >
-            {stage < totalStages ? 'Reveal Next ↓' : 'Restart ↻'}
+            {pct < 100 ? 'Reveal Next ↓' : 'Restart ↻'}
           </button>
         </div>
       )}
