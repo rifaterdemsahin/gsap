@@ -13,6 +13,7 @@ npm run test:decks                       # build, start server on :30418, run ev
 npm run test:decks -- --no-build         # reuse dist/
 npm run test:decks -- --deck session-02  # one deck by id
 BASE_URL=http://127.0.0.1:30417 npm run test:decks -- --no-server   # against a running server
+PARALLEL_DECKS=1 npm run test:decks      # one deck at a time (default: 4 at once)
 ```
 
 Script: `scripts/run-all-presentations.mjs`. Report: `test-results/decks-report.json` (gitignored).
@@ -26,6 +27,8 @@ Exit code 1 means errors were found.
 | 🖥️ Frontend | Deck loads without the load-error callout; HUD `SLIDE x/y · STEP a/b` reaches the last slide; ArrowRight never gets stuck; ArrowLeft returns to slide 1. |
 | 👁️ Visibility | At every step, the blocks the active reveal targets are visible (mirrors `gsapOrchestrator`: center-stage / `focus-dim-others` / `slide-in-right` / `fade-in-out` slides show only the active step, other slides keep earlier reveals). A slide with nothing visible is "blank". |
 | 🧯 Runtime | `pageerror`, `console.error`, `console.warning`, failed requests, HTTP ≥ 400 on our own origin. |
+
+With a real `.env.local`, the API checks read live Azure data. The POST checks send empty bodies that are rejected before anything is saved or emailed; keep it that way. `/api/ask` calls Gemini if `GEMINI_API_KEY` is set.
 
 External hosts (Azure blob images, `kineticdeck-gsap.fly.dev`, Gemini) are reported as warnings only, since a sandbox or offline laptop may not reach them.
 
@@ -43,4 +46,6 @@ External hosts (Azure blob images, `kineticdeck-gsap.fly.dev`, Gemini) are repor
 | --- | --- | --- |
 | "revealed blocks are not visible" on entering a slide | Same block id in two reveals; a pending reveal hid it | Fixed in `syncInitialRevealVisibility` (hide pass before show pass) — keep it that way |
 | Port 30418 already in use | A previous server is still running | Stop it, or `TEST_PORT=30419` |
-| Playwright cannot find a browser | Browsers not installed for the pinned version | `npx playwright install chromium` |
+| Playwright cannot find a browser | Pinned Chromium missing and Google Chrome not installed (the runner falls back to Chrome) | `npx playwright install chromium` |
+| 404 for `/favicon.ico` on load | A page has no icon link | Link `/favicon.svg` in the page's `<head>` |
+| An API check passes in the cloud but fails locally | Without Azure keys the route answers 503 before validating parameters | Check the parameter names in `server/index.mjs` (`/api/answers` needs `deckId`) |
