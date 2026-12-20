@@ -502,7 +502,7 @@ describe('ux-drawer-mutual-exclusion', () => {
 
 describe('ux-hud-density', () => {
   const app = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf-8');
-  const hud = app.slice(app.indexOf('<footer className="bottom-hud">'), app.indexOf('</footer>'));
+  const hud = app.slice(app.indexOf('<footer className="bottom-hud"'), app.indexOf('</footer>'));
   it('puts Prev/Next first as large primary buttons', () => {
     const primary = hud.slice(hud.indexOf('hud-group-primary'), hud.indexOf('hud-group-stage'));
     expect(primary).toContain('btn-lg hud-prev');
