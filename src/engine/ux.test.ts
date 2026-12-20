@@ -9,6 +9,7 @@ import {
 import { isArmed, pressTwoStep } from './twoStepConfirm';
 import { createWakeLockManager } from './presentMode';
 import { wrapFocusIndex } from './focusTrap';
+import { computePacing } from './pacing';
 import {
   isReducedMotion,
   mFromTo,
@@ -439,5 +440,17 @@ describe('ux-reduced-motion', () => {
     };
     walk(path.resolve(process.cwd(), 'src'));
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('ux-presenter-timing', () => {
+  it('turns amber at +10% and red at +25% over the cumulative slide budget', () => {
+    const budget = keynote.slides[0].pacing.targetDurationSec + keynote.slides[1].pacing.targetDurationSec;
+    expect(computePacing(keynote, 1, budget).tone).toBe('green');
+    expect(computePacing(keynote, 1, Math.ceil(budget * 1.09)).tone).toBe('green');
+    expect(computePacing(keynote, 1, Math.ceil(budget * 1.1)).tone).toBe('amber');
+    expect(computePacing(keynote, 1, Math.ceil(budget * 1.25)).tone).toBe('red');
+    expect(computePacing(keynote, 1, 0).budgetThroughSlideSec).toBe(budget);
+    expect(computePacing(keynote, 0, 0).totalTargetSec).toBe(keynote.meta.totalTargetDurationSec);
   });
 });

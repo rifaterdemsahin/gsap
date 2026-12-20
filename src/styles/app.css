@@ -3374,3 +3374,21 @@ html[data-reduced-motion='on'] *::after {
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
 }
+
+/* ux-presenter-timing */
+.pacing-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pacing-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-emerald);
+  box-shadow: 0 0 8px currentColor;
+}
+.pacing-chip.tone-green .pacing-dot { background: var(--accent-emerald); color: var(--accent-emerald); }
+.pacing-chip.tone-amber .pacing-dot { background: var(--accent-amber); color: var(--accent-amber); }
+.pacing-chip.tone-red .pacing-dot { background: var(--accent-rose); color: var(--accent-rose); }
+.pacing-chip.tone-red { border-color: rgba(251, 113, 133, 0.55); }

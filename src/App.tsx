@@ -46,6 +46,7 @@ import {
 } from './services/llmShowGenerator';
 import { SlideStage } from './components/SlideStage';
 import { setForcedReducedMotion } from './engine/gsapOrchestrator';
+import { computePacing } from './engine/pacing';
 import { AudienceQuestionPanel } from './components/AudienceQuestionPanel';
 import { DynamicBufferDrawer } from './components/DynamicBufferDrawer';
 import { TranscriptLabDrawer } from './components/TranscriptLabDrawer';
@@ -975,7 +976,25 @@ export function App() {
               <Radio size={12} />
               {lastSignal ? lastSignal.code : 'HID READY'}
             </span>
-            <span className="badge">{formatClock(elapsedSec)}</span>
+            {(() => {
+              // ux-presenter-timing: elapsed / target with a pacing dot
+              const pacing = computePacing(state.deck, state.slideIndex, elapsedSec);
+              const pct = Math.round(pacing.overRatio * 100);
+              const label =
+                pacing.tone === 'green'
+                  ? 'on pace'
+                  : `${pct}% over budget`;
+              return (
+                <span
+                  className={`badge pacing-chip tone-${pacing.tone}`}
+                  title={`Budget through this slide: ${formatClock(pacing.budgetThroughSlideSec)} · ${label}`}
+                  aria-label={`Elapsed ${formatClock(elapsedSec)} of ${formatClock(pacing.totalTargetSec)} target, ${label}`}
+                >
+                  <span className="pacing-dot" aria-hidden="true" />
+                  {formatClock(elapsedSec)} / {formatClock(pacing.totalTargetSec)}
+                </span>
+              );
+            })()}
           </div>
         </header>
       )}
