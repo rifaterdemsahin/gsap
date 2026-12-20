@@ -75,6 +75,9 @@ import {
   type SlideReview,
 } from './engine/reviewStore';
 import { askAi } from './services/askAiApi';
+import { useTwoStepConfirm } from './hooks/useTwoStepConfirm';
+
+const UNDO_RESTART_MS = 8000;
 
 type DrawerType =
   | 'none'
@@ -577,6 +580,48 @@ export function App() {
     [state, llmConfig],
   );
 
+  // ux-restart-guard: two-step Restart with an 8s Undo toast.
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const [undoRestart, setUndoRestart] = useState<{
+    slideIndex: number;
+    revealIndex: number;
+  } | null>(null);
+  const undoTimerRef = useRef<number | null>(null);
+  const confirmRestart = useCallback(() => {
+    const current = stateRef.current;
+    if (!current) return;
+    if (current.slideIndex > 0 || current.revealIndex > -1) {
+      setUndoRestart({
+        slideIndex: current.slideIndex,
+        revealIndex: current.revealIndex,
+      });
+      if (undoTimerRef.current !== null) window.clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = window.setTimeout(() => {
+        setUndoRestart(null);
+        undoTimerRef.current = null;
+      }, UNDO_RESTART_MS);
+    }
+    dispatch({ type: 'RESET' });
+  }, []);
+  const restartConfirm = useTwoStepConfirm(confirmRestart);
+  const handleUndoRestart = useCallback(() => {
+    setUndoRestart((pos) => {
+      if (pos) dispatch({ type: 'RESTORE_POSITION', ...pos });
+      return null;
+    });
+    if (undoTimerRef.current !== null) {
+      window.clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = null;
+    }
+  }, []);
+  useEffect(
+    () => () => {
+      if (undoTimerRef.current !== null) window.clearTimeout(undoTimerRef.current);
+    },
+    [],
+  );
+
   if (loadError) {
     return (
       <div
@@ -1000,15 +1045,17 @@ export function App() {
 
             <Tooltip
               label="Restart Deck"
-              shortcut="Home / Reset"
-              description="Return to Slide 1 and reset all progressive reveals"
+              shortcut="Click twice"
+              description="Return to Slide 1 and reset all reveals. Click again within 3s to confirm; Undo is offered for 8s."
             >
               <button
                 type="button"
-                className="btn"
-                onClick={() => dispatch({ type: 'RESET' })}
+                className={`btn btn-restart ${restartConfirm.armed ? 'is-armed' : ''}`}
+                aria-label={restartConfirm.armed ? 'Click again to restart deck' : 'Restart deck'}
+                onClick={restartConfirm.press}
               >
                 <RotateCcw size={15} />
+                {restartConfirm.armed && <span>Click again to restart</span>}
               </button>
             </Tooltip>
           {uiSettings.showOperatorTools && (
@@ -1129,6 +1176,17 @@ export function App() {
             </Tooltip>
           </div>
         </footer>
+      )}
+
+      {undoRestart && (
+        <div className="undo-toast" role="status" aria-live="polite">
+          <span>
+            Deck restarted (was slide {undoRestart.slideIndex + 1}).
+          </span>
+          <button type="button" className="btn btn-primary" onClick={handleUndoRestart}>
+            Undo restart
+          </button>
+        </div>
       )}
 
       {/* Stealth Floating Settings Button when Bottom HUD is hidden */}

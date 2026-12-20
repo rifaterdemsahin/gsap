@@ -3196,3 +3196,30 @@ body,
   box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.3);
 }
 
+
+/* ───────── UX improvements ───────── */
+
+/* ux-restart-guard */
+.btn-restart.is-armed {
+  background: rgba(251, 113, 133, 0.18);
+  border-color: rgba(251, 113, 133, 0.6);
+  color: var(--accent-rose);
+}
+
+.undo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(10, 15, 28, 0.96);
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  font-size: 14px;
+  color: var(--text-primary);
+}
