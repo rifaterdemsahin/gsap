@@ -16,6 +16,20 @@ import {
   readAudienceMode,
 } from '../engine/audienceQuestion';
 import { submitAudienceAnswer } from '../services/audienceAnswersApi';
+import {
+  audienceDraftKey,
+  loadAudienceDraft,
+  saveAudienceDraft,
+  withRetry,
+} from '../engine/audienceDraft';
+
+function safeLocalStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 type PageStatus =
   | 'loading'
@@ -44,7 +58,15 @@ export function AudienceAnswerPage() {
       return '';
     }
   });
-  const [answer, setAnswer] = useState('');
+  const draftKey = params ? audienceDraftKey(params.deckUrl, params.slideId) : null;
+  // ux-audience-answer-feedback: unsent drafts survive a reload
+  const [answer, setAnswer] = useState(() =>
+    draftKey ? loadAudienceDraft(safeLocalStorage(), draftKey) : '',
+  );
+  const [retrying, setRetrying] = useState(false);
+  useEffect(() => {
+    if (draftKey) saveAudienceDraft(safeLocalStorage(), draftKey, answer);
+  }, [draftKey, answer]);
   const [submitted, setSubmitted] = useState<{
     name: string;
     answer: string;
@@ -102,7 +124,9 @@ export function AudienceAnswerPage() {
     setFormError(null);
 
     try {
-      await submitAudienceAnswer({
+      await withRetry(
+        () =>
+          submitAudienceAnswer({
         deckId: deck.meta.id,
         deckTitle: deck.meta.title,
         slideId: slide.id,
@@ -111,7 +135,16 @@ export function AudienceAnswerPage() {
         question: question.prompt,
         name: normalized.value.name,
         answer: normalized.value.answer,
-      });
+          }),
+        { retries: 1, baseDelayMs: 900, onRetry: () => setRetrying(true) },
+      );
+      setRetrying(false);
+      if (draftKey) saveAudienceDraft(safeLocalStorage(), draftKey, '');
+      try {
+        navigator.vibrate?.(40);
+      } catch {
+        // Haptics are optional
+      }
       try {
         window.localStorage.setItem(
           'kineticdeck_answer_name',
@@ -123,7 +156,10 @@ export function AudienceAnswerPage() {
       setSubmitted(normalized.value);
       setStatus('submitted');
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : String(err));
+      setRetrying(false);
+      setFormError(
+        `${err instanceof Error ? err.message : String(err)} — your answer is saved on this phone, tap Send again.`,
+      );
       setStatus('ready');
     }
   };
@@ -212,7 +248,11 @@ export function AudienceAnswerPage() {
                 ) : (
                   <Send size={16} />
                 )}
-                {status === 'submitting' ? 'Sending…' : 'Send my answer'}
+                {status === 'submitting'
+                  ? retrying
+                    ? 'Wi-Fi hiccup, retrying…'
+                    : 'Sending…'
+                  : 'Send my answer'}
               </button>
             </form>
           </section>
@@ -221,8 +261,8 @@ export function AudienceAnswerPage() {
         {status === 'submitted' && submitted && (
           <section className="audience-card audience-success">
             <CheckCircle2 size={34} />
-            <h2>Thank you, {submitted.name}! 🎉</h2>
-            <p>Your answer is on the presenter's screen.</p>
+            <h2 role="status">Sent ✓ Look up at the screen!</h2>
+            <p>Thank you, {submitted.name}! 🎉 Your answer will appear on the presenter's screen shortly.</p>
             <blockquote>{submitted.answer}</blockquote>
             <button
               type="button"

@@ -8,6 +8,12 @@ import {
 } from './presentationMachine';
 import { isArmed, pressTwoStep } from './twoStepConfirm';
 import { createWakeLockManager } from './presentMode';
+import {
+  audienceDraftKey,
+  loadAudienceDraft,
+  saveAudienceDraft,
+  withRetry,
+} from './audienceDraft';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { tooltipTriggerA11yProps } from '../components/Tooltip';
 import { createElement } from 'react';
@@ -306,5 +312,40 @@ describe('ux-auto-dump-slides', () => {
     const clicks = slide.reveals.filter((r) => r.trigger === 'clicker-next');
     expect(clicks.length).toBeGreaterThanOrEqual(1);
     for (const r of clicks) expect(r.presenterCue?.length ?? 0).toBeGreaterThan(5);
+  });
+});
+
+describe('ux-audience-answer-feedback', () => {
+  it('keeps the unsent draft in storage across a reload', () => {
+    const mem = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v),
+      removeItem: (k: string) => void mem.delete(k),
+    };
+    const key = audienceDraftKey('./presentations/a.yaml', 'slide-1');
+    saveAudienceDraft(storage, key, 'My half-typed answer');
+    expect(loadAudienceDraft(storage, key)).toBe('My half-typed answer');
+    saveAudienceDraft(storage, key, '');
+    expect(loadAudienceDraft(storage, key)).toBe('');
+  });
+
+  it('retries a single network failure automatically', async () => {
+    let calls = 0;
+    const sleeps: number[] = [];
+    const result = await withRetry(
+      async () => {
+        calls += 1;
+        if (calls === 1) throw new Error('Failed to fetch');
+        return 'ok';
+      },
+      { sleep: async (ms) => void sleeps.push(ms) },
+    );
+    expect(result).toBe('ok');
+    expect(calls).toBe(2);
+    expect(sleeps).toEqual([800]);
+    await expect(
+      withRetry(async () => { throw new Error('down'); }, { sleep: async () => undefined }),
+    ).rejects.toThrow('down');
   });
 });
