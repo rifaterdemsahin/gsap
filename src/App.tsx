@@ -78,6 +78,12 @@ import { NetworkingOverlay } from './components/NetworkingOverlay';
 import { PresentationReviewDrawer } from './components/PresentationReviewDrawer';
 import { ChangelogDrawer } from './components/ChangelogDrawer';
 import { QuickReviewBar } from './components/QuickReviewBar';
+import {
+  SlideNotesPanel,
+  loadSlideNotes,
+  saveSlideNotes,
+  type SlideNoteItem,
+} from './components/SlideNotesPanel';
 import { Tooltip } from './components/Tooltip';
 import { ShortcutCheatSheet } from './components/ShortcutCheatSheet';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -258,6 +264,12 @@ export function App() {
 
   const [stageZoom, setStageZoom] = useState(1);
   const [slideFeedbackMenuOpen, setSlideFeedbackMenuOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [slideNotes, setSlideNotes] = useState<SlideNoteItem[]>(loadSlideNotes);
+  const handleUpdateSlideNotes = useCallback((next: SlideNoteItem[]) => {
+    setSlideNotes(next);
+    saveSlideNotes(next);
+  }, []);
   const [flyStatus, setFlyStatus] = useState<{
     checked: boolean;
     behind: boolean;
@@ -309,6 +321,9 @@ export function App() {
       } else if (e.key === '0') {
         e.preventDefault();
         setStageZoom(1);
+      } else if (e.key === 't' || e.key === 'T') {
+        e.preventDefault();
+        setNotesOpen((v) => !v);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -934,6 +949,25 @@ export function App() {
           </div>
 
           <div className="fsm-badges">
+            <button
+              type="button"
+              className="badge"
+              style={{
+                cursor: 'pointer',
+                borderColor: notesOpen ? '#22d3ee' : undefined,
+                color: notesOpen ? '#e0f2fe' : undefined,
+              }}
+              title="Take notes on this slide & collect all notes at the end (shortcut: T)"
+              onClick={(e) => {
+                e.stopPropagation();
+                setNotesOpen((v) => !v);
+              }}
+            >
+              📝 Notes
+              {slideNotes.filter((n) => n.deckId === state.deck.meta.id).length > 0
+                ? ` (${slideNotes.filter((n) => n.deckId === state.deck.meta.id).length})`
+                : ''}
+            </button>
             <span
               className={`badge ${
                 isDynamicShow
@@ -1713,6 +1747,19 @@ export function App() {
         slides={state.deck.slides}
         onSelectSlide={(slideIndex) => dispatch({ type: 'GOTO_SLIDE', slideIndex })}
         onClose={() => setActiveDrawer('none')}
+      />
+
+      {/* Per-Slide Practical Note Taking & End-of-Session Collector (T) */}
+      <SlideNotesPanel
+        open={notesOpen}
+        deck={state.deck}
+        slideId={activeSlide.id}
+        slideIndex={state.slideIndex}
+        slideTitle={activeSlide.narrative.title}
+        notes={slideNotes}
+        onChangeNotes={handleUpdateSlideNotes}
+        onJumpToSlide={(slideIndex) => dispatch({ type: 'GOTO_SLIDE', slideIndex })}
+        onClose={() => setNotesOpen(false)}
       />
       </ErrorBoundary>
     </div>
