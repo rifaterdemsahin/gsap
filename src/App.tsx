@@ -201,6 +201,25 @@ export function App() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   // ux-hud-density: operator tools collapse into a "⋯" menu
   const [hudMenuOpen, setHudMenuOpen] = useState(false);
+  // Publish the HUD's live height (it wraps on narrow screens) so corner
+  // pills and zoom controls can sit just above it.
+  const hudRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    const el = hudRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') {
+      root.style.setProperty('--hud-height', '0px');
+      return;
+    }
+    const ro = new ResizeObserver(() => {
+      root.style.setProperty('--hud-height', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    });
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.setProperty('--hud-height', '0px');
+    };
+  });
   const hudMenuRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!hudMenuOpen) return;
@@ -1121,7 +1140,7 @@ export function App() {
 
       {/* Bottom Presenter HUD & Controls */}
       {uiSettings.showBottomHud && (
-        <footer className="bottom-hud">
+        <footer className="bottom-hud" ref={hudRef}>
           <div className="hud-controls">
             <div className="hud-group hud-group-primary" role="group" aria-label="Navigate">
             <Tooltip
