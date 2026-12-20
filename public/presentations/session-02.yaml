@@ -235,19 +235,61 @@ slides:
         tone: dynamic
         title: "🚀 Forward Deployed Engineer"
         body: "Deploys to production from what they learned — hardening, integrating, and shipping reliable systems based on real field discovery. 🛠️🔥"
+      - id: role-dp-map
+        type: image
+        src: "./assets/delivery-pilot-map.svg"
+        alt: "Delivery Pilot value map graphic"
+        caption: "🗺️ Delivery Pilot — Discover Value → AI Integrates → Delivery Complete"
+        maxHeightPx: 185
+        align: center
+      - id: role-fde-factory
+        type: image
+        src: "./assets/fde-factory.svg"
+        alt: "Forward Deployed Engineer production factory graphic"
+        caption: "🏭 Forward Deployed Engineer — Field Learnings → Harden & Build → Live Production"
+        maxHeightPx: 185
+        align: center
     reveals:
       - id: r-dp-detail
-        targetIds: ["role-dp-detail"]
+        targetIds: ["role-dp-detail", "role-dp-map"]
         preset: fade-up
         trigger: auto-after-enter
         duration: 0.55
         ease: power3.out
         presenterCue: "🧭 Explain Delivery Pilot: value delivery & completing the cycle while AI handles integration."
       - id: r-fde-detail
-        targetIds: ["role-fde-detail"]
+        targetIds: ["role-fde-detail", "role-fde-factory"]
         preset: fade-up
         trigger: clicker-next
         duration: 0.55
         ease: power3.out
         presenterCue: "🚀 Explain Forward Deployed Engineer: deploys to production from what they learned."
     pacing: { minDurationSec: 25, targetDurationSec: 50, maxDurationSec: 75, targetWpm: 140, cuePhrases: ["completes the delivery cycle", "deploys to production"] }
+
+  - id: s02-delivery-pilot-visual
+    slug: delivery-pilot-visual
+    section: "Session 02 · Delivery Pilot Visual 🖼️"
+    layout: center-stage
+    accent: cyan
+    transition: { preset: zoom-depth, duration: 0.65, ease: power4.out }
+    narrative:
+      title: "🧭 Delivery Pilot in Action"
+      summary: "Visual overview of how Delivery Pilots guide AI value from discovery to completion."
+      speakerNotes: "Walk through the Delivery Pilot image (Azure ID: img-b968ecba)."
+    blocks:
+      - id: img-b968ecba
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1797764132807-deliverypilot.jpeg"
+        alt: "Delivery Pilot visual overview"
+        caption: "🧭 Delivery Pilot · Azure Gallery ID: img-b968ecba"
+        maxHeightPx: 520
+        align: center
+    reveals:
+      - id: r-dp-visual
+        targetIds: ["img-b968ecba"]
+        preset: fade-up
+        trigger: auto-after-enter
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "🖼️ Walk through the Delivery Pilot visual (img-b968ecba)."
+    pacing: { minDurationSec: 15, targetDurationSec: 35, maxDurationSec: 60, targetWpm: 140, cuePhrases: ["delivery pilot"] }

@@ -136,6 +136,8 @@
       '.kd-fb-btn:hover { background: rgba(51,65,85,0.9); border-color: rgba(148,163,184,0.55); }',
       '.kd-fb-btn.primary { background: #22d3ee; color: #04111a; border-color: #22d3ee; }',
       '.kd-fb-btn.primary:hover { background: #67e8f9; border-color: #67e8f9; }',
+      '@keyframes kdFbCollectPop { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52,211,153,0.65); } 45% { transform: scale(1.08); box-shadow: 0 0 0 10px rgba(52,211,153,0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52,211,153,0); } }',
+      '#kdFbCollectBtn.collected { background: #34d399; border-color: #34d399; color: #032016; animation: kdFbCollectPop 0.55s ease; }',
       '.kd-fb-btn.danger:hover { border-color: rgba(248,113,113,0.7); color: #fecaca; }',
       '.kd-fb-btn.ghost { border-color: transparent; background: transparent; color: #94a3b8; padding: 4px 7px; }',
       '.kd-fb-btn.ghost:hover { color: #f8fafc; background: rgba(148,163,184,0.14); }',
@@ -675,7 +677,16 @@
     });
 
     panel.querySelector('#kdFbCollectBtn').addEventListener('click', async function () {
+      var btn = panel.querySelector('#kdFbCollectBtn');
       var md = formatPrompt();
+      btn.classList.remove('collected');
+      void btn.offsetWidth;
+      btn.classList.add('collected');
+      btn.textContent = '✅ Copied (' + openCount() + ')!';
+      setTimeout(function () {
+        btn.classList.remove('collected');
+        btn.textContent = '📋 Collect prompt';
+      }, 1600);
       try {
         await navigator.clipboard.writeText(md);
         showToast('📋 Prompt copied (' + openCount() + ' open)');

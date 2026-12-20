@@ -160,6 +160,7 @@ export function App() {
   const [copiedReviewForAi, setCopiedReviewForAi] = useState(false);
 
   const [stageZoom, setStageZoom] = useState(1);
+  const [slideFeedbackMenuOpen, setSlideFeedbackMenuOpen] = useState(false);
   const [flyStatus, setFlyStatus] = useState<{
     checked: boolean;
     behind: boolean;
@@ -584,10 +585,85 @@ export function App() {
             >
               FSM: {state.phase}
             </span>
-            <span className="badge">
-              SLIDE {state.slideIndex + 1}/{totalSlides} · STEP{' '}
-              {Math.max(0, activeRevealIndex + 1)}/{activeSlide.reveals.length}
-            </span>
+            <div style={{ position: 'relative' }}>
+              <button
+                type="button"
+                className="badge"
+                style={{ cursor: 'pointer' }}
+                title="Click to give feedback for Previous, Current, or Next slide"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSlideFeedbackMenuOpen((v) => !v);
+                }}
+              >
+                SLIDE {state.slideIndex + 1}/{totalSlides} · STEP{' '}
+                {Math.max(0, activeRevealIndex + 1)}/{activeSlide.reveals.length} ▾
+              </button>
+              {slideFeedbackMenuOpen && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 'calc(100% + 6px)',
+                    right: 0,
+                    minWidth: 240,
+                    padding: 8,
+                    borderRadius: 12,
+                    background: 'rgba(10, 15, 28, 0.96)',
+                    border: '1px solid rgba(56, 189, 248, 0.35)',
+                    boxShadow: '0 16px 36px rgba(0,0,0,0.55)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 4,
+                    zIndex: 9000,
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {(
+                    [
+                      { label: '← Previous slide', idx: state.slideIndex - 1 },
+                      { label: '• Current slide', idx: state.slideIndex },
+                      { label: '→ Next slide', idx: state.slideIndex + 1 },
+                    ] as const
+                  ).map((opt) => {
+                    const target = state.deck.slides[opt.idx];
+                    return (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        className="btn"
+                        disabled={!target}
+                        style={{
+                          justifyContent: 'flex-start',
+                          fontSize: 12,
+                          opacity: target ? 1 : 0.4,
+                        }}
+                        onClick={() => {
+                          setSlideFeedbackMenuOpen(false);
+                          if (!target) return;
+                          const api = (
+                            window as unknown as {
+                              KineticFeedback?: {
+                                openComposer?: (o: {
+                                  quote: string;
+                                  section: string;
+                                }) => void;
+                              };
+                            }
+                          ).KineticFeedback;
+                          api?.openComposer?.({
+                            quote: `[${target.id}:header] ${target.narrative.title}`,
+                            section: target.narrative.title,
+                          });
+                        }}
+                      >
+                        💬 {opt.label}
+                        {target ? ` (${opt.idx + 1})` : ''}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
             <span className="badge">
               <Radio size={12} />
               {lastSignal ? lastSignal.code : 'HID READY'}

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" role="img" aria-label="Forward Deployed Engineer Factory Graphic">
+  <defs>
+    <linearGradient id="fbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111024"/>
+      <stop offset="100%" stop-color="#1b1433"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="240" rx="18" fill="url(#fbg)" stroke="#a78bfa" stroke-opacity="0.38" stroke-width="2"/>
+  <!-- Smoke puffs -->
+  <circle cx="148" cy="48" r="14" fill="#94a3b8" opacity="0.22"/>
+  <circle cx="172" cy="36" r="18" fill="#94a3b8" opacity="0.16"/>
+  <circle cx="204" cy="28" r="12" fill="#94a3b8" opacity="0.12"/>
+  <!-- Smokestack -->
+  <rect x="132" y="64" width="28" height="106" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+  <rect x="128" y="60" width="36" height="10" rx="3" fill="#475569"/>
+  <!-- Sawtooth factory building -->
+  <path d="M160 170 V106 L248 134 V106 L336 134 V106 L424 134 V170 Z" fill="#1e293b" stroke="#a78bfa" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Factory glowing windows -->
+  <g fill="#f59e0b" opacity="0.88">
+    <rect x="184" y="138" width="26" height="18" rx="3"/>
+    <rect x="272" y="138" width="26" height="18" rx="3"/>
+    <rect x="360" y="138" width="26" height="18" rx="3"/>
+  </g>
+  <!-- Conveyor belt to Production -->
+  <rect x="424" y="148" width="144" height="14" rx="7" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="446" cy="155" r="4" fill="#fbbf24"/>
+  <circle cx="482" cy="155" r="4" fill="#fbbf24"/>
+  <circle cx="518" cy="155" r="4" fill="#fbbf24"/>
+  <circle cx="554" cy="155" r="4" fill="#fbbf24"/>
+  <!-- Output package / production crate -->
+  <rect x="464" y="114" width="34" height="32" rx="6" fill="#0f172a" stroke="#34d399" stroke-width="2.5"/>
+  <path d="M472 130 l6 6 l12 -12" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Pipeline labels -->
+  <text x="148" y="198" text-anchor="middle" fill="#cbd5e1" font-family="Inter,system-ui,sans-serif" font-size="12.5" font-weight="700">Field Learnings</text>
+  <text x="305" y="198" text-anchor="middle" fill="#e9d5ff" font-family="Inter,system-ui,sans-serif" font-size="12.5" font-weight="700">Harden &amp; Build</text>
+  <text x="498" y="198" text-anchor="middle" fill="#6ee7b7" font-family="Inter,system-ui,sans-serif" font-size="12.5" font-weight="700">Live Production</text>
+  <line x1="60" y1="170" x2="585" y2="170" stroke="url(#glow)" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="612" y="220" text-anchor="end" fill="#64748b" font-family="JetBrains Mono,monospace" font-size="11">FDE · PRODUCTION FACTORY</text>
+</svg>

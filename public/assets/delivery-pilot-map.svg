@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240" role="img" aria-label="Delivery Pilot Map Graphic">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071324"/>
+      <stop offset="100%" stop-color="#0c1f36"/>
+    </linearGradient>
+    <linearGradient id="route" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="240" rx="18" fill="url(#bg)" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="2"/>
+  <g stroke="#38bdf8" stroke-opacity="0.12" stroke-width="1">
+    <path d="M0 60 H640 M0 120 H640 M0 180 H640"/>
+    <path d="M80 0 V240 M160 0 V240 M240 0 V240 M320 0 V240 M400 0 V240 M480 0 V240 M560 0 V240"/>
+  </g>
+  <!-- Stylized map continents / terrain -->
+  <path d="M60 155 Q120 110 190 140 T320 120 T470 150 T590 105" fill="none" stroke="#1e3a5f" stroke-width="34" stroke-linecap="round" opacity="0.5"/>
+  <!-- Flight/Delivery Route -->
+  <path d="M110 155 C195 75, 255 185, 325 110 C395 45, 455 160, 535 90" fill="none" stroke="url(#route)" stroke-width="4.5" stroke-dasharray="10 7" stroke-linecap="round"/>
+  <!-- Waypoint 1 -->
+  <circle cx="110" cy="155" r="14" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/>
+  <circle cx="110" cy="155" r="5" fill="#38bdf8"/>
+  <text x="110" y="192" text-anchor="middle" fill="#e2e8f0" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700">1. Discover Value</text>
+  <!-- Waypoint 2 -->
+  <circle cx="325" cy="110" r="14" fill="#0f172a" stroke="#22d3ee" stroke-width="3.5"/>
+  <circle cx="325" cy="110" r="5" fill="#22d3ee"/>
+  <text x="325" y="148" text-anchor="middle" fill="#e2e8f0" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700">2. AI Integrates</text>
+  <!-- Waypoint 3 (Destination pin) -->
+  <circle cx="535" cy="90" r="16" fill="#0f172a" stroke="#34d399" stroke-width="3.5"/>
+  <circle cx="535" cy="90" r="6" fill="#34d399"/>
+  <text x="535" y="130" text-anchor="middle" fill="#6ee7b7" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700">3. Delivery Complete</text>
+  <!-- Compass Rose top-left -->
+  <g transform="translate(46,42)">
+    <circle r="18" fill="#0b182c" stroke="#22d3ee" stroke-opacity="0.5" stroke-width="1.5"/>
+    <polygon points="0,-12 4,0 0,12 -4,0" fill="#22d3ee"/>
+    <polygon points="-12,0 0,-4 12,0 0,4" fill="#38bdf8" opacity="0.55"/>
+    <text y="-21" text-anchor="middle" fill="#7dd3fc" font-family="JetBrains Mono,monospace" font-size="9" font-weight="700">N</text>
+  </g>
+  <text x="612" y="218" text-anchor="end" fill="#64748b" font-family="JetBrains Mono,monospace" font-size="11">DELIVERY PILOT · VALUE MAP</text>
+</svg>
