@@ -71,7 +71,10 @@ function ImageRevealBlock({
     block.verticalRevealStages ? 1 : totalStages,
   );
   const pct = Math.min(100, Math.round((stage / totalStages) * 100));
-  const clipInset = `inset(0 0 ${100 - pct}% 0)`;
+  const isRtl = block.revealDirection === 'right-to-left';
+  const clipInset = isRtl
+    ? `inset(0 0 0 ${100 - pct}%)`
+    : `inset(0 0 ${100 - pct}% 0)`;
 
   return (
     <figure

@@ -82,6 +82,15 @@ slides:
             label: "📄 3 · Repetitive Drafting"
             role: "Weekly reports, proposals & recaps written from scratch ✍️"
             emphasis: true
+      - id: img-7283344b
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1797768445768-gemini_generated_image_0239cbc973362d21.jpeg"
+        alt: "Signal vs Noise"
+        caption: "📡 Signal vs Noise · Azure Gallery ID: img-7283344b (click image or 1/3–3/3 to reveal right → left)"
+        verticalRevealStages: 3
+        revealDirection: right-to-left
+        maxHeightPx: 460
+        align: center
       - id: s02-lens-1
         type: metric-grid
         heading: "📊 Prioritization Lens (1/4)"
@@ -139,6 +148,13 @@ slides:
         duration: 0.55
         ease: power3.out
         presenterCue: "🚩 Recap: All 3 high-value weak links side by side."
+      - id: s02-r-signal-noise
+        targetIds: ["img-7283344b"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.6
+        ease: power3.out
+        presenterCue: "📡 Click 1/3 → 3/3 to reveal Signal vs Noise from right to left (img-7283344b)."
       - id: s02-r-lens-1
         targetIds: ["s02-lens-1"]
         preset: focus-dim-others
