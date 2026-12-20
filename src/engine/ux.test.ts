@@ -289,3 +289,22 @@ describe('ux-fullscreen-wakelock', () => {
     expect(mgr.isHeld()).toBe(false);
   });
 });
+
+describe('ux-auto-dump-slides', () => {
+  const session02 = parsePresentationSource(
+    fs.readFileSync(path.resolve(process.cwd(), 'public/presentations/session-02.yaml'), 'utf-8'),
+    'yaml',
+  ).deck;
+  const cases: [typeof keynote, string][] = [
+    [keynote, 'slide-01-opening'],
+    [keynote, 'slide-07-interactive'],
+    [session02, 's02-fix-and-fly'],
+  ];
+  it.each(cases)('%#: slide has ≥1 clicker-next step with a presenterCue', (deck, slideId) => {
+    const slide = deck.slides.find((s) => s.id === slideId)!;
+    expect(slide.reveals[0].trigger).toBe('auto-after-enter');
+    const clicks = slide.reveals.filter((r) => r.trigger === 'clicker-next');
+    expect(clicks.length).toBeGreaterThanOrEqual(1);
+    for (const r of clicks) expect(r.presenterCue?.length ?? 0).toBeGreaterThan(5);
+  });
+});
