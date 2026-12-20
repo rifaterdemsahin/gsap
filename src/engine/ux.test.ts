@@ -8,6 +8,7 @@ import {
 } from './presentationMachine';
 import { isArmed, pressTwoStep } from './twoStepConfirm';
 import { createWakeLockManager } from './presentMode';
+import { wrapFocusIndex } from './focusTrap';
 import {
   audienceDraftKey,
   loadAudienceDraft,
@@ -347,5 +348,30 @@ describe('ux-audience-answer-feedback', () => {
     await expect(
       withRetry(async () => { throw new Error('down'); }, { sleep: async () => undefined }),
     ).rejects.toThrow('down');
+  });
+});
+
+describe('ux-drawer-a11y', () => {
+  it('wraps Tab focus inside the dialog', () => {
+    expect(wrapFocusIndex(4, 5, false)).toBe(0);
+    expect(wrapFocusIndex(0, 5, true)).toBe(4);
+    expect(wrapFocusIndex(2, 5, false)).toBeNull();
+    expect(wrapFocusIndex(-1, 5, false)).toBe(0);
+    expect(wrapFocusIndex(-1, 0, false)).toBeNull();
+  });
+
+  it('every drawer renders through the shared DrawerPanel dialog shell', () => {
+    const dir = path.resolve(process.cwd(), 'src/components');
+    const drawers = fs.readdirSync(dir).filter((f) => f.endsWith('Drawer.tsx'));
+    expect(drawers.length).toBeGreaterThanOrEqual(12);
+    for (const file of drawers) {
+      const src = fs.readFileSync(path.join(dir, file), 'utf-8');
+      expect(src, file).toContain('<DrawerPanel');
+      expect(src, file).not.toContain('<aside');
+    }
+    const shell = fs.readFileSync(path.join(dir, 'DrawerPanel.tsx'), 'utf-8');
+    expect(shell).toContain('role="dialog"');
+    expect(shell).toContain('aria-modal="true"');
+    expect(shell).toContain('aria-labelledby');
   });
 });

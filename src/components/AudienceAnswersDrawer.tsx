@@ -16,6 +16,7 @@ import {
   type AudienceAnswerRecord,
 } from '../services/audienceAnswersApi';
 import { GsapOrchestrator } from '../engine/gsapOrchestrator';
+import { DrawerPanel } from './DrawerPanel';
 
 interface AudienceAnswersDrawerProps {
   open: boolean;
@@ -137,7 +138,7 @@ export function AudienceAnswersDrawer({
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
-      <aside className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+      <DrawerPanel className="drawer-panel" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
           <div className="drawer-title">
             <MessageSquareText size={18} color="#34d399" />
@@ -242,7 +243,7 @@ export function AudienceAnswersDrawer({
             ))}
           </div>
         </div>
-      </aside>
+      </DrawerPanel>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ShieldCheck, X, RefreshCw, Copy, Check, CheckCircle2, AlertCircle } from 'lucide-react';
+import { DrawerPanel } from './DrawerPanel';
 
 interface AdminDrawerProps {
   open: boolean;
@@ -74,7 +75,7 @@ export function AdminDrawer({ open, onClose }: AdminDrawerProps) {
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
-      <aside
+      <DrawerPanel
         className="drawer-panel"
         style={{ width: 'min(680px, 95vw)' }}
         onClick={(e) => e.stopPropagation()}
@@ -267,7 +268,7 @@ export function AdminDrawer({ open, onClose }: AdminDrawerProps) {
             </div>
           </div>
         </div>
-      </aside>
+      </DrawerPanel>
     </div>
   );
 }

@@ -19,6 +19,7 @@ import {
   type ReviewTag,
   type SlideReview,
 } from '../engine/reviewStore';
+import { DrawerPanel } from './DrawerPanel';
 
 interface PresentationReviewDrawerProps {
   open: boolean;
@@ -127,12 +128,10 @@ export function PresentationReviewDrawer({
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
-      <aside
+      <DrawerPanel
         className="drawer-panel review-drawer-panel"
         style={{ width: 'min(760px, 95vw)' }}
         onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
         aria-label="Presentation Review and Feedback Lab"
       >
         <div className="drawer-header">
@@ -420,7 +419,7 @@ export function PresentationReviewDrawer({
             );
           })}
         </div>
-      </aside>
+      </DrawerPanel>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { Settings, X, Eye, EyeOff, Sparkles, Sliders } from 'lucide-react';
 import { groupShortcuts } from '../engine/shortcuts';
+import { DrawerPanel } from './DrawerPanel';
 
 export interface UiSettings {
   showElementCopyButtons: boolean;
@@ -73,7 +74,7 @@ export function SettingsDrawer({
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
-      <aside className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+      <DrawerPanel className="drawer-panel" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
           <div className="drawer-title">
             <Settings size={18} color="#22d3ee" />
@@ -185,7 +186,7 @@ export function SettingsDrawer({
             ))}
           </div>
         </div>
-      </aside>
+      </DrawerPanel>
     </div>
   );
 }
