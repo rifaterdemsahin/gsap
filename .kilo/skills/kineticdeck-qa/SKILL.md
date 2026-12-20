@@ -14,6 +14,7 @@ A change is not done when it compiles. It is done when the presentation loop sur
 ```bash
 npm test        # 🧪 Vitest — schema, FSM detours, buffer, transcript pacing
 npm run build   # 🏗️ tsc -b strict + Vite production build
+npm run test:decks  # 🎬 every deck end to end — see the presentation-smoke-test skill
 ```
 
 Both must pass with zero errors before commit. Capture the summary line in your response.
