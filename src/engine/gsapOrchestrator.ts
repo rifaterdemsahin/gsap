@@ -219,17 +219,25 @@ export class GsapOrchestrator {
       const incomingTargetSet = new Set(incomingTargets);
 
       if (isSequential) {
-        // Find all block wrappers and cards in the slide
+        // Query ONLY outer block wrappers so GSAP never writes autoAlpha:0 onto inner duplicate [data-block-id] nodes
         const allBlocks = Array.from(
-          container.querySelectorAll<HTMLElement>('[data-block-id]'),
+          container.querySelectorAll<HTMLElement>('.block-wrapper[data-block-id]'),
         );
 
-        // Outgoing elements: all blocks that are NOT part of the incoming target
+        // Outgoing elements: all block wrappers that are NOT part of the incoming target
         const outgoingBlocks = allBlocks.filter(
           (el) =>
             !incomingTargetSet.has(el) &&
             !incomingTargets.some((t) => t.contains(el) || el.contains(t)),
         );
+
+        // Ensure any inner duplicate [data-block-id] inside incoming targets stays visible
+        incomingTargets.forEach((target) => {
+          const nested = target.querySelectorAll<HTMLElement>('[data-block-id]');
+          if (nested.length > 0) {
+            gsap.set(nested, { clearProps: 'opacity,visibility,transform' });
+          }
+        });
 
         // Step 1: Fade out previous blocks immediately and disable pointer events
         if (outgoingBlocks.length > 0) {
@@ -698,7 +706,9 @@ export class GsapOrchestrator {
   ): HTMLElement[] {
     const resolved: HTMLElement[] = [];
     for (const id of targetIds) {
-      const el = container.querySelector<HTMLElement>(`[data-block-id="${id}"]`);
+      const el =
+        container.querySelector<HTMLElement>(`.block-wrapper[data-block-id="${id}"]`) ??
+        container.querySelector<HTMLElement>(`[data-block-id="${id}"]`);
       if (el) resolved.push(el);
     }
     return resolved;

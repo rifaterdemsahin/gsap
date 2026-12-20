@@ -244,22 +244,34 @@ slides:
           payload: "https://www.skool.com/delivery-pilot-8938"
           label: "🎥 Delivery Pilot Skool"
           caption: "Scan for videos"
-      - id: fsm-metrics
+      - id: skool-step-1
         type: metric-grid
-        heading: "✨ Inside Delivery Pilot Skool"
+        heading: "✨ Inside Delivery Pilot Skool (1/4)"
         metrics:
           - label: "🎥 Recorded Videos"
             value: "100%"
             delta: "Every session archived"
             accent: emerald
+      - id: skool-step-2
+        type: metric-grid
+        heading: "✨ Inside Delivery Pilot Skool (2/4)"
+        metrics:
           - label: "🔗 Links & Templates"
             value: "All-in-1"
             delta: "Slides, repos & prompts"
             accent: cyan
+      - id: skool-step-3
+        type: metric-grid
+        heading: "✨ Inside Delivery Pilot Skool (3/4)"
+        metrics:
           - label: "💬 Community Q&A"
             value: "24/7"
             delta: "Peer & mentor feedback"
             accent: violet
+      - id: skool-step-4
+        type: metric-grid
+        heading: "✨ Inside Delivery Pilot Skool (4/4)"
+        metrics:
           - label: "🤝 Sunday Networking"
             value: "13:30 BST"
             delta: "Free cohorts — network together"
@@ -280,15 +292,38 @@ slides:
         ease: power3.out
         presenterCue: "📱 Step 1: Give everyone 15s to scan the Delivery Pilot Skool QR code for all session videos!"
         beatBudgetSec: 25
-      - id: rev-metrics
-        targetIds: ["fsm-metrics"]
+      - id: rev-skool-1
+        targetIds: ["skool-step-1"]
         preset: focus-dim-others
         trigger: clicker-next
-        duration: 0.65
-        stagger: 0.1
-        ease: back.out(1.4)
-        presenterCue: "🎥 Step 2: Highlight the recordings & templates — then ask everyone to network with each other on Skool every Sunday at 13:30 BST in the free cohorts!"
-        beatBudgetSec: 25
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🎥 Step 2/6: 100% Recorded Videos — every session archived."
+        beatBudgetSec: 8
+      - id: rev-skool-2
+        targetIds: ["skool-step-2"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🔗 Step 3/6: All-in-1 Links & Templates — slides, repos & prompts."
+        beatBudgetSec: 8
+      - id: rev-skool-3
+        targetIds: ["skool-step-3"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "💬 Step 4/6: 24/7 Community Q&A — peer & mentor feedback."
+        beatBudgetSec: 8
+      - id: rev-skool-4
+        targetIds: ["skool-step-4"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🤝 Step 5/6: Sunday Networking 13:30 BST — free cohorts!"
+        beatBudgetSec: 10
       - id: rev-image
         targetIds: ["fsm-image"]
         preset: ken-burns
@@ -310,7 +345,7 @@ slides:
   - id: slide-04-dynamic-buffer
     slug: raise-framework
     section: "04 · R.A.I.S.E. Framework 🚀"
-    layout: top-down
+    layout: center-stage
     accent: amber
     transition:
       preset: morph-cut
@@ -326,49 +361,72 @@ slides:
       placeholder: "e.g. Knowing which tasks are safe to automate…"
       maxLength: 400
     blocks:
-      - id: buffer-flow
-        type: architecture-flow
-        heading: "🔥 Breaking Down R.A.I.S.E."
-        nodes:
-          - id: b-ingest
-            label: "⚡ R · Rapid"
-            role: "AI leaps happen in months, not years — adaptability is the #1 superpower 🏃‍♂️💨"
-            emphasis: true
-          - id: b-synth
-            label: "🤖 AI · Artificial Intelligence"
-            role: "Agents, copilots & LLMs are now everyday force multipliers on every project 🛠️"
-            emphasis: true
-          - id: b-validate
-            label: "📈 I · Increases"
-            role: "Speed, scope & quality expectations all climb together across every industry 📊"
-            emphasis: false
-          - id: b-detour
-            label: "🎯 SE · Skills Expectations"
-            role: "Teams now expect AI fluency, critical judgment & rapid prototyping skills 🧠✨"
-            emphasis: true
+      - id: raise-step-1
+        type: callout
+        tone: info
+        title: "⚡ R · Rapid"
+        body: "AI leaps happen in months, not years — adaptability is the #1 superpower 🏃‍♂️💨"
+      - id: raise-step-2
+        type: callout
+        tone: info
+        title: "🤖 AI · Artificial Intelligence"
+        body: "Agents, copilots & LLMs are now everyday force multipliers on every project 🛠️"
+      - id: raise-step-3
+        type: callout
+        tone: info
+        title: "📈 I · Increases"
+        body: "Speed, scope & quality expectations all climb together across every industry 📊"
+      - id: raise-step-4
+        type: callout
+        tone: insight
+        title: "🎯 SE · Skills Expectations"
+        body: "Teams now expect AI fluency, critical judgment & rapid prototyping skills 🧠✨"
       - id: buffer-callout
         type: callout
         tone: dynamic
         title: "💡 The R.A.I.S.E. Takeaway"
         body: "🚀 Rapid AI raises the bar for everyone — the winners are builders who pair human judgment with AI speed! Press Q anytime if you have a live question for our dynamic Q&A buffer. 🎓🔥"
     reveals:
-      - id: rev-buffer-flow
-        targetIds: ["buffer-flow"]
-        preset: stagger-children
+      - id: rev-raise-1
+        targetIds: ["raise-step-1"]
+        preset: fade-up
         trigger: auto-after-enter
-        duration: 0.7
-        stagger: 0.12
+        duration: 0.55
         ease: power3.out
-        presenterCue: "📈 Unpack each letter of R.A.I.S.E.: Rapid AI Increases Skills Expectations."
-        beatBudgetSec: 30
+        presenterCue: "⚡ R · Rapid: AI leaps happen in months, not years."
+        beatBudgetSec: 12
+      - id: rev-raise-2
+        targetIds: ["raise-step-2"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🤖 AI · Artificial Intelligence: everyday force multipliers."
+        beatBudgetSec: 12
+      - id: rev-raise-3
+        targetIds: ["raise-step-3"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "📈 I · Increases: speed, scope & quality expectations climb."
+        beatBudgetSec: 12
+      - id: rev-raise-4
+        targetIds: ["raise-step-4"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🎯 SE · Skills Expectations: AI fluency & rapid prototyping."
+        beatBudgetSec: 12
       - id: rev-buffer-callout
         targetIds: ["buffer-callout"]
-        preset: highlight-pulse
+        preset: focus-dim-others
         trigger: clicker-next
         duration: 0.6
         ease: power2.out
         presenterCue: "💡 Press N to reveal the R.A.I.S.E. takeaway & invite questions!"
-        beatBudgetSec: 35
+        beatBudgetSec: 20
     pacing:
       minDurationSec: 40
       targetDurationSec: 65
@@ -402,9 +460,9 @@ slides:
         type: bullet-list
         heading: "🏗️ Part 1 · Foundations & Agent Architecture (01–05)"
         items:
-          - title: "🤖 01 · What Is a Bot & an Agent — New Ways of Working"
+          - title: "🎥 🤖 01 · What Is a Bot & an Agent — New Ways of Working"
             detail: "Understand the shift from static scripts & chatbots to autonomous, goal-driven AI agents ⚡"
-            tag: "01"
+            tag: "01 🎥"
           - title: "🔍 02 · Identifying Business Bottlenecks & Weak Links"
             detail: "Spot high-friction workflows where AI agents create immediate leverage 🎯"
             tag: "02"
@@ -494,26 +552,26 @@ slides:
           - "💻 Era 2 · People Building Software"
           - "🤝 Era 3 · People + AI Copilots"
           - "🤖 Era 4 · Intelligence & AI Building AI"
-      - id: evolution-flow
-        type: architecture-flow
-        heading: "⚡ How Information Technology Evolved"
-        nodes:
-          - id: evo-1
-            label: "🖥️ 1. Looking Into Screens"
-            role: "Humans manually clicked, typed & stared into monitors to move data 👀⌨️"
-            emphasis: false
-          - id: evo-2
-            label: "🧑‍💻 2. People Building Software"
-            role: "Engineers hand-crafted every rule, screen & integration line by line 🛠️"
-            emphasis: false
-          - id: evo-3
-            label: "🤝 3. People + AI Agents"
-            role: "Humans direct intelligent agents that write, reason & ship at 10× speed ⚡"
-            emphasis: true
-          - id: evo-4
-            label: "🤖 4. AI Building AI"
-            role: "Autonomous intelligence designs, evaluates & improves AI systems while humans set the vision 🚀🌌"
-            emphasis: true
+      - id: evo-step-1
+        type: callout
+        tone: info
+        title: "🖥️ 1. Looking Into Screens"
+        body: "Humans manually clicked, typed & stared into monitors to move data 👀⌨️"
+      - id: evo-step-2
+        type: callout
+        tone: info
+        title: "🧑‍💻 2. People Building Software"
+        body: "Engineers hand-crafted every rule, screen & integration line by line 🛠️"
+      - id: evo-step-3
+        type: callout
+        tone: insight
+        title: "🤝 3. People + AI Agents"
+        body: "Humans direct intelligent agents that write, reason & ship at 10× speed ⚡"
+      - id: evo-step-4
+        type: callout
+        tone: dynamic
+        title: "🤖 4. AI Building AI"
+        body: "Autonomous intelligence designs, evaluates & improves AI systems while humans set the vision 🚀🌌"
       - id: evolution-visual
         type: image
         src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1795815498881-whatsapp-image-2026-11-27-at-21.36.43.jpeg"
@@ -529,15 +587,38 @@ slides:
         ease: power4.out
         presenterCue: "🌍 Frame the big shift: from people staring into screens to AI building AI!"
         beatBudgetSec: 25
-      - id: rev-evolution
-        targetIds: ["evolution-flow"]
+      - id: rev-evo-1
+        targetIds: ["evo-step-1"]
         preset: focus-dim-others
         trigger: clicker-next
-        duration: 0.7
-        stagger: 0.12
+        duration: 0.55
         ease: power3.out
-        presenterCue: "🚀 Press N to animate the 4 eras of IT evolution."
-        beatBudgetSec: 30
+        presenterCue: "🖥️ Era 1: People looking into screens."
+        beatBudgetSec: 10
+      - id: rev-evo-2
+        targetIds: ["evo-step-2"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🧑‍💻 Era 2: People building software."
+        beatBudgetSec: 10
+      - id: rev-evo-3
+        targetIds: ["evo-step-3"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🤝 Era 3: People + AI agents."
+        beatBudgetSec: 10
+      - id: rev-evo-4
+        targetIds: ["evo-step-4"]
+        preset: focus-dim-others
+        trigger: clicker-next
+        duration: 0.55
+        ease: power3.out
+        presenterCue: "🤖 Era 4: AI building AI."
+        beatBudgetSec: 12
       - id: rev-evolution-visual
         targetIds: ["evolution-visual"]
         preset: focus-dim-others
@@ -587,17 +668,17 @@ slides:
       - id: interactive-board
         type: callout
         tone: dynamic
-        title: "🗳️ Answer Board — Register Here"
-        body: "📱 Scan the QR code (or open the answer-board link on your phone), enter your name and answer, and submit. We will reveal everyone's responses live on the presenter screen! ✨"
+        title: "🧠 Quiz Time — Join Live!"
+        body: "📱 Scan the QR code (or open the Quiz Time link on your phone) to join the live quiz right now! ✨"
         qrPosition: bottom
         link:
-          url: "https://kineticdeck-gsap.fly.dev/?mode=audience&deck=https%3A%2F%2Fkineticdeck-gsap.fly.dev%2Fpresentations%2Farchitecture-keynote.yaml&slide=slide-06-closing"
-          label: "🗳️ Open answer board"
+          url: "https://ahaslides-question-time-mobile.fly.dev/quiz.html"
+          label: "🧠 Open Quiz Time"
           copyLabel: "Copy link"
         qrCode:
-          payload: "https://kineticdeck-gsap.fly.dev/?mode=audience&deck=https%3A%2F%2Fkineticdeck-gsap.fly.dev%2Fpresentations%2Farchitecture-keynote.yaml&slide=slide-06-closing"
-          label: "🗳️ Answer board"
-          caption: "Scan to register & answer"
+          payload: "https://ahaslides-question-time-mobile.fly.dev/quiz.html"
+          label: "🧠 Quiz Time"
+          caption: "Scan to join live quiz"
     reveals:
       - id: rev-interactive-hero
         targetIds: ["interactive-hero"]

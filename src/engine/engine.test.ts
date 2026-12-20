@@ -63,8 +63,9 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
     );
     expect(callout?.type).toBe('callout');
     if (callout?.type === 'callout') {
-      expect(callout.qrCode?.payload).toContain('mode=audience');
-      expect(callout.qrCode?.payload).toContain('slide=slide-06-closing');
+      expect(callout.qrCode?.payload).toBe(
+        'https://ahaslides-question-time-mobile.fly.dev/quiz.html',
+      );
       expect(callout.link?.url).toBe(callout.qrCode?.payload);
       expect(callout.link?.copyLabel).toBe('Copy link');
     }
