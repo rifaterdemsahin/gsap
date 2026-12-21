@@ -263,7 +263,10 @@ export class GsapOrchestrator {
                   ? 0.92
                   : reveal.preset === 'ken-burns'
                     ? 1.06
-                    : 1,
+                    : reveal.preset === 'bam-stomp'
+                      ? 2.2
+                      : 1,
+              rotation: reveal.preset === 'bam-stomp' ? -3 : 0,
             });
           }
         }
@@ -522,6 +525,55 @@ export class GsapOrchestrator {
             { autoAlpha: 0, scale: 0.88, y: 12 },
             { autoAlpha: 1, scale: 1, y: 0, stagger: reveal.stagger },
           );
+          break;
+
+        case 'bam-stomp':
+          mFromTo(
+            tl,
+            targets,
+            { autoAlpha: 0, scale: 2.35, rotation: -3, y: -24 },
+            {
+              autoAlpha: 1,
+              scale: 0.94,
+              rotation: 1,
+              y: 4,
+              duration: Math.max(0.2, reveal.duration * 0.42),
+              ease: 'power4.in',
+              stagger: reveal.stagger,
+            },
+          );
+          tl.to(targets, {
+            x: -8,
+            y: 6,
+            rotation: -1.5,
+            scale: 0.97,
+            duration: 0.055,
+            ease: 'power2.out',
+          })
+            .to(targets, {
+              x: 7,
+              y: -3,
+              rotation: 1,
+              scale: 1.03,
+              duration: 0.055,
+              ease: 'power2.out',
+            })
+            .to(targets, {
+              x: -3,
+              y: 2,
+              rotation: -0.4,
+              scale: 0.99,
+              duration: 0.05,
+              ease: 'power2.out',
+            })
+            .to(targets, {
+              x: 0,
+              y: 0,
+              rotation: 0,
+              scale: 1,
+              duration: 0.14,
+              ease: 'elastic.out(1, 0.5)',
+            });
           break;
 
         case 'slide-in-right':

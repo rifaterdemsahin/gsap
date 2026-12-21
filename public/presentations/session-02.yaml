@@ -605,6 +605,34 @@ slides:
         presenterCue: "🧭 Walk through the Solo Founder Delegation Matrix: Live Agents vs Next Sprint Backlog (img-1a8705da)."
     pacing: { minDurationSec: 15, targetDurationSec: 35, maxDurationSec: 60, targetWpm: 140, cuePhrases: ["one person company", "solo builder"] }
 
+  - id: s02-bam-stomp
+    slug: bam-stomp-moment
+    section: "Session 02 · Wake-Up Call 💥"
+    layout: center-stage
+    accent: amber
+    transition: { preset: zoom-depth, duration: 0.55, ease: power4.out }
+    narrative:
+      title: "💥 Wait — Look at What Just Happened!"
+      summary: "Before we talk about I → T → X transformation, take a hard look at this shift."
+      speakerNotes: "Pause for effect as img-dc1ccb39 slams onto the screen with the bam-stomp animation, then bridge into the I → T → X transformation slide."
+    blocks:
+      - id: img-dc1ccb39
+        type: image
+        src: "https://dpprojects.blob.core.windows.net/kineticdeck-media/1797846743019-whatsapp-image-2026-12-21-at-09.50.43.jpeg"
+        alt: "Impact visual before I to T to X transformation"
+        caption: "💥 Bam! · Azure Gallery ID: img-dc1ccb39"
+        maxHeightPx: 540
+        align: center
+    reveals:
+      - id: r-bam-stomp-img
+        targetIds: ["img-dc1ccb39"]
+        preset: bam-stomp
+        trigger: auto-after-enter
+        duration: 0.65
+        ease: power4.out
+        presenterCue: "💥 BAM STOMP! Let the image land hard, pause 3 seconds, then advance to I → T → X."
+    pacing: { minDurationSec: 15, targetDurationSec: 30, maxDurationSec: 60, targetWpm: 135, cuePhrases: ["bam", "transformation"] }
+
   - id: s02-transformation-i-t-x
     slug: transformation-i-t-x
     section: "Session 02 · Transformation ✨"

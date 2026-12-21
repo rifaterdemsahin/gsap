@@ -26,6 +26,7 @@ export const RevealPresetSchema = z.enum([
   'counter-roll',
   'ken-burns',
   'fade-in-out',
+  'bam-stomp',
 ]);
 
 export const EaseTokenSchema = z.enum([
