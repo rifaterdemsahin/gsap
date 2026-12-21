@@ -21,6 +21,13 @@ import {
 } from 'lucide-react';
 import type { PresentationDeck } from './schema/presentationSchema';
 import {
+  buildDeepLinkUrl,
+  normalizeDeckUrl,
+  parseDeepLinkParams,
+  resolveRevealIndex,
+  resolveSlideIndex,
+} from './engine/urlDeepLink';
+import {
   describeLoadError,
   loadPresentationFromUrl,
   type LoadErrorSummary,
@@ -408,53 +415,79 @@ export function App() {
     return { ...deck, slides: ordered };
   };
 
-  const loadDeckUrl = useCallback(async (url: string, restoreSlideIndex?: number) => {
-    try {
-      setLoadError(null);
-      const result = await loadPresentationFromUrl(url);
-      defaultDeckSlidesRef.current = result.deck.slides;
-      let orderedDeck = result.deck;
+  const loadDeckUrl = useCallback(
+    async (
+      url: string,
+      restoreSlideIndex?: number,
+      restoreSlideParam?: string,
+      restoreStep?: number,
+    ) => {
       try {
-        const res = await fetch(
-          `/api/slide-order?deckId=${encodeURIComponent(result.deck.meta.id)}`,
-          { cache: 'no-store' },
-        );
-        if (res.ok) {
-          const data = (await res.json()) as { order?: string[] | null };
-          if (Array.isArray(data.order) && data.order.length > 0) {
-            orderedDeck = applySlideOrder(result.deck, data.order);
-            setSlideOrderStatus('Loaded from Azure');
+        setLoadError(null);
+        const result = await loadPresentationFromUrl(url);
+        defaultDeckSlidesRef.current = result.deck.slides;
+        let orderedDeck = result.deck;
+        try {
+          const res = await fetch(
+            `/api/slide-order?deckId=${encodeURIComponent(result.deck.meta.id)}`,
+            { cache: 'no-store' },
+          );
+          if (res.ok) {
+            const data = (await res.json()) as { order?: string[] | null };
+            if (Array.isArray(data.order) && data.order.length > 0) {
+              orderedDeck = applySlideOrder(result.deck, data.order);
+              setSlideOrderStatus('Loaded from Azure');
+            } else {
+              setSlideOrderStatus(null);
+            }
+          }
+        } catch {
+          setSlideOrderStatus(null);
+        }
+        setActiveFormat(result.format);
+        setActiveDeckUrl(url);
+        setDeckSourcePath(url.replace(/^\.\//, 'public/'));
+        dispatch({ type: 'INIT', deck: orderedDeck });
+
+        const targetSlideIdx = restoreSlideParam
+          ? resolveSlideIndex(orderedDeck, restoreSlideParam)
+          : typeof restoreSlideIndex === 'number' && restoreSlideIndex > 0
+            ? Math.min(restoreSlideIndex, orderedDeck.slides.length - 1)
+            : 0;
+
+        if (orderedDeck.slides.length > 0 && (targetSlideIdx > 0 || typeof restoreStep === 'number')) {
+          const targetSlide = orderedDeck.slides[targetSlideIdx];
+          const targetRevealIdx = resolveRevealIndex(targetSlide, restoreStep);
+          if (typeof targetRevealIdx === 'number') {
+            dispatch({
+              type: 'RESTORE_POSITION',
+              slideIndex: targetSlideIdx,
+              revealIndex: targetRevealIdx,
+            });
           } else {
-            setSlideOrderStatus(null);
+            dispatch({ type: 'GOTO_SLIDE', slideIndex: targetSlideIdx });
           }
         }
-      } catch {
-        setSlideOrderStatus(null);
+      } catch (err) {
+        setLoadError({
+          ...describeLoadError(url, err),
+          url,
+          slideIndex: restoreSlideIndex,
+        });
       }
-      setActiveFormat(result.format);
-      setActiveDeckUrl(url);
-      setDeckSourcePath(url.replace(/^\.\//, 'public/'));
-      dispatch({ type: 'INIT', deck: orderedDeck });
-      if (
-        typeof restoreSlideIndex === 'number' &&
-        restoreSlideIndex > 0 &&
-        orderedDeck.slides.length > 0
-      ) {
-        const clamped = Math.min(restoreSlideIndex, orderedDeck.slides.length - 1);
-        dispatch({ type: 'GOTO_SLIDE', slideIndex: clamped });
-      }
-    } catch (err) {
-      setLoadError({
-        ...describeLoadError(url, err),
-        url,
-        slideIndex: restoreSlideIndex,
-      });
-    }
-  }, []);
+    },
+    [],
+  );
 
   useEffect(() => {
+    const deepLink = parseDeepLinkParams(window.location.search);
     const saved = loadSavedPosition();
-    if (saved) {
+    if (deepLink.deck || deepLink.slide || typeof deepLink.step === 'number') {
+      const targetDeckUrl = deepLink.deck
+        ? normalizeDeckUrl(deepLink.deck)
+        : saved?.deckUrl || DEFAULT_DECK_URL;
+      void loadDeckUrl(targetDeckUrl, undefined, deepLink.slide, deepLink.step);
+    } else if (saved) {
       void loadDeckUrl(saved.deckUrl, saved.slideIndex);
     } else {
       void loadDeckUrl(DEFAULT_DECK_URL);
@@ -469,7 +502,7 @@ export function App() {
       });
   }, [loadDeckUrl]);
 
-  // Remember active deck and slide index across browser refreshes
+  // Remember active deck and slide index across browser refreshes & sync URL deep-link
   useEffect(() => {
     if (!state || state.phase === 'DYNAMIC_SHOW_BUFFER') return;
     try {
@@ -480,10 +513,23 @@ export function App() {
           slideIndex: state.slideIndex,
         }),
       );
+      const slide = state.deck.slides[state.slideIndex];
+      if (slide) {
+        const step = state.revealIndex >= 0 ? state.revealIndex + 1 : undefined;
+        const nextUrl = buildDeepLinkUrl(
+          window.location.href,
+          activeDeckUrl,
+          slide.id,
+          step,
+        );
+        if (nextUrl !== window.location.href) {
+          window.history.replaceState(null, '', nextUrl);
+        }
+      }
     } catch {
       // Ignore storage quota / private mode errors
     }
-  }, [activeDeckUrl, state?.slideIndex, state?.phase]);
+  }, [activeDeckUrl, state?.deck.slides, state?.slideIndex, state?.revealIndex, state?.phase]);
 
   // Live presentation clock & relative update timestamp refresh
   useEffect(() => {
