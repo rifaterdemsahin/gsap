@@ -59,6 +59,11 @@ export const RevealTriggerSchema = z.object({
   id: z.string().min(1),
   /** Matches `data-block-id` on visual elements rendered in the slide. */
   targetIds: z.array(z.string().min(1)).min(1),
+  /**
+   * Shows only the first N items (flow nodes, bullets, metrics) of the target
+   * blocks, so consecutive reveals can build one block up item by item.
+   */
+  visibleItems: z.number().int().positive().optional(),
   preset: RevealPresetSchema.default('fade-up'),
   trigger: TriggerSourceSchema.default('clicker-next'),
   duration: z.number().positive().max(10).default(0.65),

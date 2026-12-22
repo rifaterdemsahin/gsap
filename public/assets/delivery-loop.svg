@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 230" width="860" height="230" role="img" aria-label="Delivery loop: big screen, pilot's machine, the room, your phone, then repeat with the next concept">
+  <defs>
+    <linearGradient id="dlbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071522"/>
+      <stop offset="100%" stop-color="#0b242e"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="858" height="228" rx="18" fill="url(#dlbg)" stroke="#34d399" stroke-opacity="0.4" stroke-width="2"/>
+  <!-- Forward arrows -->
+  <g stroke-width="3" stroke-linecap="round">
+    <path d="M160 68 H264" stroke="#38bdf8"/><polygon points="264,61 276,68 264,75" fill="#38bdf8"/>
+    <path d="M372 68 H476" stroke="#a78bfa"/><polygon points="476,61 488,68 476,75" fill="#a78bfa"/>
+    <path d="M584 68 H688" stroke="#fbbf24"/><polygon points="688,61 700,68 688,75" fill="#fbbf24"/>
+  </g>
+  <!-- Return arrow -->
+  <path d="M752 160 V174 Q752 192 734 192 H126 Q108 192 108 174 V170" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/>
+  <polygon points="101,170 108,158 115,170" fill="#34d399"/>
+  <!-- 1 Big screen -->
+  <g fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="68" y="38" width="80" height="50" rx="6" fill="#0f172a"/>
+    <path d="M108 88 V104 M90 104 H126 M82 74 L98 60 L112 68 L132 50"/>
+  </g>
+  <!-- 2 Laptop -->
+  <g fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="288" y="40" width="64" height="46" rx="6" fill="#0f172a"/>
+    <path d="M278 100 H362 L354 88 H286 Z" fill="#1e1b4b"/>
+    <path d="M308 54 L299 63 L308 72 M332 54 L341 63 L332 72"/>
+  </g>
+  <!-- 3 Question -->
+  <g fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M506 36 H566 Q574 36 574 44 V82 Q574 90 566 90 H540 L524 104 V90 H506 Q498 90 498 82 V44 Q498 36 506 36 Z" fill="#0f172a"/>
+    <path d="M527 54 Q528 46 537 46 Q546 46 546 55 Q546 61 536 65 V69"/>
+    <circle cx="536" cy="78" r="1.5" fill="#fbbf24"/>
+  </g>
+  <!-- 4 Phone -->
+  <g fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="731" y="32" width="42" height="72" rx="8" fill="#0f172a"/>
+    <path d="M742 65 L750 73 L763 57"/>
+    <path d="M748 95 H756"/>
+  </g>
+  <g text-anchor="middle" font-family="Inter,system-ui,sans-serif">
+    <g fill="#e2e8f0" font-size="16" font-weight="700">
+      <text x="108" y="128">Big screen</text>
+      <text x="320" y="128">Pilot's machine</text>
+      <text x="536" y="128">The room</text>
+      <text x="752" y="128">Your phone</text>
+    </g>
+    <g fill="#94a3b8" font-size="13.5">
+      <text x="108" y="147">You see the idea</text>
+      <text x="320" y="147">You see it for real</text>
+      <text x="536" y="147">You think it through</text>
+      <text x="752" y="147">You do it yourself</text>
+    </g>
+    <rect x="322" y="177" width="216" height="30" rx="15" fill="#0b242e"/>
+    <text x="430" y="197" fill="#6ee7b7" font-size="15" font-weight="700">Next concept, same loop</text>
+  </g>
+</svg>
