@@ -989,6 +989,10 @@ body,
   [data-block-id='deliver-flow'] .flow-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
+  [data-block-id='deliver-flow'] .flow-node-title {
+    justify-content: center;
+  }
 }
 
 .flow-node {
