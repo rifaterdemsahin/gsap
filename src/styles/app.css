@@ -1312,6 +1312,7 @@ body,
 .block-wrapper[data-block-id^='evo-step-'] .callout-card,
 .block-wrapper[data-block-id^='s02-sig-'] .callout-card,
 .block-wrapper[data-block-id^='ikigai-step-'] .callout-card,
+.block-wrapper[data-block-id^='why-'] .callout-card,
 .block-wrapper[data-block-id^='cicd-step-'] .callout-card,
 .block-wrapper[data-block-id='fix-fly-callout'] .callout-card {
   width: 100%;
@@ -1327,6 +1328,7 @@ body,
 .block-wrapper[data-block-id^='evo-step-'] .callout-content,
 .block-wrapper[data-block-id^='s02-sig-'] .callout-content,
 .block-wrapper[data-block-id^='ikigai-step-'] .callout-content,
+.block-wrapper[data-block-id^='why-'] .callout-content,
 .block-wrapper[data-block-id^='cicd-step-'] .callout-content,
 .block-wrapper[data-block-id='fix-fly-callout'] .callout-content {
   width: 100%;
@@ -1339,6 +1341,7 @@ body,
 .block-wrapper[data-block-id^='evo-step-'] .callout-title,
 .block-wrapper[data-block-id^='s02-sig-'] .callout-title,
 .block-wrapper[data-block-id^='ikigai-step-'] .callout-title,
+.block-wrapper[data-block-id^='why-'] .callout-title,
 .block-wrapper[data-block-id^='cicd-step-'] .callout-title,
 .block-wrapper[data-block-id='fix-fly-callout'] .callout-title {
   font-size: clamp(30px, 4vw, 52px);
@@ -1351,6 +1354,7 @@ body,
 .block-wrapper[data-block-id^='evo-step-'] .callout-body,
 .block-wrapper[data-block-id^='s02-sig-'] .callout-body,
 .block-wrapper[data-block-id^='ikigai-step-'] .callout-body,
+.block-wrapper[data-block-id^='why-'] .callout-body,
 .block-wrapper[data-block-id^='cicd-step-'] .callout-body,
 .block-wrapper[data-block-id='fix-fly-callout'] .callout-body {
   font-size: clamp(20px, 2.3vw, 29px);
