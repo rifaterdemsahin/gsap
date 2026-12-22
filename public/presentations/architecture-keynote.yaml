@@ -1,7 +1,7 @@
 schemaVersion: "1.0"
 meta:
   id: kinetic-architecture-keynote
-  version: "1.3.2"
+  version: "1.3.3"
   title: "🎓 Cambridge AI Academy · Kinetic Presentation"
   subtitle: "Welcome & Networking · Decoupled Narrative Schemas, GSAP Timelines & Live LLM Show Buffers"
   author: "Cambridge AI Academy"
@@ -322,13 +322,16 @@ slides:
       - id: ikigai-step-3
         type: callout
         tone: dynamic
-        title: "🧭 My Ikigai"
-        body: "Build AI • Fix AI • Make it simple to adapt — empowering people to turn massive disruption into meaningful opportunity. 🚀"
+        title: "🧭 Let's Find Everyone's Ikigai"
+        body: |-
+          💙 What do you love?  •  🛠️ What are you good at?
+          🌍 What do people want?  •  💷 What pays you?
+          👇 Here is mine. What is yours?
       - id: ikigai-core-svg
         type: image
         src: "./assets/ikigai-core.svg"
-        alt: "Ikigai 4-circle purpose diagram"
-        maxHeightPx: 220
+        alt: "My ikigai: I love building, I am good at fixing things, people want meaningful jobs, and I get paid for high tech"
+        maxHeightPx: 290
         align: center
     reveals:
       - id: rev-ikigai-1
@@ -353,7 +356,7 @@ slides:
         trigger: clicker-next
         duration: 0.55
         ease: power3.out
-        presenterCue: "🧭 Step 3/3: Ikigai takeaway — turning disruption into opportunity."
+        presenterCue: "🧭 Step 3/3: Share your ikigai, then ask everyone to find theirs with the 4 questions."
         beatBudgetSec: 15
     pacing:
       minDurationSec: 25
@@ -399,12 +402,18 @@ slides:
         type: callout
         tone: info
         title: "🎯 Our Mission"
-        body: "Help people keep pace as Rapid AI increases skills expectations — turning fast change into hands-on confidence. 🧠✨"
+        body: |-
+          📈 Rapid AI increases skills expectations.
+          🏃 We help people keep pace.
+          🧠 Fast change becomes hands-on confidence. ✨
       - id: why-vision-callout
         type: callout
         tone: dynamic
         title: "🌅 Our Vision"
-        body: "High-Tech, High-Touch self-learning is the key: modern AI tools paired with real mentors, peer feedback, and live community practice. 🤝🚀"
+        body: |-
+          🔑 High-Tech, High-Touch self-learning is the key.
+          🤖 High-Tech: modern AI tools.
+          🤝 High-Touch: mentors, peers and live practice. 🚀
     reveals:
       - id: rev-why-hero
         targetIds: ["why-hero"]
@@ -465,7 +474,10 @@ slides:
         type: callout
         tone: info
         title: "🎓 Join Delivery Pilot on Skool — All Videos Hosted Here! 🎥"
-        body: "🔗 https://www.skool.com/delivery-pilot-8938  •  📺 Rewatch tonight's full recording, download templates, ask questions, and share what you build with the Cambridge AI Academy community! 🚀✨"
+        body: |-
+          📺 Rewatch tonight's full recording.
+          📥 Download the templates.
+          💬 Ask questions and share what you build! 🚀
         qrPosition: bottom
         link:
           url: "https://www.skool.com/delivery-pilot-8938"
@@ -664,7 +676,7 @@ slides:
         type: callout
         tone: dynamic
         title: "💡 The R.A.I.S.E. Takeaway"
-        body: "🚀 Rapid AI raises the bar for everyone — the winners are builders who pair human judgment with AI speed! Press Q anytime if you have a live question for our dynamic Q&A buffer. 🎓🔥"
+        body: "🚀 Rapid AI raises the bar for everyone — the winners are builders who pair human judgment with AI speed! 🎓🔥"
     reveals:
       - id: rev-raise-1
         targetIds: ["raise-step-1"]
@@ -704,7 +716,7 @@ slides:
         trigger: clicker-next
         duration: 0.6
         ease: power2.out
-        presenterCue: "💡 Press N to reveal the R.A.I.S.E. takeaway & invite questions!"
+        presenterCue: "💡 Press N to reveal the R.A.I.S.E. takeaway!"
         beatBudgetSec: 20
     pacing:
       minDurationSec: 40
@@ -812,9 +824,9 @@ slides:
       duration: 0.7
       ease: power4.out
     narrative:
-      title: "🌍 The Evolution of IT: From Staring at Screens to AI Building AI"
+      title: "🌍 The Evolution of IT: From Staring at Screens to Singularity with AI"
       summary: "🚀 Information technology has shifted from humans manually operating screens to autonomous intelligence building the next generation of AI! 🧠✨"
-      speakerNotes: "Walk through the historic shift: first people stared into screens, then people built software, then people partnered with AI, and now intelligent AI systems are building AI themselves!"
+      speakerNotes: "Walk through the historic shift: first people stared into screens, then people built software, then people partnered with AI, and now we are heading to singularity with AI, where AI systems build AI themselves!"
     audienceQuestion:
       id: q-evolution-handover
       prompt: "🤖 What is the first workflow you would hand over to an AI agent — and what would you keep human?"
@@ -831,13 +843,13 @@ slides:
       - id: closing-hero
         type: hero
         eyebrow: "🌍 EVOLUTION OF INFORMATION TECHNOLOGY · THE GREAT SHIFT"
-        headline: "👀 From Looking Into Screens → 🤖 AI Building AI"
+        headline: "👀 From Looking Into Screens → 🤖 Singularity with AI"
         subheadline: "We moved from humans manually operating computers, to humans writing code, to intelligent AI systems designing, testing, and building AI themselves! 🚀🧠✨"
         badges:
           - "🖥️ Era 1 · People Looking Into Screens"
           - "💻 Era 2 · People Building Software"
           - "🤝 Era 3 · People + AI Copilots"
-          - "🤖 Era 4 · Intelligence & AI Building AI"
+          - "🤖 Era 4 · Singularity with AI"
       - id: evo-step-1
         type: callout
         tone: info
@@ -856,7 +868,7 @@ slides:
       - id: evo-step-4
         type: callout
         tone: dynamic
-        title: "🤖 4. AI Building AI"
+        title: "🤖 4. Singularity with AI"
         body: "Autonomous intelligence designs, evaluates & improves AI systems while humans set the vision 🚀🌌"
       - id: evolution-visual
         type: image
@@ -879,7 +891,7 @@ slides:
         trigger: clicker-next
         duration: 0.75
         ease: power4.out
-        presenterCue: "🌍 Frame the big shift: from people staring into screens to AI building AI!"
+        presenterCue: "🌍 Frame the big shift: from people staring into screens to singularity with AI!"
         beatBudgetSec: 25
       - id: rev-evo-1
         targetIds: ["evo-step-1"]
@@ -911,7 +923,7 @@ slides:
         trigger: clicker-next
         duration: 0.55
         ease: power3.out
-        presenterCue: "🤖 Era 4: AI building AI."
+        presenterCue: "🤖 Era 4: Singularity with AI, where AI builds AI."
         beatBudgetSec: 12
       - id: rev-evolution-visual
         targetIds: ["evolution-visual"]
@@ -941,7 +953,7 @@ slides:
       ease: power3.out
     narrative:
       title: "🔄 How We Are Going to Deliver Tonight"
-      summary: "Tell & Show → Delivery Pilot demos live on their machine → We ask a question → You apply it on your phone."
+      summary: "Tell & Show → Delivery Pilot demos live on their machine → You do it in the real world with agents → The Instructing Pilot sends a question to your phone."
       speakerNotes: "Walk through the 4-step live delivery loop so everyone knows the rhythm before the quizzes and live demos begin."
     audienceQuestion:
       id: q-delivery-loop
@@ -958,7 +970,7 @@ slides:
         badges:
           - "1️⃣ Tell & Show"
           - "2️⃣ Live on Machine"
-          - "3️⃣ Question & Phone"
+          - "3️⃣ Do It → 4️⃣ Phone"
       - id: deliver-flow
         type: architecture-flow
         heading: "🔁 Our Delivery Loop — 4 Steps"
@@ -972,17 +984,17 @@ slides:
             role: "A Delivery Pilot shows how they apply it in the real world on their own machine 🛠️"
             emphasis: true
           - id: del-3
-            label: "❓ 3 · Ask a Question"
-            role: "We challenge the room with a practical question tied to real workflows 🎯"
+            label: "🛠️ 3 · Do"
+            role: "Apply it in the real world with a swipe, working with agents in real time ⚡"
             emphasis: true
           - id: del-4
             label: "📱 4 · Apply on Your Phone"
-            role: "You apply the idea and respond live right from your mobile phone! 🚀"
+            role: "The Instructing Pilot sends the question with Q, and you answer on your phone 🚀"
             emphasis: true
       - id: deliver-loop-svg
         type: image
         src: "./assets/delivery-loop.svg"
-        alt: "Diagram: the delivery loop moves from the big screen to the pilot's machine, to the room, to your phone, then repeats with the next concept"
+        alt: "Diagram: the delivery loop moves from the big screen to the pilot's machine, to the real world with agents, to your phone, then repeats with the next concept"
         maxHeightPx: 230
         align: center
     reveals:
@@ -1019,7 +1031,7 @@ slides:
         trigger: clicker-next
         duration: 0.55
         ease: power3.out
-        presenterCue: "❓ Step 3/4: Ask a practical question to the audience."
+        presenterCue: "🛠️ Step 3/4: Do. Everyone applies it in the real world with a swipe, with agents in real time."
         beatBudgetSec: 10
       - id: rev-deliver-4
         targetIds: ["deliver-flow"]
@@ -1028,7 +1040,7 @@ slides:
         trigger: clicker-next
         duration: 0.55
         ease: power3.out
-        presenterCue: "📱 Step 4/4: Audience applies it live on their mobile phone!"
+        presenterCue: "📱 Step 4/4: The Instructing Pilot presses Q to send the question; the room answers by phone!"
         beatBudgetSec: 10
       - id: rev-deliver-loop
         targetIds: ["deliver-flow", "deliver-loop-svg"]
@@ -1037,7 +1049,7 @@ slides:
         trigger: clicker-next
         duration: 0.6
         ease: power3.out
-        presenterCue: "🔁 Recap with the diagram: screen, machine, room, phone, then the same loop for the next concept!"
+        presenterCue: "🔁 Recap with the diagram: screen, machine, real world, phone, then the same loop for the next concept!"
         beatBudgetSec: 20
     pacing:
       minDurationSec: 25

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 230" width="860" height="230" role="img" aria-label="Delivery loop: big screen, pilot's machine, the room, your phone, then repeat with the next concept">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 230" width="860" height="230" role="img" aria-label="Delivery loop: big screen, pilot's machine, real world with agents, your phone, then repeat with the next concept">
   <defs>
     <linearGradient id="dlbg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#071522"/>
@@ -26,11 +26,13 @@
     <path d="M278 100 H362 L354 88 H286 Z" fill="#1e1b4b"/>
     <path d="M308 54 L299 63 L308 72 M332 54 L341 63 L332 72"/>
   </g>
-  <!-- 3 Question -->
+  <!-- 3 Agent -->
   <g fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M506 36 H566 Q574 36 574 44 V82 Q574 90 566 90 H540 L524 104 V90 H506 Q498 90 498 82 V44 Q498 36 506 36 Z" fill="#0f172a"/>
-    <path d="M527 54 Q528 46 537 46 Q546 46 546 55 Q546 61 536 65 V69"/>
-    <circle cx="536" cy="78" r="1.5" fill="#fbbf24"/>
+    <path d="M536 46 V34"/>
+    <circle cx="536" cy="31" r="3" fill="#fbbf24"/>
+    <rect x="502" y="46" width="68" height="56" rx="12" fill="#0f172a"/>
+    <path d="M525 88 Q536 95 547 88"/>
+    <circle cx="523" cy="69" r="3.5" fill="#fbbf24"/><circle cx="549" cy="69" r="3.5" fill="#fbbf24"/>
   </g>
   <!-- 4 Phone -->
   <g fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -42,14 +44,14 @@
     <g fill="#e2e8f0" font-size="16" font-weight="700">
       <text x="108" y="128">Big screen</text>
       <text x="320" y="128">Pilot's machine</text>
-      <text x="536" y="128">The room</text>
+      <text x="536" y="128">Real world</text>
       <text x="752" y="128">Your phone</text>
     </g>
     <g fill="#94a3b8" font-size="13.5">
       <text x="108" y="147">You see the idea</text>
       <text x="320" y="147">You see it for real</text>
-      <text x="536" y="147">You think it through</text>
-      <text x="752" y="147">You do it yourself</text>
+      <text x="536" y="147">You do it with agents</text>
+      <text x="752" y="147">You answer the question</text>
     </g>
     <rect x="322" y="177" width="216" height="30" rx="15" fill="#0b242e"/>
     <text x="430" y="197" fill="#6ee7b7" font-size="15" font-weight="700">Next concept, same loop</text>
