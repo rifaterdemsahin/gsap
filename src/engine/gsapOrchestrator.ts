@@ -271,6 +271,16 @@ export class GsapOrchestrator {
           }
         }
       });
+
+      const active = reveals[activeRevealIndex];
+      if (active?.visibleItems !== undefined) {
+        const { shown, hidden } = this.splitItems(
+          this.resolveTargets(container, active.targetIds),
+          active.visibleItems,
+        );
+        gsap.set(shown, { autoAlpha: 1, y: 0 });
+        gsap.set(hidden, { autoAlpha: 0, y: 14 });
+      }
     };
 
     if (this.ctx) {
@@ -421,11 +431,44 @@ export class GsapOrchestrator {
           );
         }
 
+        // Item-by-item build: a block already on screen stays put and only its items change.
+        let enteringTargets = incomingTargets;
+        if (incomingReveal?.visibleItems !== undefined) {
+          const previousReveal = slide.reveals[fromRevealIndex];
+          const onScreen = new Set(
+            previousReveal
+              ? this.resolveTargets(container, previousReveal.targetIds)
+              : [],
+          );
+          const staying = incomingTargets.filter((t) => onScreen.has(t));
+          enteringTargets = incomingTargets.filter((t) => !onScreen.has(t));
+
+          const items = this.splitItems(staying, incomingReveal.visibleItems);
+          const itemTween = {
+            duration: Math.max(0.4, incomingReveal.duration),
+            ease: incomingReveal.ease,
+            overwrite: 'auto' as const,
+          };
+          if (items.shown.length > 0) {
+            mTo(tl, items.shown, { autoAlpha: 1, y: 0, ...itemTween }, 0);
+          }
+          if (items.hidden.length > 0) {
+            mTo(tl, items.hidden, { autoAlpha: 0, y: 14, ...itemTween }, 0);
+          }
+
+          const entering = this.splitItems(
+            enteringTargets,
+            incomingReveal.visibleItems,
+          );
+          gsap.set(entering.shown, { autoAlpha: 1, y: 0 });
+          gsap.set(entering.hidden, { autoAlpha: 0, y: 14 });
+        }
+
         // Step 2: Fade in incoming blocks into center stage cleanly
-        if (incomingTargets.length > 0 && incomingReveal) {
+        if (enteringTargets.length > 0 && incomingReveal) {
           mFromTo(
             tl,
-            incomingTargets,
+            enteringTargets,
             {
               autoAlpha: 0,
               scale: 0.94,
@@ -931,6 +974,23 @@ export class GsapOrchestrator {
       this.ctx.revert();
       this.ctx = null;
     }
+  }
+
+  /** Splits the `[data-stagger-item]` children of each block at `visibleItems`. */
+  private splitItems(
+    blocks: HTMLElement[],
+    visibleItems: number,
+  ): { shown: HTMLElement[]; hidden: HTMLElement[] } {
+    const shown: HTMLElement[] = [];
+    const hidden: HTMLElement[] = [];
+    for (const block of blocks) {
+      block
+        .querySelectorAll<HTMLElement>('[data-stagger-item]')
+        .forEach((item, index) => {
+          (index < visibleItems ? shown : hidden).push(item);
+        });
+    }
+    return { shown, hidden };
   }
 
   private resolveTargets(

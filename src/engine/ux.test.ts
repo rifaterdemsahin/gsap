@@ -315,7 +315,7 @@ describe('ux-auto-dump-slides', () => {
     'yaml',
   ).deck;
   const cases: [typeof keynote, string][] = [
-    [keynote, 'slide-01-opening'],
+    // slide-01-opening is exempt: the presenter asked for its callout on the first screen.
     [keynote, 'slide-07-interactive'],
     [session02, 's02-fix-and-fly'],
   ];

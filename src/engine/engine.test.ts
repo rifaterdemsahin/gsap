@@ -82,7 +82,7 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
     }
   });
 
-  it('auto-reveals the opening callout with a simplified start countdown', () => {
+  it('shows the opening callout on the welcome screen with a simplified start countdown', () => {
     const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
     const opening = deck.slides[0];
     const callout = opening.blocks.find(
@@ -93,9 +93,21 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
       expect(callout.countdown?.seconds).toBe(300);
       expect(callout.countdown?.label.length).toBeGreaterThan(3);
     }
-    const reveal = opening.reveals.find((item) => item.id === 'rev-callout');
-    // ux-auto-dump-slides: the countdown callout is one click after the welcome hero.
-    expect(reveal?.trigger).toBe('clicker-next');
+    // Presenter feedback: welcome, Wi-Fi QR and countdown share the first screen.
+    expect(opening.reveals).toHaveLength(1);
+    expect(opening.reveals[0].trigger).toBe('auto-after-enter');
+    expect(opening.reveals[0].targetIds).toEqual(['hero-main', 'opening-callout']);
+  });
+
+  it('builds the delivery loop one step at a time, then adds the diagram below', () => {
+    const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
+    const slide = deck.slides.find((s) => s.id === 'slide-06b-how-we-deliver')!;
+    const build = slide.reveals.filter((r) => r.targetIds.includes('deliver-flow'));
+    expect(build.map((r) => r.visibleItems)).toEqual([1, 2, 3, 4, 4]);
+    expect(build.every((r) => r.trigger === 'clicker-next')).toBe(true);
+    expect(build.filter((r) => r.targetIds.includes('deliver-loop-svg'))).toEqual([
+      slide.reveals.at(-1),
+    ]);
   });
 
   it('supports ken-burns reveals on image blocks', () => {
@@ -135,7 +147,7 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
   });
 
   it('rejects reveal triggers referencing non-existent block IDs', () => {
-    const broken = keynoteYaml.replace('targetIds: ["hero-main"]', 'targetIds: ["missing-block"]');
+    const broken = keynoteYaml.replace('targetIds: ["hero-main", "opening-callout"]', 'targetIds: ["missing-block"]');
     expect(() => parsePresentationSource(broken, 'yaml')).toThrow(
       /referential integrity/i,
     );
@@ -201,12 +213,15 @@ describe('Presentation Finite State Machine & Non-Destructive Detours', () => {
   it('advances progressive reveals, transitions slides, and cleanly returns from dynamic LLM detours', () => {
     const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
     let state = createInitialPresentationState(deck, 1000);
-
-    // Slide 0 auto-reveals the hero; one click brings in the start-countdown callout
     expect(state.slideIndex).toBe(0);
     expect(state.revealIndex).toBe(0);
+
+    // One click reveals the next step of a multi-step slide
+    const slideIndex = deck.slides.findIndex((s) => s.id === 'slide-02-architecture');
+    state = presentationReducer(state, { type: 'GOTO_SLIDE', slideIndex, nowMs: 3000 });
+    expect(state.revealIndex).toBe(0);
     state = presentationReducer(state, { type: 'NEXT', nowMs: 4000 });
-    expect(state.slideIndex).toBe(0);
+    expect(state.slideIndex).toBe(slideIndex);
     expect(state.revealIndex).toBe(1);
 
     // Inject a dynamic LLM Show detour mid-presentation
@@ -230,7 +245,7 @@ describe('Presentation Finite State Machine & Non-Destructive Detours', () => {
 
     expect(state.phase).toBe('DYNAMIC_SHOW_BUFFER');
     expect(getActiveSlide(state).id).toBe('dynamic-show-q-test-1');
-    expect(state.returnCheckpoint).toEqual({ slideIndex: 0, revealIndex: 1 });
+    expect(state.returnCheckpoint).toEqual({ slideIndex, revealIndex: 1 });
     expect(getActiveRevealIndex(state)).toBe(0);
 
     // Advance inside dynamic show -> reveal 1
@@ -241,7 +256,7 @@ describe('Presentation Finite State Machine & Non-Destructive Detours', () => {
     // Advance past final reveal of dynamic show -> restores exact main deck checkpoint!
     state = presentationReducer(state, { type: 'NEXT', nowMs: 16000 });
     expect(state.phase).toBe('PRESENTING');
-    expect(state.slideIndex).toBe(0);
+    expect(state.slideIndex).toBe(slideIndex);
     expect(state.revealIndex).toBe(1);
     expect(state.returnCheckpoint).toBeNull();
   });
