@@ -53,8 +53,8 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
     const { deck } = parsePresentationSource(keynoteYaml, 'yaml');
     const slide = deck.slides[deck.slides.length - 1];
     expect(slide.id).toBe('slide-07-interactive');
-    expect(slide.narrative.title).toContain('Interactive Training');
-    // ux-auto-dump-slides: hero on enter, the quiz QR board behind a clicker step.
+    expect(slide.narrative.title).toContain('Build Your Bot');
+    // ux-auto-dump-slides: hero on enter, the game invite QR board behind a clicker step.
     expect(slide.reveals[0].trigger).toBe('auto-after-enter');
     expect(slide.reveals.slice(1).every((reveal) => reveal.trigger === 'clicker-next')).toBe(
       true,
@@ -66,7 +66,7 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
     expect(callout?.type).toBe('callout');
     if (callout?.type === 'callout') {
       expect(callout.qrCode?.payload).toBe(
-        'https://ahaslides-question-time-mobile.fly.dev/quiz.html',
+        'https://build-your-bot.fly.dev/',
       );
       expect(callout.link?.url).toBe(callout.qrCode?.payload);
       expect(callout.link?.copyLabel).toBe('Copy link');
