@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 import { BlobServiceClient } from '@azure/storage-blob';
 import { randomUUID, createHash } from 'node:crypto';
+import { findFeedbackIndex, newFeedbackId, withFeedbackRef } from './feedbackRef.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1041,7 +1042,7 @@ async function writePageFeedbackStore(items) {
 async function handleGetPageFeedback(res) {
   try {
     const items = await readPageFeedbackStore();
-    return sendJson(res, 200, { items });
+    return sendJson(res, 200, { items: items.map(withFeedbackRef) });
   } catch (err) {
     return sendJson(res, 500, {
       ok: false,
@@ -1056,10 +1057,10 @@ async function handlePostPageFeedback(req, res) {
     const body = await readJsonBody(req, 500_000);
     const items = await readPageFeedbackStore();
 
-    // Update existing item if id is provided
+    // Update existing item if id is provided (full UUID or short FB- ID)
     if (body && typeof body.id === 'string' && body.id.trim()) {
       const targetId = body.id.trim();
-      const idx = items.findIndex((it) => it && it.id === targetId);
+      const idx = findFeedbackIndex(items, targetId);
       if (idx === -1) {
         return sendJson(res, 404, { ok: false, error: 'Feedback item not found.' });
       }
@@ -1087,7 +1088,7 @@ async function handlePostPageFeedback(req, res) {
 
       items[idx] = next;
       await writePageFeedbackStore(items);
-      return sendJson(res, 200, { ok: true, item: next });
+      return sendJson(res, 200, { ok: true, item: withFeedbackRef(next) });
     }
 
     // Create new item
@@ -1120,7 +1121,7 @@ async function handlePostPageFeedback(req, res) {
 
     const now = new Date().toISOString();
     const item = {
-      id: randomUUID(),
+      id: newFeedbackId(items),
       page,
       pageLabel: pageLabel || page,
       section: section || 'Whole page',
@@ -1134,7 +1135,7 @@ async function handlePostPageFeedback(req, res) {
 
     items.unshift(item);
     await writePageFeedbackStore(items);
-    return sendJson(res, 201, { ok: true, item });
+    return sendJson(res, 201, { ok: true, item: withFeedbackRef(item) });
   } catch (err) {
     return sendJson(res, 500, {
       ok: false,
@@ -1151,13 +1152,13 @@ async function handleDeletePageFeedback(req, res) {
       return sendJson(res, 400, { ok: false, error: 'Missing required query param: id.' });
     }
     const items = await readPageFeedbackStore();
-    const idx = items.findIndex((it) => it && it.id === id);
+    const idx = findFeedbackIndex(items, id);
     if (idx === -1) {
       return sendJson(res, 404, { ok: false, error: 'Feedback item not found.' });
     }
-    items.splice(idx, 1);
+    const [removed] = items.splice(idx, 1);
     await writePageFeedbackStore(items);
-    return sendJson(res, 200, { ok: true, removed: id });
+    return sendJson(res, 200, { ok: true, removed: removed.id });
   } catch (err) {
     return sendJson(res, 500, {
       ok: false,

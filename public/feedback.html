@@ -97,6 +97,12 @@
       .item.done, .item.wont { opacity: 0.62; }
       .item-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
       .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+      .ref {
+        padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(34,211,238,0.4);
+        background: rgba(34,211,238,0.12); color: var(--cyan); cursor: pointer;
+        font: 700 11.5px/1 'JetBrains Mono', monospace;
+      }
+      .ref:hover { background: rgba(34,211,238,0.24); }
       .page-tag {
         padding: 3px 8px; border-radius: 6px; background: rgba(56,189,248,0.12);
         color: #7dd3fc; font: 600 11.5px/1 'JetBrains Mono', monospace;
@@ -223,11 +229,15 @@
               var quote = it.quote ? '“' + it.quote + '” ' : '';
               var section = it.section ? '(' + it.section + ') ' : '';
               var note = it.note ? '— ' + it.note : '';
-              lines.push((idx + 1) + '. ' + prio + quote + section + note);
+              lines.push((idx + 1) + '. [' + it.ref + '] ' + prio + quote + section + note);
             });
             lines.push('');
           });
-          lines.push('Apply these page changes in bulk, then mark each item done on /feedback.');
+          lines.push(
+            'Apply these page changes in bulk. Refer to each item by its FB- ID in commits, pull requests and replies, then mark it done on /feedback by that ID, or with POST ' +
+              location.origin +
+              '/api/page-feedback {"id":"<FB- ID>","status":"done"}.',
+          );
           return lines.join('\n');
         }
 
@@ -300,6 +310,7 @@
               '<article class="item ' + esc(it.status) + '" data-id="' + esc(it.id) + '">',
               '  <div class="item-top">',
               '    <div class="meta">',
+              '      <button type="button" class="ref" data-act="copy-ref" title="Copy this feedback ID" aria-label="Copy feedback ID ' + esc(it.ref) + '">' + esc(it.ref) + '</button>',
               prio,
               '      <span class="page-tag">' + esc(it.page) + '</span>',
               '      <span>' + esc(it.section || 'Whole page') + '</span>',
@@ -322,24 +333,30 @@
             var id = card.getAttribute('data-id');
             var it = allItems.find(function (x) { return x.id === id; });
             if (!it) return;
+            card.querySelector('[data-act="copy-ref"]').addEventListener('click', function () {
+              navigator.clipboard.writeText(it.ref).then(
+                function () { toast('📋 Copied ' + it.ref); },
+                function () { toast('Copy blocked. The ID is ' + it.ref); }
+              );
+            });
             var toggleBtn = card.querySelector('[data-act="toggle"]');
             if (toggleBtn) {
               toggleBtn.addEventListener('click', function () {
                 patchItem(id, { status: it.status === 'done' ? 'open' : 'done' })
-                  .then(function () { toast('Updated status'); });
+                  .then(function () { toast(it.ref + ' updated'); });
               });
             }
             var wontBtn = card.querySelector('[data-act="wont"]');
             if (wontBtn) {
               wontBtn.addEventListener('click', function () {
                 patchItem(id, { status: 'wont' })
-                  .then(function () { toast('Marked won\'t do'); });
+                  .then(function () { toast(it.ref + ' marked won\'t do'); });
               });
             }
             var delBtn = card.querySelector('[data-act="delete"]');
             if (delBtn) {
               delBtn.addEventListener('click', function () {
-                deleteItem(id).then(function () { toast('Deleted item'); });
+                deleteItem(id).then(function () { toast(it.ref + ' deleted'); });
               });
             }
           });
