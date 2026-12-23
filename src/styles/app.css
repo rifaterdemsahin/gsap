@@ -1306,6 +1306,27 @@ body,
   white-space: pre-line;
 }
 
+/* Game invite: the QR code and address must scan and read from the back row */
+.block-wrapper[data-block-id='interactive-board'] .callout-title {
+  font-size: 24px;
+}
+
+.block-wrapper[data-block-id='interactive-board'] .callout-body {
+  font-size: 16px;
+}
+
+.block-wrapper[data-block-id='interactive-board'] .callout-qr-svg {
+  width: 200px;
+  height: 200px;
+}
+
+.block-wrapper[data-block-id='interactive-board'] .callout-link-url {
+  flex: 0 1 auto;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
 /* Bigger centered step cards for classroom-projected readability */
 .block-wrapper[data-block-id^='intro-step-'] .callout-card,
 .block-wrapper[data-block-id^='raise-step-'] .callout-card,

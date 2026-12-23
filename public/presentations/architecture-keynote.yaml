@@ -1064,7 +1064,7 @@ slides:
 
   - id: slide-07-interactive
     slug: interactive-training
-    section: "07 · Interactive Training 🎓"
+    section: "07 · Build Your Bot 🎮"
     layout: center-stage
     accent: emerald
     transition:
@@ -1072,9 +1072,9 @@ slides:
       duration: 0.7
       ease: power3.out
     narrative:
-      title: "🎓 This Is an Interactive Training"
-      summary: "📱 Every module includes live quizzes — we expect you to use your mobile phone to answer and register with your name!"
-      speakerNotes: "Make it explicit: this is not a passive lecture. Across the modules we run live quizzes. Ask everyone to scan the Quiz Time QR code (or open https://ahaslides-question-time-mobile.fly.dev/quiz.html) on their mobile phone, register with their name, and answer live!"
+      title: "🎮 Build Your Bot — Play the Game"
+      summary: "🤖 A hands-on challenge: scan the QR code, fit your bot with parts, and send it on a job from your phone."
+      speakerNotes: "This is not a passive lecture, so we play. Invite everyone to scan the QR code or open https://build-your-bot.fly.dev/ on their phone. Each player fits a bot with instructions, tools, memory and guardrails, sends it on a job, and reads what the bot did each turn. The bots are simulated, so the same build always gets the same result: change one part and send it again. Progress is saved only in each player's own browser. For the live quiz question, press Q as usual."
     audienceQuestion:
       id: q-evolution-handover
       prompt: "🤖 What is the first workflow you would hand over to an AI agent — and what would you keep human?"
@@ -1083,32 +1083,32 @@ slides:
     blocks:
       - id: interactive-hero
         type: hero
-        eyebrow: "🎓 INTERACTIVE TRAINING · LIVE MODULE QUIZZES"
-        headline: "🙋 We Ask — You Answer"
-        subheadline: "Every module includes live interactive quizzes. Grab your mobile phone, scan the QR code, register with your name, and answer live with the room! 📱🚀"
+        eyebrow: "🎮 GAME TIME · YOUR PHONE IS THE CONTROLLER"
+        headline: "Build Your Bot. Beat the Job."
+        subheadline: "You are the pilot. Fit your bot with the right parts, send it on a job, and see if it gets the work done! 🚀"
         waveEmoji: false
         badges:
-          - "🧠 Quizzes in every module"
-          - "📱 Answer on your phone"
-          - "✍️ Register with your name"
+          - "🧰 Fit the parts"
+          - "🚀 Send it on a job"
+          - "🔁 Improve and replay"
       - id: interactive-board
         type: callout
         tone: dynamic
-        title: "🧠 Live Module Quiz — Register With Your Name"
-        body: "📱 Use your mobile phone to scan the QR code (or open the link below), register with your name, and answer the live quiz questions throughout the modules! ✨"
+        title: "🎮 You're Invited — Scan to Play"
+        body: "Point your phone camera at the QR code, or open the link below."
         qrPosition: bottom
         link:
-          url: "https://ahaslides-question-time-mobile.fly.dev/quiz.html"
-          label: "🧠 Open Quiz Time"
+          url: "https://build-your-bot.fly.dev/"
+          label: "🎮 Play the game"
           copyLabel: "Copy link"
         qrCode:
-          payload: "https://ahaslides-question-time-mobile.fly.dev/quiz.html"
-          label: "🧠 Quiz Time"
-          caption: "Scan on your phone & register your name"
-      - id: interactive-quiz-svg
+          payload: "https://build-your-bot.fly.dev/"
+          label: "🤖 Build Your Bot"
+          caption: "Scan to join the game"
+      - id: interactive-game-svg
         type: image
-        src: "./assets/mobile-quiz-flow.svg"
-        alt: "Diagram: Use your mobile phone to scan, register your name, and answer live quiz questions"
+        src: "./assets/build-your-bot-flow.svg"
+        alt: "Diagram: scan the QR code, fit your bot with instructions, tools, memory and guardrails, then send it on a job"
         maxHeightPx: 185
         align: center
     reveals:
@@ -1118,15 +1118,15 @@ slides:
         trigger: auto-after-enter
         duration: 0.7
         ease: power3.out
-        presenterCue: "🎓 Say it clearly: every module has live quizzes — use your phone to join and register your name!"
+        presenterCue: "🎮 Set the challenge: everyone builds a bot on their phone and sends it on a job."
         beatBudgetSec: 20
       - id: rev-interactive-board
-        targetIds: ["interactive-board", "interactive-quiz-svg"]
+        targetIds: ["interactive-board", "interactive-game-svg"]
         preset: scale-pop
         trigger: clicker-next
         duration: 0.55
         ease: back.out(1.4)
-        presenterCue: "📱 Ask everyone to scan the Quiz Time QR code on their mobile phone, register with their name, and get ready for the module quizzes!"
+        presenterCue: "📱 Invite everyone to scan the QR code or open build-your-bot.fly.dev, fit their bot, and send it on its first job!"
         beatBudgetSec: 40
     pacing:
       minDurationSec: 45
@@ -1134,6 +1134,6 @@ slides:
       maxDurationSec: 120
       targetWpm: 130
       cuePhrases:
-        - "interactive training"
-        - "we ask you answer"
-        - "register here"
+        - "build your bot"
+        - "scan to play"
+        - "send it on a job"

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 200" width="680" height="200" role="img" aria-label="Scan to join, fit the parts, send your bot on a job">
+  <defs>
+    <linearGradient id="gbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071522"/>
+      <stop offset="100%" stop-color="#0b242e"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="678" height="198" rx="18" fill="url(#gbg)" stroke="#34d399" stroke-opacity="0.4" stroke-width="2"/>
+  <g stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M217 100 H237 M230 93 L237 100 L230 107" stroke="#22d3ee"/>
+    <path d="M443 100 H463 M456 93 L463 100 L456 107" stroke="#34d399"/>
+  </g>
+  <!-- Level 1: scan to join -->
+  <rect x="24" y="24" width="180" height="152" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <rect x="93" y="38" width="42" height="66" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+  <g fill="#7dd3fc">
+    <rect x="102" y="50" width="9" height="9"/><rect x="117" y="50" width="9" height="9"/>
+    <rect x="102" y="65" width="9" height="9"/><rect x="117" y="65" width="4" height="4"/><rect x="122" y="70" width="4" height="4"/>
+  </g>
+  <circle cx="114" cy="94" r="3" fill="#38bdf8"/>
+  <!-- Level 2: fit the parts -->
+  <rect x="250" y="24" width="180" height="152" rx="14" fill="#0f172a" stroke="#a78bfa" stroke-width="2"/>
+  <path d="M340 48 V39" stroke="#a78bfa" stroke-width="2.5"/>
+  <circle cx="340" cy="36" r="4" fill="#a78bfa"/>
+  <rect x="313" y="48" width="54" height="40" rx="9" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2.5"/>
+  <circle cx="329" cy="65" r="4.5" fill="#c4b5fd"/><circle cx="351" cy="65" r="4.5" fill="#c4b5fd"/>
+  <path d="M330 78 H350" stroke="#c4b5fd" stroke-width="2.5" stroke-linecap="round"/>
+  <g fill="#a78bfa">
+    <rect x="284" y="52" width="14" height="14" rx="3"/><rect x="284" y="72" width="14" height="14" rx="3"/>
+    <rect x="382" y="52" width="14" height="14" rx="3"/><rect x="382" y="72" width="14" height="14" rx="3"/>
+  </g>
+  <!-- Level 3: send it on a job -->
+  <rect x="476" y="24" width="180" height="152" rx="14" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+  <path d="M548 104 V40" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+  <path d="M548 42 H590 L580 56 L590 70 H548 Z" fill="#064e3b" stroke="#34d399" stroke-width="2.5" stroke-linejoin="round"/>
+  <g text-anchor="middle" font-family="Inter,system-ui,sans-serif">
+    <g font-size="16" font-weight="700">
+      <text x="114" y="134" fill="#7dd3fc">1. Scan to join</text>
+      <text x="340" y="134" fill="#c4b5fd">2. Fit the parts</text>
+      <text x="566" y="134" fill="#6ee7b7">3. Send it on a job</text>
+    </g>
+    <g font-size="12" fill="#cbd5e1">
+      <text x="114" y="156">Your phone is the controller</text>
+      <text x="340" y="156">Instructions, tools, memory</text>
+      <text x="566" y="156">Then improve and replay</text>
+    </g>
+  </g>
+</svg>
