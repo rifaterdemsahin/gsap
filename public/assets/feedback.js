@@ -148,6 +148,7 @@
       '}',
       '.kd-fb-item.done, .kd-fb-item.wont { opacity: 0.58; }',
       '.kd-fb-item-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; color: #94a3b8; }',
+      '.kd-fb-ref { padding: 2px 6px; border-radius: 5px; background: rgba(34,211,238,0.12); color: #22d3ee; border: 1px solid rgba(34,211,238,0.4); font: 700 10px/1 JetBrains Mono, monospace; user-select: all; }',
       '.kd-fb-prio { padding: 2px 6px; border-radius: 5px; font: 700 10px/1 JetBrains Mono, monospace; }',
       '.kd-fb-prio.P0 { background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }',
       '.kd-fb-prio.P1 { background: rgba(245,158,11,0.22); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }',
@@ -333,12 +334,16 @@
         var quote = it.quote ? '“' + it.quote + '” ' : '';
         var section = it.section ? '(' + it.section + ') ' : '';
         var note = it.note ? '— ' + it.note : '';
-        lines.push((i + 1) + '. ' + prio + quote + section + note);
+        lines.push((i + 1) + '. [' + it.ref + '] ' + prio + quote + section + note);
       });
       lines.push('');
     });
 
-    lines.push('Apply these page changes in bulk, then mark each item done on /feedback.');
+    lines.push(
+      'Apply these page changes in bulk. Refer to each item by its FB- ID in commits, pull requests and replies, then mark it done on /feedback by that ID, or with POST ' +
+        location.origin +
+        '/api/page-feedback {"id":"<FB- ID>","status":"done"}.',
+    );
     return lines.join('\n');
   }
 
@@ -543,7 +548,7 @@
         closeOverlay();
         renderAll();
         dispatchChanged();
-        showToast('✅ Feedback saved');
+        showToast('✅ Feedback saved as ' + created.ref);
       } catch (err) {
         saveBtn.disabled = false;
         saveBtn.textContent = 'Save annotation';
@@ -721,6 +726,7 @@
             return [
               '<div class="kd-fb-item ' + escHtml(it.status) + '" data-id="' + escHtml(it.id) + '">',
               '  <div class="kd-fb-item-meta">',
+              '    <span class="kd-fb-ref">' + escHtml(it.ref) + '</span>',
               prioHtml,
               '    <span>' + escHtml(it.section || 'Whole page') + '</span>',
               '    <span>· ' + escHtml(it.status) + '</span>',
@@ -793,7 +799,7 @@
         try { localStorage.removeItem(draftKey()); } catch (e) {}
         renderAll();
         dispatchChanged();
-        showToast('✅ Whole-page note saved');
+        showToast('✅ Whole-page note saved as ' + created.ref);
       } catch (err) {
         saveWholeBtn.disabled = false;
         showToast('❌ ' + (err.message || 'Save failed'));
@@ -846,7 +852,7 @@
         try { localStorage.removeItem(draftKey()); } catch (e) {}
         renderAll();
         dispatchChanged();
-        showToast('✅ Whole-page note saved');
+        showToast('✅ Whole-page note saved as ' + created.ref);
       } catch (err) {
         showToast('❌ ' + (err.message || 'Save failed'));
       } finally {
