@@ -33,6 +33,7 @@ export const COMMAND_META: Record<ClickerCommand, { label: string; group: Shortc
   TOGGLE_QA: { label: 'Audience question QR', group: 'Audience' },
   TOGGLE_QUESTION_SPOTLIGHT: { label: 'Big question spotlight', group: 'Audience' },
   TOGGLE_RESPONSES: { label: 'Audience answers', group: 'Audience' },
+  OPEN_GAME: { label: 'Open the Build Your Bot game (new tab)', group: 'Audience' },
   TOGGLE_SETTINGS: { label: 'Stage settings', group: 'Operator' },
   TOGGLE_TRANSCRIPT: { label: 'Transcript Lab', group: 'Operator' },
   TOGGLE_SCHEMA: { label: 'Schema inspector', group: 'Operator' },

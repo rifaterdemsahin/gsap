@@ -92,6 +92,7 @@ import {
   type SlideNoteItem,
 } from './components/SlideNotesPanel';
 import { Tooltip } from './components/Tooltip';
+import { openGame } from './engine/gameLink';
 import { ShortcutCheatSheet } from './components/ShortcutCheatSheet';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import {
@@ -625,6 +626,9 @@ export function App() {
               default:
                 break;
             }
+            break;
+          case 'OPEN_GAME':
+            openGame();
             break;
           case 'TOGGLE_QA':
             toggleAudienceQuestion();
