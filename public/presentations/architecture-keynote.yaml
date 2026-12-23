@@ -1074,7 +1074,7 @@ slides:
     narrative:
       title: "🎮 Build Your Bot — Play the Game"
       summary: "🤖 A hands-on challenge: scan the QR code, fit your bot with parts, and send it on a job from your phone."
-      speakerNotes: "This is not a passive lecture, so we play. Invite everyone to scan the QR code or open https://build-your-bot.fly.dev/ on their phone. Each player fits a bot with instructions, tools, memory and guardrails, sends it on a job, and reads what the bot did each turn. The bots are simulated, so the same build always gets the same result: change one part and send it again. Progress is saved only in each player's own browser. For the live quiz question, press Q as usual."
+      speakerNotes: "This is not a passive lecture, so we play. Invite everyone to scan the QR code or open https://build-your-bot.fly.dev/ on their phone. Each player fits a bot with instructions, tools, memory and guardrails, sends it on a job, and reads what the bot did each turn. The bots are simulated, so the same build always gets the same result: change one part and send it again. Progress is saved only in each player's own browser. Press G to open the game in a new tab on this machine. For the live quiz question, press Q as usual."
     audienceQuestion:
       id: q-evolution-handover
       prompt: "🤖 What is the first workflow you would hand over to an AI agent — and what would you keep human?"
@@ -1126,7 +1126,7 @@ slides:
         trigger: clicker-next
         duration: 0.55
         ease: back.out(1.4)
-        presenterCue: "📱 Invite everyone to scan the QR code or open build-your-bot.fly.dev, fit their bot, and send it on its first job!"
+        presenterCue: "📱 Invite everyone to scan the QR code or open build-your-bot.fly.dev, fit their bot, and send it on its first job! Press G to open the game here in a new tab."
         beatBudgetSec: 40
     pacing:
       minDurationSec: 45

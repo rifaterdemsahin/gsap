@@ -21,6 +21,8 @@ import {
   normalizeAudienceAnswer,
   readAudienceMode,
 } from './audienceQuestion';
+import { resolveClickerCommand } from './clickerAdapter';
+import { GAME_URL, openGame } from './gameLink';
 import {
   formatReviewsForAiAgent,
   getDeckReviews,
@@ -65,12 +67,22 @@ describe('Schema Loader (YAML + JSON strict validation)', () => {
     );
     expect(callout?.type).toBe('callout');
     if (callout?.type === 'callout') {
-      expect(callout.qrCode?.payload).toBe(
-        'https://build-your-bot.fly.dev/',
-      );
+      expect(callout.qrCode?.payload).toBe(GAME_URL);
       expect(callout.link?.url).toBe(callout.qrCode?.payload);
       expect(callout.link?.copyLabel).toBe('Copy link');
     }
+  });
+
+  it('opens the game in a new tab with G, and keeps S and , for settings', () => {
+    expect(resolveClickerCommand('KeyG')).toBe('OPEN_GAME');
+    expect(resolveClickerCommand('KeyS')).toBe('TOGGLE_SETTINGS');
+    expect(resolveClickerCommand('Comma')).toBe('TOGGLE_SETTINGS');
+    const calls: unknown[][] = [];
+    openGame(((...args: unknown[]) => {
+      calls.push(args);
+      return null;
+    }) as typeof window.open);
+    expect(calls).toEqual([[GAME_URL, '_blank', 'noopener,noreferrer']]);
   });
 
   it('defaults hero.waveEmoji so 👋 headlines animate', () => {

@@ -18,6 +18,7 @@ export type ClickerCommand =
   | 'TOGGLE_ADMIN'
   | 'TOGGLE_REVIEW'
   | 'TOGGLE_SHORTCUTS'
+  | 'OPEN_GAME'
   | 'FIRST_SLIDE'
   | 'LAST_SLIDE'
   | 'TOGGLE_PRESENT';
@@ -60,7 +61,6 @@ export const KEY_TO_COMMAND: Readonly<Record<string, ClickerCommand>> = {
   KeyT: 'TOGGLE_TRANSCRIPT',
   KeyI: 'TOGGLE_SCHEMA',
   KeyS: 'TOGGLE_SETTINGS',
-  KeyG: 'TOGGLE_SETTINGS',
   Comma: 'TOGGLE_SETTINGS',
   KeyM: 'TOGGLE_MEDIA',
   KeyL: 'TOGGLE_SLIDES',
@@ -68,6 +68,8 @@ export const KEY_TO_COMMAND: Readonly<Record<string, ClickerCommand>> = {
   KeyV: 'TOGGLE_DECKS',
   KeyX: 'TOGGLE_QUESTION_SPOTLIGHT',
   KeyR: 'TOGGLE_RESPONSES',
+  // Opens the Build Your Bot game in a new tab
+  KeyG: 'OPEN_GAME',
   KeyH: 'TOGGLE_NETWORKING',
   KeyW: 'TOGGLE_BREAK',
   Slash: 'TOGGLE_DRAWING',
@@ -185,6 +187,12 @@ export function attachClickerHardware(
 
     const command = resolveClickerCommand(event.code, event.shiftKey);
     if (!command) {
+      return;
+    }
+
+    // Holding the key down must not open a tab per key repeat.
+    if (command === 'OPEN_GAME' && event.repeat) {
+      event.preventDefault();
       return;
     }
 
